@@ -4,12 +4,6 @@ The pattern modelled here is the one the writeup describes: cheap edge calls
 fetch and triage, Gemma 4 returns a Pydantic-validated payload, the
 deterministic engine writes the result through a typed service layer.
 
-In the live demo this runs as a Python service function because the engine
-spec in ``backend/flows/specs/official_guidelines_finder.json`` is loaded
-into ``flow_definitions`` for visualisation but not yet wired to the
-executor pipeline — promoting the spec to executable is a Phase 2 item
-in ``docs/produkty/geneguidelines/workbench-live-demo.md``.
-
 What the service does for one disease:
 
 1. **PubMed esearch** — find the top 10 most-relevant reviews / consensus

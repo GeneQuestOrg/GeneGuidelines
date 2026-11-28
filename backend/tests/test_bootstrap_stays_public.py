@@ -22,7 +22,6 @@ _OPERATOR_ENDPOINTS = [
     "/api/pipeline/diseases/fd/guideline-shelf/run",
     "/api/pipeline/diseases/fd/guideline-synthesis/run",
     "/api/pipeline/diseases/fd/guideline-suggestions/run",
-    "/api/pipeline/lookup-disease-metadata",
 ]
 
 

@@ -6,7 +6,7 @@ defined here:
 - :class:`DiseaseSuggestionService` — local in-memory / Postgres lookup.
   Cheap, deterministic, runs on every keystroke.
 - :class:`WiderDiseaseSearchService` — Gemma-backed lookup that wraps the
-  existing :func:`backend.services.disease_metadata_lookup.lookup_disease_metadata`.
+  existing :func:`backend.services.disease_wider_search.identify_disease_wider`.
   Slow, AI-priced, runs only when the user explicitly opens the
   "Wider search" dialog.
 
