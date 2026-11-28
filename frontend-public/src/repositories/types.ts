@@ -25,7 +25,6 @@ import type { OfficialGuideline } from "../types/officialGuideline";
 import type { PrivateContext } from "../types/privateContext";
 import type { SourceDoc } from "../types/sourceDoc";
 import type { ResearchRun } from "../types/researchRun";
-import type { Therapy } from "../types/therapy";
 import type { Trial } from "../types/trial";
 
 export interface ContentPrListFilters {
@@ -70,10 +69,6 @@ export interface ResearchRunsRepository {
 export interface TrialRepository {
   listAll(): Promise<readonly Trial[]>;
   listForDisease(diseaseSlug: string): Promise<readonly Trial[]>;
-}
-
-export interface TherapyRepository {
-  listForDisease(diseaseSlug: string): Promise<readonly Therapy[]>;
 }
 
 export interface FoundationRepository {

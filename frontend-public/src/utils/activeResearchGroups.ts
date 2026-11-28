@@ -4,7 +4,7 @@ import type { ResearchRun } from "../types/researchRun";
  * One disease's research, aggregated from its individual workstream runs.
  *
  * A single "run research" fans out into several backend runs (guideline +
- * doctor / trials / therapies / foundations finders). The home "Active
+ * doctor / trials / foundations finders). The home "Active
  * research" section must show ONE card per disease, not one per worker —
  * otherwise the same disease appears as 3-5 near-identical tiles.
  */

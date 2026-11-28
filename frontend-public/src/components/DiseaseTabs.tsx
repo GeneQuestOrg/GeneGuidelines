@@ -9,7 +9,6 @@ import { SpecialistDisclaimer } from "./SpecialistDisclaimer";
 import { DoctorCard } from "./DoctorCard";
 import { DiseaseOpenPrList } from "./DiseaseOpenPrList";
 import { FoundationsList } from "./FoundationsList";
-import { TherapiesList } from "./TherapiesList";
 import { TrialsList } from "./TrialsList";
 import { FamilyDoctorMaterials } from "./FamilyDoctorMaterials";
 import { PARENT_PAGE_ANCHORS } from "./parentPageAnchors";
@@ -17,7 +16,6 @@ import { useContentPrs } from "../hooks/useContentPrs";
 import { useDiseaseDoctors } from "../hooks/useDiseaseDoctors";
 import { useGuidelineSynthesis } from "../hooks/useGuidelineSynthesis";
 import { useDiseaseFoundations } from "../hooks/useDiseaseFoundations";
-import { useDiseaseTherapies } from "../hooks/useDiseaseTherapies";
 import { useDiseaseTrials } from "../hooks/useDiseaseTrials";
 import { useSourceShelf } from "../hooks/useSourceShelf";
 import { isWorkflowDoctorSource } from "../types/doctor";
@@ -74,11 +72,6 @@ export function DiseaseTabs({
     loading: trialsLoading,
     error: trialsError,
   } = useDiseaseTrials(slug);
-  const {
-    therapies,
-    loading: therapiesLoading,
-    error: therapiesError,
-  } = useDiseaseTherapies(slug);
   const {
     foundations,
     loading: foundationsLoading,
@@ -203,20 +196,6 @@ export function DiseaseTabs({
               )}
             </Section>
 
-            {/* The ids are the targets of the parent map's step 4 and 5 buttons. */}
-            <div id={PARENT_PAGE_ANCHORS.therapies} className="d-anchor">
-              <Section title={t("diseaseTabs.therapiesTitle")} divider>
-                <p className="d-panel-note">{t("diseaseTabs.therapiesNote")}</p>
-                {therapiesError != null ? (
-                  <p className="d-panel-empty" role="alert">{therapiesError}</p>
-                ) : therapiesLoading ? (
-                  <p className="d-panel-empty">{t("diseaseTabs.loadingTherapies")}</p>
-                ) : (
-                  <TherapiesList therapies={therapies} />
-                )}
-              </Section>
-            </div>
-
             <div id={PARENT_PAGE_ANCHORS.foundations} className="d-anchor">
               <Section title={t("diseaseTabs.foundationsTitle")} divider>
                 {foundationsError != null ? (
@@ -244,7 +223,7 @@ export function DiseaseTabs({
                 were never fact-checked — one wrongly implied genetic confirmation is
                 mandatory, the same over-reach dropped from the guideline synthesis. The
                 disease/guideline surface shows only hard, source-grounded data (the source
-                shelf, synthesis, doctors, trials, therapies). The parent.json `redFlags` /
+                shelf, synthesis, doctors, trials). The parent.json `redFlags` /
                 `redFlagsTitle` keys are intentionally kept (just unrendered) so a derived,
                 source-grounded projection can be restored later without a reseed. */}
 

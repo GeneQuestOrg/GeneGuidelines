@@ -329,7 +329,7 @@ export function ResearchRunView({
   // Only render the budget indicator when a limit is set (remaining != null).
   const budgetLimited = budget != null && budget.remaining != null;
 
-  // Partial-results poll: doctors/trials/therapies/foundations counts +
+  // Partial-results poll: doctors/trials/foundations counts +
   // official guideline presence + guideline document presence + active
   // runs filtered by diseaseSlug.
   const partial = useResearchPartialResults(
@@ -359,7 +359,6 @@ export function ResearchRunView({
       hasOfficialGuideline: false,
       doctorsCount: 0,
       trialsCount: 0,
-      therapiesCount: 0,
       foundationsCount: 0,
       elapsedSec: 0,
       previouslyDone: [],
@@ -429,7 +428,6 @@ export function ResearchRunView({
       hasOfficialGuideline: partial.hasOfficialGuideline,
       doctorsCount: partial.doctors,
       trialsCount: partial.trials,
-      therapiesCount: partial.therapies,
       foundationsCount: partial.foundations,
       elapsedSec: researchElapsedSec,
       previouslyDone: Array.from(tracking.previouslyDone),
@@ -456,7 +454,6 @@ export function ResearchRunView({
     partial.activeRuns,
     partial.doctors,
     partial.trials,
-    partial.therapies,
     partial.foundations,
     partial.hasGuidelineDocument,
     partial.hasOfficialGuideline,
@@ -512,7 +509,6 @@ export function ResearchRunView({
   const anyResults =
     partial.doctors > 0 ||
     partial.trials > 0 ||
-    partial.therapies > 0 ||
     partial.foundations > 0 ||
     partial.hasOfficialGuideline ||
     partial.hasGuidelineDocument;
@@ -733,8 +729,7 @@ export function ResearchRunView({
               <p>
                 <b>{disease?.name ?? displayName}</b> {t("doneBannerIntro")}{" "}
                 {t("doctorsCount", { count: partial.doctors })},{" "}
-                {t("trialsCount", { count: partial.trials })},{" "}
-                {t("therapiesCount", { count: partial.therapies })}{" "}
+                {t("trialsCount", { count: partial.trials })}{" "}
                 {t("doneBannerAnd")}{" "}
                 {t("foundationsCount", { count: partial.foundations })}{" "}
                 {t("doneBannerWaitingClause")}{" "}
@@ -919,22 +914,6 @@ function StreamIcon({ streamKey }: { streamKey: WorkstreamKey }) {
         >
           <path d="M10 4v6.5a4.5 4.5 0 1 0 4 0V4" />
           <path d="M9 4h6" />
-        </svg>
-      );
-    case "therapies":
-      return (
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="3" y="9" width="18" height="6" rx="3" />
-          <path d="M12 9v6" />
         </svg>
       );
     case "foundations":

@@ -217,7 +217,6 @@ def init_db():
             seed_content_prs_if_empty,
             seed_foundations_from_file,
             seed_official_guidelines_from_file,
-            seed_therapies_from_file,
             seed_trials_from_file,
             sync_guideline_document_bodies_from_file,
         )
@@ -228,7 +227,6 @@ def init_db():
             seed_content_prs_if_empty,
             seed_foundations_from_file,
             seed_official_guidelines_from_file,
-            seed_therapies_from_file,
             seed_trials_from_file,
             sync_guideline_document_bodies_from_file,
         )
@@ -236,7 +234,6 @@ def init_db():
     seed_content_if_empty()
     seed_content_prs_if_empty()
     seed_trials_from_file()
-    seed_therapies_from_file()
     seed_foundations_from_file()
     seed_official_guidelines_from_file()
     # Re-run the guideline body sync now that diseases + guideline_documents

@@ -6,7 +6,7 @@ import "./machine-translation-note.css";
  * Discreet honesty note for translated content surfaces.
  *
  * PR1-4 machine-translate the AI-drafted English content (disease summary,
- * guideline synthesis, therapies, foundations) into the active locale. That is
+ * guideline synthesis, foundations) into the active locale. That is
  * a machine translation of AI-authored text, not a human-reviewed one — a
  * non-English reader deserves to know that, without a loud banner and without
  * implying human verification. English is the source of record, so the note

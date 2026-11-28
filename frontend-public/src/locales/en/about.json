@@ -116,8 +116,6 @@
     "item3Body": " — ranked by publication record, citation recency, and whether the doctor cites the current consensus in their own recent work.",
     "item4Bold": "Active clinical trials",
     "item4Body": " — phase, location, enrollment status, contact.",
-    "item5Bold": "Therapy lines",
-    "item5Body": " — each row shows whether it cites anything: \"AI draft — source-backed\" when it carries PMIDs you can open, \"AI draft — unverified\" when it has none.",
     "item6Bold": "Patient foundations",
     "item6Body": " supporting that disease, where they exist. An engaged foundation can carry real weight for a family in diagnosis — and these are not easy to find from outside the community. The catalogue surfaces what exists, even when only one organisation worldwide works on a disease.",
     "item7Pre": "A ",
@@ -201,7 +199,7 @@
   "cta": {
     "heading": "Where to go next",
     "diseaseLabel": "Start with your disease",
-    "diseaseSub": "Guidelines, doctors, trials, therapies.",
+    "diseaseSub": "Guidelines, doctors, trials.",
     "doctorsLabel": "Find a doctor familiar with the disease",
     "doctorsSub": "Global directory, filterable by distance and by whether the doctor cites the current consensus.",
     "researchLabel": "Your disease isn't here yet?",

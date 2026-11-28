@@ -8,7 +8,6 @@ import { apiResearchRunsRepository } from "./apiResearchRunsRepository";
 import { apiFoundationRepository } from "./apiFoundationRepository";
 import { apiOfficialGuidelineRepository } from "./apiOfficialGuidelineRepository";
 import { apiPrivateContextRepository } from "./apiPrivateContextRepository";
-import { apiTherapyRepository } from "./apiTherapyRepository";
 import { apiTrialRepository } from "./apiTrialRepository";
 import { fixtureAccountRepository } from "./fixtureAccountRepository";
 import { fixtureContentPrRepository } from "./fixtureContentPrRepository";
@@ -19,7 +18,6 @@ import { fixtureGuidelineRepository } from "./fixtureGuidelineRepository";
 import { fixtureOfficialGuidelineRepository } from "./fixtureOfficialGuidelineRepository";
 import { fixturePrivateContextRepository } from "./fixturePrivateContextRepository";
 import { fixtureResearchRunsRepository } from "./fixtureResearchRunsRepository";
-import { fixtureTherapyRepository } from "./fixtureTherapyRepository";
 import { fixtureTrialRepository } from "./fixtureTrialRepository";
 import type {
   AccountRepository,
@@ -31,7 +29,6 @@ import type {
   OfficialGuidelineRepository,
   PrivateContextRepository,
   ResearchRunsRepository,
-  TherapyRepository,
   TrialRepository,
 } from "./types";
 
@@ -45,7 +42,6 @@ export type {
   OfficialGuidelineRepository,
   PrivateContextRepository,
   ResearchRunsRepository,
-  TherapyRepository,
   TrialRepository,
 } from "./types";
 export { ApiRepositoryNotReadyError } from "./errors";
@@ -59,7 +55,6 @@ export interface Repositories {
   doctors: DoctorRepository;
   researchRuns: ResearchRunsRepository;
   trials: TrialRepository;
-  therapies: TherapyRepository;
   foundations: FoundationRepository;
   privateContexts: PrivateContextRepository;
   officialGuidelines: OfficialGuidelineRepository;
@@ -76,7 +71,6 @@ export function getRepositories(): Repositories {
       doctors: apiDoctorRepository,
       researchRuns: apiResearchRunsRepository,
       trials: apiTrialRepository,
-      therapies: apiTherapyRepository,
       foundations: apiFoundationRepository,
       privateContexts: apiPrivateContextRepository,
       officialGuidelines: apiOfficialGuidelineRepository,
@@ -90,7 +84,6 @@ export function getRepositories(): Repositories {
     doctors: fixtureDoctorRepository,
     researchRuns: fixtureResearchRunsRepository,
     trials: fixtureTrialRepository,
-    therapies: fixtureTherapyRepository,
     foundations: fixtureFoundationRepository,
     privateContexts: fixturePrivateContextRepository,
     officialGuidelines: fixtureOfficialGuidelineRepository,

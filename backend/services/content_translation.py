@@ -16,7 +16,7 @@ Design (mirrors :mod:`backend.services.disease_wider_search`):
   (``status="skipped", reason="no_model"``) — exactly the graceful degradation
   the wider-search pipeline uses when its judge model is absent.
 * **Batched per document.** One structured LLM call per unit: the whole synthesis
-  (all prose in one payload), all therapies, all foundations, and the disease
+  (all prose in one payload), all foundations, and the disease
   summary — never one call per field. Output is validated by a pydantic schema.
 * **Structural / provenance fields never reach the model.** Section / paragraph
   ids, ``source`` (doc + loc), ``citations``, PMIDs, ``update``, ``version``,
@@ -320,7 +320,7 @@ def _log_translation_run(
 ) -> None:
     """Upsert a ``guideline_run_results`` row (pipeline='content_translation').
 
-    Mirrors :func:`backend.services.therapies_finder._log_run` but hardened to be
+    Mirrors :func:`backend.services.foundations_finder._log_run` but hardened to be
     strictly best-effort: no ``execution_id`` → nothing to correlate, and any DB
     error is swallowed so run-status logging (observability) never breaks a
     translation run or a DB-less unit test.
@@ -420,7 +420,6 @@ async def translate_disease_content(
     execution_id: str | None = None,
     disease_repo: Any | None = None,
     guidelines_repo: Any | None = None,
-    therapy_repo: Any | None = None,
     foundation_repo: Any | None = None,
     translation_repo: Any | None = None,
     synthesis_translation_repo: Any | None = None,
@@ -474,10 +473,6 @@ async def translate_disease_content(
         from ..guidelines.repository import SqlaGuidelinesRepo
 
         guidelines_repo = SqlaGuidelinesRepo()
-    if therapy_repo is None:
-        from ..content.therapies import SqlaTherapyRepo
-
-        therapy_repo = SqlaTherapyRepo()
     if foundation_repo is None:
         from ..content.foundations import SqlaFoundationRepo
 
@@ -499,7 +494,6 @@ async def translate_disease_content(
 
     # Load the in-scope English content once (reused across every locale).
     synthesis = guidelines_repo.get_synthesis(normalized)
-    therapies = therapy_repo.list_for_disease(normalized)
     foundations = foundation_repo.list_for_disease(normalized)
 
     def _record(model_used: str, usage: tuple[int, int, int]) -> None:
@@ -549,20 +543,6 @@ async def translate_disease_content(
                 lambda loc=locale: _translate_synthesis(
                     normalized, synthesis, loc, primary_spec,
                     synthesis_translation_repo, _record,
-                ),
-            ),
-            "therapies": await _safe(
-                "therapies",
-                locale,
-                lambda loc=locale: _translate_scalar_group(
-                    entity_type="therapy",
-                    items=[
-                        (str(t.id), {"name": t.name, "note": t.note}) for t in therapies
-                    ],
-                    locale=loc,
-                    primary_spec=primary_spec,
-                    translation_repo=translation_repo,
-                    on_usage=_record,
                 ),
             ),
             "foundations": await _safe(

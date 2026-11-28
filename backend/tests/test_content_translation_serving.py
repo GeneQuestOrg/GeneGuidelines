@@ -3,7 +3,7 @@
 The write side stores a per-field ``source_hash``; the read side overlays a
 translated field ONLY when that hash still matches the live English, and falls
 back to English per field otherwise. These tests exercise that gate for the
-scalar sidecar (disease summary, therapy name/note, foundation name/services)
+scalar sidecar (disease summary, foundation name/services)
 and the document-shaped synthesis, plus the two hard invariants:
 
 * the English path is byte-identical to before and touches no translation repo;
@@ -30,7 +30,6 @@ from backend.content.foundations import (
 from backend.content.models import Disease
 from backend.content.repository import InMemoryDiseaseRepo
 from backend.content.service import DiseaseService
-from backend.content.therapies import InMemoryTherapyRepo, Therapy, TherapyService
 from backend.content.translations_repository import (
     ContentTranslation,
     InMemoryTranslationRepo,
@@ -181,35 +180,6 @@ class DiseaseSummaryOverlayTests(unittest.TestCase):
             trial_count=lambda _s: 0,
         )  # translation_repo defaults to None
         self.assertEqual(svc.get(SLUG, "pl").summary, SUMMARY_EN)
-
-
-class TherapyOverlayTests(unittest.TestCase):
-    def _service(self, translation_repo) -> TherapyService:
-        therapy = Therapy(id=1, disease_slug=SLUG, name="Alendronate",
-                          status="pending", note="Bisphosphonate for pain.", sort_order=1)
-        return TherapyService(
-            therapy_repo=InMemoryTherapyRepo([therapy]),
-            disease_repo=InMemoryDiseaseRepo([_disease()]),
-            translation_repo=translation_repo,
-        )
-
-    def test_pl_overlays_each_field_independently(self) -> None:
-        # name is fresh, note is stale → name translated, note falls back to English.
-        repo = InMemoryTranslationRepo([
-            _scalar_tr("therapy", "1", "name", "Alendronate", "PL::Alendronate"),
-            _scalar_tr("therapy", "1", "note", "Bisphosphonate for pain.", "PL::note",
-                       fresh=False),
-        ])
-        [t] = self._service(repo).list_for_disease(SLUG, "pl")
-        self.assertEqual(t.name, "PL::Alendronate")
-        self.assertEqual(t.note, "Bisphosphonate for pain.")
-
-    def test_en_path_unchanged(self) -> None:
-        repo = InMemoryTranslationRepo([
-            _scalar_tr("therapy", "1", "name", "Alendronate", "PL::Alendronate"),
-        ])
-        [t] = self._service(repo).list_for_disease(SLUG, "en")
-        self.assertEqual(t.name, "Alendronate")
 
 
 class FoundationOverlayTests(unittest.TestCase):

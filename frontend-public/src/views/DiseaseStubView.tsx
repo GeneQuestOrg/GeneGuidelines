@@ -57,12 +57,6 @@ const iconTrials: ReactNode = (
     <path d="M10 3h4M11 3v6l-4.5 8.5A2 2 0 0 0 8.3 21h7.4a2 2 0 0 0 1.8-3.5L13 9V3" />
   </svg>
 );
-const iconTherapies: ReactNode = (
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="8.5" width="18" height="7" rx="3.5" />
-    <line x1="12" y1="8.5" x2="12" y2="15.5" />
-  </svg>
-);
 const iconFoundations: ReactNode = (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <path d="M4 21V9l8-5 8 5v12" />
@@ -238,17 +232,8 @@ export function DiseaseStubView({ slug, onNav, notFound }: DiseaseStubViewProps)
         lines: ["w90", "w55", "w40"],
       },
       {
-        key: "therapies",
-        wide: false,
-        icon: iconTherapies,
-        name: t("skelTherapiesName"),
-        badge: t("skelBadgeFast"),
-        sub: null,
-        lines: ["w70", "w90", "w40"],
-      },
-      {
         key: "foundations",
-        wide: false,
+        wide: true,
         icon: iconFoundations,
         name: t("skelFoundationsName"),
         badge: t("skelBadgeFast"),

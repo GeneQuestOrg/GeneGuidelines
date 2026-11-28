@@ -272,7 +272,7 @@ def list_pipeline_runs():
             )
         )
 
-    # Disease-bootstrap finder workflows (official_guidelines / trials / therapies /
+    # Disease-bootstrap finder workflows (official_guidelines / trials /
     # foundations) log to guideline_run_results. Surface them in the admin runs
     # panel so operators can audit failures and rerun individual steps.
     try:
@@ -282,7 +282,6 @@ def list_pipeline_runs():
     bootstrap_pipelines = (
         "official_guidelines_finder",
         "trials_finder",
-        "therapies_finder",
         "foundations_finder",
     )
     conn = get_connection()

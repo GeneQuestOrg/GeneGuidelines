@@ -278,10 +278,6 @@ export function AboutView({ onNav }: AboutViewProps) {
                 {t("diseasePage.item4Body")}
               </li>
               <li>
-                <b>{t("diseasePage.item5Bold")}</b>
-                {t("diseasePage.item5Body")}
-              </li>
-              <li>
                 <b>{t("diseasePage.item6Bold")}</b>
                 {t("diseasePage.item6Body")}
               </li>

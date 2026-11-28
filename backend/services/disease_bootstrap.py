@@ -1,26 +1,25 @@
 """Disease bootstrap orchestrator — fire every research workflow for a new disease.
 
 This is the glue that turns "add disease X" into a single user action.
-Five workflows fan out in parallel, two chain sequentially (guideline →
+Four workflows fan out in parallel, two chain sequentially (guideline →
 parent pathway, because the pathway reads the published guideline):
 
 Parallel (fire-and-forget):
   1. official_guidelines_finder — PubMed consensus paper discovery
   2. trials_finder              — ClinicalTrials.gov + Gemma extraction
-  3. therapies_finder           — PubMed review extraction
-  4. foundations_finder         — Gemma-known orgs with vetted URLs
-  5. doctor_finder              — PubMed author + geo enrichment
+  3. foundations_finder         — Gemma-known orgs with vetted URLs
+  4. doctor_finder              — PubMed author + geo enrichment
 
 Chain (fire after each predecessor completes):
-  6. guideline pipeline         — clinician living guideline (PubMed + agentic)
-  7. shelf-build → synthesis     — the level-(a) AI baseline (``guideline_synthesis``)
+  5. guideline pipeline         — clinician living guideline (PubMed + agentic)
+  6. shelf-build → synthesis     — the level-(a) AI baseline (``guideline_synthesis``)
                                    is fired from the shelf-build flow's completion
                                    hook (``routers/agent.py``), NOT as a 4th concurrent
                                    fan-out task: synthesis reads the shelf, so running
                                    it concurrently would race / synthesise an empty
                                    shelf. See ``start_synthesis_run`` + the shelf-build
                                    ``chain_synthesis`` flag.
-  8. (future) parent pathway    — fires after guideline publish; deferred to operator
+  7. (future) parent pathway    — fires after guideline publish; deferred to operator
 
 The orchestrator returns immediately with a dict of execution ids; each
 workflow logs its progress to ``guideline_run_results`` so the
@@ -71,14 +70,12 @@ async def bootstrap_disease_research(
     from ..config import DEFAULT_MODEL_PROFILE
     from .official_guidelines_finder import find_official_guideline_for_disease
     from .trials_finder import find_trials_for_disease
-    from .therapies_finder import find_therapies_for_disease
     from .foundations_finder import find_foundations_for_disease
 
     profile_norm = (profile or DEFAULT_MODEL_PROFILE).strip().lower() or DEFAULT_MODEL_PROFILE
 
     ogf_id = f"ogf-{uuid.uuid4().hex[:12]}"
     trf_id = f"trf-{uuid.uuid4().hex[:12]}"
-    trp_id = f"trp-{uuid.uuid4().hex[:12]}"
     fdn_id = f"fdn-{uuid.uuid4().hex[:12]}"
 
     asyncio.create_task(
@@ -93,13 +90,6 @@ async def bootstrap_disease_research(
             disease_slug=disease_slug,
             disease_name=disease_name,
             execution_id=trf_id,
-        )
-    )
-    asyncio.create_task(
-        find_therapies_for_disease(
-            disease_slug=disease_slug,
-            disease_name=disease_name,
-            execution_id=trp_id,
         )
     )
     asyncio.create_task(
@@ -127,7 +117,6 @@ async def bootstrap_disease_research(
     return {
         "official_guidelines": ogf_id,
         "trials": trf_id,
-        "therapies": trp_id,
         "foundations": fdn_id,
         "doctor_finder": doctor_finder_id,
         "guideline": guideline_id,

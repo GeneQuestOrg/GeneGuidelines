@@ -69,21 +69,6 @@
     "types": "Typy",
     "lastRevised": "Ostatnia aktualizacja"
   },
-  "therapies": {
-    "statusUnverified": "szkic AI — niezweryfikowane",
-    "statusSourced": "szkic AI — poparty źródłami",
-    "statusConsensus": "Zalecenie konsensusu",
-    "statusVerified": "Ugruntowana",
-    "statusPending": "Oczekująca",
-    "statusPreclinical": "Przedkliniczna",
-    "sourcesShow_one": "Pokaż {{count}} źródło PubMed",
-    "sourcesShow_few": "Pokaż {{count}} źródła PubMed",
-    "sourcesShow_many": "Pokaż {{count}} źródeł PubMed",
-    "sourcesShow_other": "Pokaż {{count}} źródeł PubMed",
-    "sourcesHide": "Ukryj źródła",
-    "pmidLabel": "PMID {{pmid}}",
-    "empty": "Nie odnotowano jeszcze żadnych linii terapii dla tej choroby."
-  },
   "doctorCard": {
     "facilityWards": "Szpital ma oddziały dla dzieci: {{wards}}",
     "facilityTooltip": "Wg unijnego rejestru placówek ({{release}}) szpital {{facility}} prowadzi te oddziały dla dzieci. To informacja o placówce, nie o lekarzu.",
@@ -190,9 +175,6 @@
     "seeAllTrialsCount": "Zobacz wszystkie badania kliniczne ({{count}}) →",
     "loadingTrials": "Wczytywanie badań klinicznych…",
     "noActiveTrials": "Obecnie brak aktywnych badań klinicznych dla tej choroby.",
-    "therapiesTitle": "Terapie",
-    "therapiesNote": "Te opcje pomagają kontrolować objawy i zwolnić postęp choroby — żadna nie odwraca w pełni już powstałych zmian.",
-    "loadingTherapies": "Wczytywanie terapii…",
     "foundationsTitle": "Fundacje wsparcia",
     "loadingFoundations": "Wczytywanie fundacji…",
     "noRelatedEntries": "Nie znaleziono powiązanych wpisów.",
@@ -292,7 +274,6 @@
       "guideline": "Wytyczna",
       "doctors": "Lekarze",
       "trials": "Badania",
-      "therapies": "Terapie",
       "foundations": "Fundacje",
       "official_guidelines": "Oficjalne",
       "system": "System"
@@ -311,11 +292,6 @@
       "label": "Badania kliniczne",
       "sub": "ClinicalTrials.gov · status: rekrutacja",
       "countLabel": "badań"
-    },
-    "therapies": {
-      "label": "Terapie",
-      "sub": "Standardowe i eksperymentalne · 4-stopniowa skala dowodów",
-      "countLabel": "pozycji"
     },
     "foundations": {
       "label": "Fundacje pacjentów",
@@ -358,15 +334,6 @@
       "trialsRunningWithCount_few": "{{count}} badania jak dotąd · więcej może się jeszcze pojawić.",
       "trialsRunningWithCount_many": "{{count}} badań jak dotąd · więcej może się jeszcze pojawić.",
       "trialsRunningWithCount_other": "{{count}} badań jak dotąd · więcej może się jeszcze pojawić.",
-      "therapiesDoneZero": "Zadanie zakończone — nie znaleziono żadnych pozycji.",
-      "therapiesDoneWithCount_one": "Zadanie zakończone — {{count}} pozycja zapisana na stronie choroby.",
-      "therapiesDoneWithCount_few": "Zadanie zakończone — {{count}} pozycje zapisane na stronie choroby.",
-      "therapiesDoneWithCount_many": "Zadanie zakończone — {{count}} pozycji zapisanych na stronie choroby.",
-      "therapiesDoneWithCount_other": "Zadanie zakończone — {{count}} pozycji zapisanych na stronie choroby.",
-      "therapiesRunningWithCount_one": "{{count}} pozycja jak dotąd · więcej może się jeszcze pojawić.",
-      "therapiesRunningWithCount_few": "{{count}} pozycje jak dotąd · więcej może się jeszcze pojawić.",
-      "therapiesRunningWithCount_many": "{{count}} pozycji jak dotąd · więcej może się jeszcze pojawić.",
-      "therapiesRunningWithCount_other": "{{count}} pozycji jak dotąd · więcej może się jeszcze pojawić.",
       "foundationsDoneZero": "Zadanie zakończone — nie znaleziono żadnych organizacji.",
       "foundationsDoneWithCount_one": "Zadanie zakończone — {{count}} organizacja zapisana na stronie choroby.",
       "foundationsDoneWithCount_few": "Zadanie zakończone — {{count}} organizacje zapisane na stronie choroby.",

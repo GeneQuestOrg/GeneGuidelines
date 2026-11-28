@@ -356,7 +356,7 @@ async def _maybe_translate_after_synthesis(execution_id: str, store: dict[str, A
     (:func:`backend.services.content_translation.translate_disease_content`), which
     (re)builds the target-locale rows. Because the worker is idempotent and
     per-field ``source_hash``-staleness-guarded, re-runs are cheap and any finder
-    field (therapies / foundations) that finished after synthesis self-heals on the
+    field (foundations) that finished after synthesis self-heals on the
     next synthesis-triggered pass — so we deliberately do NOT hook every finder.
 
     Fires ONLY when every guard holds:

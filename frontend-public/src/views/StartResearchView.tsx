@@ -6,9 +6,9 @@
  * - the disease already has full GeneGuidelines content
  *   (``hasLocalRecord``) → we navigate straight to that disease page;
  * - the disease is in the index but not yet bootstrapped → we fire the
- *   six-workflow bootstrap (``POST /api/pipeline/bootstrap-disease``)
+ *   five-workflow bootstrap (``POST /api/pipeline/bootstrap-disease``)
  *   and forward the user to the guideline run progress screen. The
- *   finders (doctors, trials, therapies, foundations, official
+ *   finders (doctors, trials, foundations, official
  *   guidelines) populate ``/diseases/<slug>/...`` in parallel within
  *   ~45 s; the guideline pipeline is the long-running one (~9 min) and
  *   owns the SSE trace the user watches.

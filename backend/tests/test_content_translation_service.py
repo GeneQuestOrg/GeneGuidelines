@@ -25,7 +25,6 @@ import backend.config as config
 from backend.content.foundations import Foundation, InMemoryFoundationRepo
 from backend.content.models import Disease
 from backend.content.repository import InMemoryDiseaseRepo
-from backend.content.therapies import InMemoryTherapyRepo, Therapy
 from backend.content.translations_repository import InMemoryTranslationRepo
 from backend.guidelines.models import GuidelineSynthesis
 from backend.guidelines.repository import (
@@ -97,10 +96,6 @@ def _synthesis() -> GuidelineSynthesis:
     )
 
 
-def _therapy(tid: int, name: str, note: str) -> Therapy:
-    return Therapy(id=tid, disease_slug=SLUG, name=name, status="pending", note=note, sort_order=100)
-
-
 def _foundation(fid: int, name: str, services: tuple[str, ...]) -> Foundation:
     return Foundation(
         id=fid,
@@ -162,13 +157,10 @@ def _sqlite_token_repo() -> tb.TokenUsageRepo:
 
 
 class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
-    def _repos(self, *, disease=None, therapies=None, foundations=None):
+    def _repos(self, *, disease=None, foundations=None):
         disease_repo = InMemoryDiseaseRepo([disease or _disease()])
         guidelines_repo = InMemoryGuidelinesRepo()
         guidelines_repo.synthesis[SLUG] = _synthesis()
-        therapy_repo = InMemoryTherapyRepo(
-            therapies if therapies is not None else [_therapy(1, "Alendronate", "Bisphosphonate for pain.")]
-        )
         foundation_repo = InMemoryFoundationRepo(
             foundations
             if foundations is not None
@@ -177,7 +169,6 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
         return {
             "disease_repo": disease_repo,
             "guidelines_repo": guidelines_repo,
-            "therapy_repo": therapy_repo,
             "foundation_repo": foundation_repo,
             "translation_repo": InMemoryTranslationRepo(),
             "synthesis_translation_repo": InMemoryGuidelineSynthesisTranslationRepo(),
@@ -224,7 +215,7 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
         first = await self._run(fake, repos)
         self.assertTrue(all(v == ct._TRANSLATED for v in first["results"]["pl"].values()))
         calls_after_first = fake.calls
-        self.assertEqual(calls_after_first, 4)  # summary, synthesis, therapies, foundations
+        self.assertEqual(calls_after_first, 3)  # summary, synthesis, foundations
 
         # Re-run with the SAME repos (translations persisted) → everything fresh,
         # the model is NOT called again.
@@ -244,7 +235,7 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
         result = await self._run(fake, repos)
 
         self.assertEqual(result["results"]["pl"]["summary"], ct._TRANSLATED)
-        # Only the summary was stale — synthesis/therapies/foundations stay fresh.
+        # Only the summary was stale — synthesis/foundations stay fresh.
         self.assertEqual(result["results"]["pl"]["synthesis"], ct._FRESH)
         self.assertEqual(fake.calls, calls_after_first + 1)
         stored = repos["translation_repo"].get_for_entity("disease", SLUG, "pl")["summary"]
@@ -300,14 +291,13 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
     # -- failure isolation ---------------------------------------------------
 
     async def test_per_unit_failure_isolation(self) -> None:
-        # The summary call raises; synthesis / therapies / foundations still write.
+        # The summary call raises; synthesis / foundations still write.
         fake = _FakeModel(fail_if=lambda payload: SUMMARY_EN in payload.values())
         repos = self._repos()
         result = await self._run(fake, repos)
 
         self.assertEqual(result["results"]["pl"]["summary"], ct._FAILED)
         self.assertEqual(result["results"]["pl"]["synthesis"], ct._TRANSLATED)
-        self.assertEqual(result["results"]["pl"]["therapies"], ct._TRANSLATED)
         self.assertEqual(result["results"]["pl"]["foundations"], ct._TRANSLATED)
         self.assertEqual(result["counts"][ct._FAILED], 1)
 
@@ -317,7 +307,7 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsNotNone(repos["synthesis_translation_repo"].get(SLUG, "pl"))
         self.assertIn(
-            "name", repos["translation_repo"].get_for_entity("therapy", "1", "pl")
+            "name", repos["translation_repo"].get_for_entity("foundation", "10", "pl")
         )
 
     # -- graceful no-model skip ----------------------------------------------
@@ -355,8 +345,8 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
 
         window = tb.window_key_for()
         spent = repos["token_usage_repo"].sum_total_tokens(window_key=window)
-        # Four calls × 18 tokens each.
-        self.assertEqual(spent, 4 * 18)
+        # Three calls × 18 tokens each.
+        self.assertEqual(spent, 3 * 18)
 
     # -- honesty prompt ------------------------------------------------------
 
@@ -387,13 +377,13 @@ class ContentTranslationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["locales_requested"], ["pl"])
         self.assertEqual(
             set(result["results"]["pl"]),
-            {"summary", "synthesis", "therapies", "foundations"},
+            {"summary", "synthesis", "foundations"},
         )
         self.assertEqual(
             set(result["counts"]),
             {ct._TRANSLATED, ct._FRESH, ct._EMPTY, ct._FAILED},
         )
-        self.assertEqual(result["counts"][ct._TRANSLATED], 4)
+        self.assertEqual(result["counts"][ct._TRANSLATED], 3)
 
     async def test_en_never_a_target(self) -> None:
         fake = _FakeModel()

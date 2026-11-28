@@ -6,7 +6,6 @@ import type { ResearchRun } from "../types/researchRun";
 export interface ResearchPartialResults {
   readonly doctors: number;
   readonly trials: number;
-  readonly therapies: number;
   readonly foundations: number;
   readonly hasOfficialGuideline: boolean;
   readonly hasGuidelineDocument: boolean;
@@ -26,7 +25,6 @@ export interface ResearchPartialResultsOptions {
 interface DiseaseCounts {
   readonly doctors: number;
   readonly trials: number;
-  readonly therapies: number;
   readonly foundations: number;
   readonly hasOfficialGuideline: boolean;
   readonly hasGuidelineDocument: boolean;
@@ -35,7 +33,6 @@ interface DiseaseCounts {
 const EMPTY_COUNTS: DiseaseCounts = {
   doctors: 0,
   trials: 0,
-  therapies: 0,
   foundations: 0,
   hasOfficialGuideline: false,
   hasGuidelineDocument: false,
@@ -43,7 +40,7 @@ const EMPTY_COUNTS: DiseaseCounts = {
 
 async function fetchDiseaseCounts(slug: string): Promise<DiseaseCounts> {
   const repos = repositories();
-  const [doctorsPayload, trials, therapies, foundations, officialGuideline, guidelineDocument] =
+  const [doctorsPayload, trials, foundations, officialGuideline, guidelineDocument] =
     await Promise.all([
       repos.doctors.getDoctorsForDisease(slug).catch((err) => {
         if (err instanceof ApiRequestError && err.status === 404) {
@@ -52,12 +49,6 @@ async function fetchDiseaseCounts(slug: string): Promise<DiseaseCounts> {
         throw err;
       }),
       repos.trials.listForDisease(slug).catch((err) => {
-        if (err instanceof ApiRequestError && err.status === 404) {
-          return [] as const;
-        }
-        throw err;
-      }),
-      repos.therapies.listForDisease(slug).catch((err) => {
         if (err instanceof ApiRequestError && err.status === 404) {
           return [] as const;
         }
@@ -86,7 +77,6 @@ async function fetchDiseaseCounts(slug: string): Promise<DiseaseCounts> {
   return {
     doctors: doctorsPayload.doctors.length,
     trials: trials.length,
-    therapies: therapies.length,
     foundations: foundations.length,
     hasOfficialGuideline: officialGuideline != null,
     hasGuidelineDocument: guidelineDocument != null,

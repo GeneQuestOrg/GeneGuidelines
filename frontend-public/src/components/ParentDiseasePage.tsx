@@ -82,7 +82,6 @@ export function ParentDiseasePage({
   // FD's questions are written into the page; every other disease's come from the guideline-points loop.
   const { points: pointsBlock, loading: pointsLoading } = useGuidelinePoints(slug, !isFd);
   const { foundations, loading: foundationsLoading } = useDiseaseFoundations(slug);
-  // Therapies are not shown to parents and guests. The list is an AI draft nobody has checked against the disease's guideline, and it has been wrong in a way that can hurt: for FOP it named stretching exercises and surgery, which the FOP guideline tells families to avoid (independent review, 2026-11-28). Clinicians still see it in their own view (DiseaseTabs).
   const listings = useListingLinks(disease);
   // Old links to #disease-foundations open the section once it exists.
   useScrollToHash(!foundationsLoading);

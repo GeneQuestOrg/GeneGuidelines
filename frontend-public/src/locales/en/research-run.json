@@ -40,8 +40,6 @@
   "doctorsCount_other": "{{count}} doctors",
   "trialsCount_one": "{{count}} trial",
   "trialsCount_other": "{{count}} trials",
-  "therapiesCount_one": "{{count}} therapy",
-  "therapiesCount_other": "{{count}} therapies",
   "foundationsCount_one": "{{count}} foundation",
   "foundationsCount_other": "{{count}} foundations",
   "doneBannerAnd": "and",

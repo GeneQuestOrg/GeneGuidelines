@@ -16,7 +16,6 @@ from .foundations import Foundation
 from .models import Disease
 from .official_guideline import OfficialGuideline
 from .private_context import PiiBreakdown, PrivateContext, RedactedFacts
-from .therapies import Therapy
 from .trials_models import Trial
 
 
@@ -132,46 +131,6 @@ class TrialResponse(BaseModel):
         )
 
 
-class TherapyResponse(BaseModel):
-    """Public therapy row — small card on the disease detail view.
-
-    Medical-safety gate (deterministic, provenance-presence only). The served
-    ``status`` is derived from PMID-presence, never from the stored evidence
-    tier and never from an LLM:
-
-    * a row with >=1 source PMID now carries provenance, so it serves the honest
-      grounded label ``"sourced"`` ("AI draft — source-backed") together with
-      its ``pmids`` so the frontend can link out to PubMed;
-    * a row with no PMID keeps the neutral ``"unverified"`` label
-      ("AI draft — unverified").
-
-    We still NEVER serve "verified" / "consensus" / "approved" — the grounded
-    label only asserts that the row cites at least one source, not that any
-    human signed off. The stored evidence-tier ``status``
-    (consensus/verified/pending/preclinical) is left intact in the DB and is
-    deliberately not surfaced here; presence of a citation is the only signal we
-    trust at the serve boundary. This extends (does not replace) the earlier
-    demotion: rows still start "unverified" and only earn "sourced" once the
-    therapies_finder populates ``pmids``.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    name: str
-    status: Literal["unverified", "sourced"]
-    note: str
-    pmids: list[str] = Field(default_factory=list)
-
-    @classmethod
-    def from_domain(cls, therapy: Therapy) -> "TherapyResponse":
-        # Deterministic, provenance-presence only: a row with >=1 source PMID is
-        # honestly grounded ("source-backed"); a row with none stays
-        # "unverified". No model, no lookup, no stored-tier passthrough.
-        pmids = list(therapy.pmids)
-        status = "sourced" if pmids else "unverified"
-        return cls(name=therapy.name, status=status, note=therapy.note, pmids=pmids)
-
-
 class FoundationResponse(BaseModel):
     """Public foundation card — patient support organisations and consortia."""
 
@@ -277,7 +236,6 @@ class OfficialGuidelineResponse(BaseModel):
 __all__ = [
     "DiseaseResponse",
     "TrialResponse",
-    "TherapyResponse",
     "FoundationResponse",
     "PrivateContextResponse",
     "OfficialGuidelineResponse",

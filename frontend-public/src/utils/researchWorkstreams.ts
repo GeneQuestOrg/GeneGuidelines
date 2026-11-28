@@ -1,9 +1,9 @@
 /**
- * Derivation of the six parallel workstreams that a disease bootstrap fans
+ * Derivation of the five parallel workstreams that a disease bootstrap fans
  * out into. The run page used to lie to users — it rendered a sequential
  * "Stage 1 → 2 → 3 → 4" model on top of fan-out execution. This module
  * mirrors what the backend actually does: ``disease_bootstrap.py`` starts
- * the official-guideline finder, trials finder, therapies finder,
+ * the official-guideline finder, trials finder,
  * foundations finder, doctor finder and the long-running pubmed/guideline
  * pipeline **in parallel** as soon as the disease row exists.
  *
@@ -12,7 +12,7 @@
  * - **active runs** filtered by ``diseaseSlug`` (``/api/research-runs``).
  *   The finder's ``flow_key`` is present while the worker is busy and
  *   disappears as soon as ``finished_at`` is written.
- * - **per-disease counts** (doctors, trials, therapies, foundations) and
+ * - **per-disease counts** (doctors, trials, foundations) and
  *   presence flags (official guideline pointer, guideline document) —
  *   polled from the public per-disease endpoints already exposed by the
  *   FastAPI app.
@@ -31,7 +31,6 @@ export type WorkstreamKey =
   | "guideline"
   | "doctors"
   | "trials"
-  | "therapies"
   | "foundations"
   | "official_guidelines";
 
@@ -76,7 +75,6 @@ export interface WorkstreamInputs {
   readonly hasOfficialGuideline: boolean;
   readonly doctorsCount: number;
   readonly trialsCount: number;
-  readonly therapiesCount: number;
   readonly foundationsCount: number;
   readonly elapsedSec: number;
   /** Workstream keys that should be sticky-done from prior renders. */
@@ -117,13 +115,6 @@ export const WORKSTREAMS: readonly WorkstreamDef[] = [
     flowKeys: ["trials_finder"],
   },
   {
-    key: "therapies",
-    label: "researchWorkstreams.therapies.label",
-    sub: "researchWorkstreams.therapies.sub",
-    countLabel: "researchWorkstreams.therapies.countLabel",
-    flowKeys: ["therapies_finder"],
-  },
-  {
     key: "foundations",
     label: "researchWorkstreams.foundations.label",
     sub: "researchWorkstreams.foundations.sub",
@@ -156,7 +147,7 @@ const RESULTS_SETTLING_MS = 22_000;
  * Only for finders never seen in ``activeRuns``: after this many seconds on the
  * run page, treat as finished with zero results. Must exceed real LLM finder
  * runtime (often 5–15+ min) — a low value falsely showed ``done / 0`` while
- * trials/therapies were still extracting.
+ * trials were still extracting.
  */
 const FINDER_MAX_RUNTIME_SEC = 900;
 
@@ -204,8 +195,6 @@ function countForKey(
       return inputs.doctorsCount;
     case "trials":
       return inputs.trialsCount;
-    case "therapies":
-      return inputs.therapiesCount;
     case "foundations":
       return inputs.foundationsCount;
     case "official_guidelines":
@@ -218,14 +207,13 @@ function countForKey(
 }
 
 /**
- * Per-workstream summary key roots for the four "generic finder" streams (doctors/trials/
- * therapies/foundations) — the only ones whose summary sentence embeds a counted noun, so each
+ * Per-workstream summary key roots for the three "generic finder" streams (doctors/trials/
+ * foundations) — the only ones whose summary sentence embeds a counted noun, so each
  * needs its own grammatically-correct translation rather than one generic templated sentence.
  */
 const FINDER_SUMMARY_ROOT: Partial<Record<WorkstreamKey, string>> = {
   doctors: "doctors",
   trials: "trials",
-  therapies: "therapies",
   foundations: "foundations",
 };
 
@@ -274,7 +262,7 @@ function resultSummary(
   if (count == null) {
     return { key: "researchWorkstreams.summary.waitingForResults" };
   }
-  // Only the four generic finders reach this point (guideline/official_guidelines already
+  // Only the three generic finders reach this point (guideline/official_guidelines already
   // returned above), so `root` is always defined here.
   const root = FINDER_SUMMARY_ROOT[def.key] ?? def.key;
   if (status === "done") {
@@ -434,7 +422,6 @@ export function tagTraceMessage(rawMessage: string): WorkstreamKey | "system" {
   const lower = rawMessage.toLowerCase();
   if (/doctor_finder/.test(lower)) return "doctors";
   if (/trials_finder|clinicaltrials/.test(lower)) return "trials";
-  if (/therapies_finder/.test(lower)) return "therapies";
   if (/foundations_finder/.test(lower)) return "foundations";
   if (/official_guidelines_finder|guidelines_rag/.test(lower))
     return "official_guidelines";
@@ -460,7 +447,6 @@ export const WORKSTREAM_LABELS: Record<
   guideline: "researchWorkstreams.labels.guideline",
   doctors: "researchWorkstreams.labels.doctors",
   trials: "researchWorkstreams.labels.trials",
-  therapies: "researchWorkstreams.labels.therapies",
   foundations: "researchWorkstreams.labels.foundations",
   official_guidelines: "researchWorkstreams.labels.official_guidelines",
   system: "researchWorkstreams.labels.system",

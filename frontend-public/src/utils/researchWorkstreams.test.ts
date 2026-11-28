@@ -32,7 +32,6 @@ function baseInputs(overrides: Partial<WorkstreamInputs> = {}): WorkstreamInputs
     hasOfficialGuideline: false,
     doctorsCount: 0,
     trialsCount: 0,
-    therapiesCount: 0,
     foundationsCount: 0,
     elapsedSec: 30,
     previouslyDone: [],
@@ -46,12 +45,11 @@ function baseInputs(overrides: Partial<WorkstreamInputs> = {}): WorkstreamInputs
 }
 
 describe("researchWorkstreams", () => {
-  it("exposes the six fan-out workstreams in a stable order", () => {
+  it("exposes the five fan-out workstreams in a stable order", () => {
     expect(WORKSTREAMS.map((w) => w.key)).toEqual([
       "guideline",
       "doctors",
       "trials",
-      "therapies",
       "foundations",
       "official_guidelines",
     ]);
@@ -75,7 +73,7 @@ describe("researchWorkstreams", () => {
     expect(byKey.trials.status).toBe("running");
     // Other finders stay running once bootstrap has started — never jump to
     // done with zero counts just because their flow_key is not in this poll.
-    expect(byKey.therapies.status).toBe("running");
+    expect(byKey.foundations.status).toBe("running");
   });
 
   it("keeps a finder running while counts settle after it leaves active runs", () => {

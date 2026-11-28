@@ -69,19 +69,6 @@
     "types": "Types",
     "lastRevised": "Last revised"
   },
-  "therapies": {
-    "statusUnverified": "AI draft — unverified",
-    "statusSourced": "AI draft — source-backed",
-    "statusConsensus": "Consensus recommendation",
-    "statusVerified": "Established",
-    "statusPending": "Pending",
-    "statusPreclinical": "Preclinical",
-    "sourcesShow_one": "View {{count}} PubMed source",
-    "sourcesShow_other": "View {{count}} PubMed sources",
-    "sourcesHide": "Hide sources",
-    "pmidLabel": "PMID {{pmid}}",
-    "empty": "No therapy lines recorded for this disease yet."
-  },
   "doctorCard": {
     "facilityWards": "Hospital has children's wards: {{wards}}",
     "facilityTooltip": "Per the EU facility register ({{release}}), {{facility}} runs these wards for children. This describes the hospital, not the doctor.",
@@ -180,9 +167,6 @@
     "seeAllTrialsCount": "See all trials ({{count}}) →",
     "loadingTrials": "Loading trials…",
     "noActiveTrials": "No active trials matching this disease right now.",
-    "therapiesTitle": "Therapies",
-    "therapiesNote": "These options manage symptoms and slow progression — none of them fully reverses established disease changes.",
-    "loadingTherapies": "Loading therapies…",
     "foundationsTitle": "Supporting foundations",
     "loadingFoundations": "Loading foundations…",
     "noRelatedEntries": "No related entries found.",
@@ -282,7 +266,6 @@
       "guideline": "Guideline",
       "doctors": "Doctors",
       "trials": "Trials",
-      "therapies": "Therapies",
       "foundations": "Foundations",
       "official_guidelines": "Official",
       "system": "System"
@@ -301,11 +284,6 @@
       "label": "Clinical trials",
       "sub": "ClinicalTrials.gov · status: recruiting",
       "countLabel": "trials"
-    },
-    "therapies": {
-      "label": "Therapies",
-      "sub": "Standard + experimental · 4-state evidence tier",
-      "countLabel": "lines"
     },
     "foundations": {
       "label": "Patient foundations",
@@ -340,11 +318,6 @@
       "trialsDoneWithCount_other": "Run complete — {{count}} trials stored on the disease page.",
       "trialsRunningWithCount_one": "{{count}} trial so far · more may still land.",
       "trialsRunningWithCount_other": "{{count}} trials so far · more may still land.",
-      "therapiesDoneZero": "Run complete — no lines matched.",
-      "therapiesDoneWithCount_one": "Run complete — {{count}} line stored on the disease page.",
-      "therapiesDoneWithCount_other": "Run complete — {{count}} lines stored on the disease page.",
-      "therapiesRunningWithCount_one": "{{count}} line so far · more may still land.",
-      "therapiesRunningWithCount_other": "{{count}} lines so far · more may still land.",
       "foundationsDoneZero": "Run complete — no orgs matched.",
       "foundationsDoneWithCount_one": "Run complete — {{count}} org stored on the disease page.",
       "foundationsDoneWithCount_other": "Run complete — {{count}} orgs stored on the disease page.",

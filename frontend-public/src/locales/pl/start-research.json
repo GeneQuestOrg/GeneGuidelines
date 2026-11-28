@@ -1,10 +1,10 @@
 {
   "title": "Zleć research nowej choroby",
-  "intro": "Jedno kliknięcie uruchamia sześć równoległych procesów: przeszukanie PubMed oraz długi szkic wytycznych, a także pięć szybkich finderów, które znajdują lekarzy specjalistów, rekrutujące badania kliniczne, terapie, fundacje pacjenckie i uznaną publikację konsensusu. Każdy proces zapisuje swoje wyniki bezpośrednio na stronie choroby, gdy tylko są gotowe — nie musisz czekać, aż cały bieg się zakończy.",
+  "intro": "Jedno kliknięcie uruchamia pięć równoległych procesów: przeszukanie PubMed oraz długi szkic wytycznych, a także cztery szybkie findery, które znajdują lekarzy specjalistów, rekrutujące badania kliniczne, fundacje pacjenckie i uznaną publikację konsensusu. Każdy proces zapisuje swoje wyniki bezpośrednio na stronie choroby, gdy tylko są gotowe — nie musisz czekać, aż cały bieg się zakończy.",
   "workstreamGuidelineLabel": "Szkic wytycznych (~9 min)",
   "workstreamGuidelineSub": "Przeszukanie PubMed → wyodrębnienie terapii i diagnostyki → wersje robocze sekcji z cytowaniami PMID",
-  "workstreamFindersLabel": "Pięć szybkich finderów (~45 s każdy, równolegle)",
-  "workstreamFindersSub": "Lekarze · badania kliniczne · terapie · fundacje pacjenckie · uznana publikacja konsensusu",
+  "workstreamFindersLabel": "Cztery szybkie findery (~45 s każdy, równolegle)",
+  "workstreamFindersSub": "Lekarze · badania kliniczne · fundacje pacjenckie · uznana publikacja konsensusu",
   "privacyNote": "Nie przechowujemy danych pacjenta — tylko nazwę choroby i kryteria researchu. Otrzymasz publiczny link do strony z postępem researchu.",
   "findDiseaseLabel": "Znajdź chorobę",
   "requiredLabel": "wymagane",

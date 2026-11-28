@@ -805,11 +805,6 @@
   color: oklch(0.42 0.13 30);
 }
 
-.rrun__act-tag--therapies {
-  background: color-mix(in oklch, oklch(0.6 0.13 300) 18%, transparent);
-  color: oklch(0.42 0.13 300);
-}
-
 .rrun__act-tag--foundations {
   background: color-mix(in oklch, oklch(0.65 0.12 80) 22%, transparent);
   color: oklch(0.42 0.1 80);

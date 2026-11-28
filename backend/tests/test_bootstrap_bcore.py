@@ -133,7 +133,6 @@ def test_bootstrap_fanout_includes_shelf(monkeypatch: pytest.MonkeyPatch) -> Non
     for mod_name, fn in [
         ("official_guidelines_finder", "find_official_guideline_for_disease"),
         ("trials_finder", "find_trials_for_disease"),
-        ("therapies_finder", "find_therapies_for_disease"),
         ("foundations_finder", "find_foundations_for_disease"),
     ]:
         mod = __import__(f"backend.services.{mod_name}", fromlist=[fn])
@@ -167,4 +166,4 @@ def test_bootstrap_fanout_includes_shelf(monkeypatch: pytest.MonkeyPatch) -> Non
     assert "shelf" in result and result["shelf"] == "shelf-x", "shelf builder must be in the fan-out"
     assert "shelf" in started, "_start_shelf_build must be invoked"
     # sanity: the other core workflows are still wired
-    assert set(result) >= {"official_guidelines", "trials", "therapies", "foundations", "doctor_finder", "guideline", "shelf"}
+    assert set(result) >= {"official_guidelines", "trials", "foundations", "doctor_finder", "guideline", "shelf"}

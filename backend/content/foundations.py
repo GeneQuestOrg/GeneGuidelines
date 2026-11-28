@@ -1,8 +1,6 @@
 """Foundations vertical — domain + repository + service + contract.
 
-Like :mod:`backend.content.therapies` but with a many-to-many to diseases.
-The repository hydrates a foundation's ``diseases`` tuple by querying the
-junction table in a single round trip.
+A many-to-many to diseases: the repository hydrates a foundation's ``diseases`` tuple by querying the junction table in a single round trip.
 """
 
 from __future__ import annotations

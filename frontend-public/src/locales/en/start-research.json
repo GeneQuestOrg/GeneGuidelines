@@ -1,10 +1,10 @@
 {
   "title": "Start research for a new disease",
-  "intro": "One click fans out six parallel workstreams: PubMed mining and the long guideline draft, plus five fast finders that pull specialist doctors, recruiting clinical trials, therapies, patient foundations and the recognised consensus paper. Each workstream writes its results directly to the disease page as it lands — you don't need to wait for the whole run to finish.",
+  "intro": "One click fans out five parallel workstreams: PubMed mining and the long guideline draft, plus four fast finders that pull specialist doctors, recruiting clinical trials, patient foundations and the recognised consensus paper. Each workstream writes its results directly to the disease page as it lands — you don't need to wait for the whole run to finish.",
   "workstreamGuidelineLabel": "Guideline draft (~9 min)",
   "workstreamGuidelineSub": "PubMed mining → therapy + diagnostic extraction → drafted sections with PMID citations",
-  "workstreamFindersLabel": "Five fast finders (~45 s each, in parallel)",
-  "workstreamFindersSub": "Doctors · clinical trials · therapies · patient foundations · recognised consensus paper",
+  "workstreamFindersLabel": "Four fast finders (~45 s each, in parallel)",
+  "workstreamFindersSub": "Doctors · clinical trials · patient foundations · recognised consensus paper",
   "privacyNote": "We don't store patient data — only the disease name and the research criteria. You will receive a public link to the run progress page.",
   "findDiseaseLabel": "Find a disease",
   "requiredLabel": "required",

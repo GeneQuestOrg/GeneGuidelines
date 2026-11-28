@@ -33,6 +33,7 @@ except ImportError:
 # are almost always orphaned tasks (crash, reload) rather than live work.
 _FINDER_PIPELINES = (
     "trials_finder",
+    # therapies_finder no longer runs; kept so a row it left unfinished is still reaped.
     "therapies_finder",
     "foundations_finder",
     "official_guidelines_finder",

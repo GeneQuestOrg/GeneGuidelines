@@ -21,7 +21,6 @@ from .contracts import (
     FoundationResponse,
     OfficialGuidelineResponse,
     PrivateContextResponse,
-    TherapyResponse,
     TrialResponse,
 )
 from .deps import (
@@ -30,7 +29,6 @@ from .deps import (
     provide_official_guideline_service,
     provide_private_context_service,
     require_my_case_enabled,
-    provide_therapy_service,
     provide_trial_service,
 )
 from .foundations import FoundationService
@@ -38,7 +36,6 @@ from .official_guideline import OfficialGuidelineService
 from .private_context import PrivateContextService
 from .research_runs import list_active_runs, to_payload
 from .service import DiseaseService
-from .therapies import TherapyService
 from .trials_service import TrialService
 
 _MAX_UPLOAD_BYTES = 30 * 1024 * 1024  # 30 MB; real test-result PDFs (multi-page
@@ -184,19 +181,6 @@ def list_trials(
 ) -> list[TrialResponse]:
     """All trials in the catalog, sorted by title."""
     return [TrialResponse.from_domain(t) for t in service.list_all()]
-
-
-@router.get("/diseases/{slug}/therapies", response_model=list[TherapyResponse])
-def list_disease_therapies(
-    slug: str,
-    locale: str = Depends(resolve_locale),
-    service: TherapyService = Depends(provide_therapy_service),
-) -> list[TherapyResponse]:
-    """Therapy lines for ``slug`` — bisphosphonates, denosumab, etc."""
-    therapies = service.list_for_disease(slug, locale)
-    if therapies is None:
-        raise HTTPException(status_code=404, detail="Disease not found")
-    return [TherapyResponse.from_domain(t) for t in therapies]
 
 
 @router.get("/diseases/{slug}/foundations", response_model=list[FoundationResponse])

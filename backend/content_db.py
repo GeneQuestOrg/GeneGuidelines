@@ -32,7 +32,6 @@ GUIDELINE_BODIES_PATH = BACKEND_DIR / "content_guideline_documents.json"
 CARE_PATHWAY_SEED_PATH = BACKEND_DIR / "content_care_pathway_seed.json"
 PR_PARA_MAPS_PATH = BACKEND_DIR / "content_pr_para_maps.json"
 TRIALS_SEED_PATH = BACKEND_DIR / "content_trials_seed.json"
-THERAPIES_SEED_PATH = BACKEND_DIR / "content_therapies_seed.json"
 FOUNDATIONS_SEED_PATH = BACKEND_DIR / "content_foundations_seed.json"
 OFFICIAL_GUIDELINES_SEED_PATH = BACKEND_DIR / "content_official_guidelines_seed.json"
 DISEASE_SLUG_PATTERN = re.compile(r"^[a-z0-9-]+$")
@@ -1508,75 +1507,6 @@ def seed_trials_from_file() -> None:
             cur.execute(
                 "INSERT INTO disease_trials (disease_slug, nct) VALUES (%s, %s) ON CONFLICT DO NOTHING",
                 (slug_str, nct),
-            )
-    conn.commit()
-    conn.close()
-
-
-def seed_therapies_from_file() -> None:
-    """Seed therapies for each disease present in content_therapies_seed.json.
-
-    Idempotent on a per-(slug, name) basis: rows whose ``(disease_slug, name)``
-    pair already exists are not re-inserted. The order from the JSON file is
-    preserved by writing the file index into ``sort_order``.
-    """
-    path = Path(THERAPIES_SEED_PATH)
-    if not path.exists():
-        return
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
-        return
-    payload = data.get("therapies") if isinstance(data, dict) else None
-    if not isinstance(payload, dict):
-        return
-    conn = get_connection()
-    cur = conn.cursor()
-    known_slugs = {
-        str(r["slug"])
-        for r in cur.execute("SELECT slug FROM diseases").fetchall()
-    }
-    for raw_slug, items in payload.items():
-        slug = str(raw_slug).strip().lower()
-        if not slug or slug not in known_slugs or not isinstance(items, list):
-            continue
-        for index, therapy in enumerate(items):
-            if not isinstance(therapy, dict):
-                continue
-            name = str(therapy.get("name") or "").strip()
-            status = str(therapy.get("status") or "").strip()
-            if not name or status not in (
-                "consensus",
-                "verified",
-                "pending",
-                "preclinical",
-            ):
-                continue
-            note = str(therapy.get("note") or "")
-            cur.execute(
-                "SELECT id FROM therapies WHERE disease_slug = %s AND name = %s",
-                (slug, name),
-            )
-            existing = cur.fetchone()
-            if existing is not None:
-                # Re-apply the seed text on every boot. The seed file is the
-                # source of truth; if a clinician edits notes via an admin
-                # tool we will need a dirty flag — Phase 2 concern.
-                cur.execute(
-                    """
-                    UPDATE therapies
-                    SET status = %s, note = %s, sort_order = %s
-                    WHERE id = %s
-                    """,
-                    (status, note, index, int(existing["id"])),
-                )
-                continue
-            cur.execute(
-                """
-                INSERT INTO therapies (disease_slug, name, status, note, sort_order)
-                VALUES (%s, %s, %s, %s, %s)
-                """,
-                (slug, name, status, note, index),
             )
     conn.commit()
     conn.close()
