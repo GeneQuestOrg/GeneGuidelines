@@ -120,45 +120,6 @@ def _lookup_orphanet_id(disease_slug: str, disease_name: str) -> str | None:
         conn.close()
 
 
-def _fallback_foundations(
-    disease_name: str,
-    *,
-    orphanet_id: str | None,
-) -> list[_Foundation]:
-    """Vetted directory anchors when the LLM extractor times out."""
-    name = disease_name.strip()
-    if not name:
-        return []
-    orpha_code = ""
-    if orphanet_id and orphanet_id.upper().startswith("ORPHA:"):
-        orpha_code = orphanet_id.split(":", 1)[-1].strip()
-    url = (
-        f"https://www.orpha.net/en/disease/detail/{orpha_code}"
-        if orpha_code
-        else "https://www.orpha.net/en/disease"
-    )
-    return [
-        _Foundation(
-            name=f"Orphanet — patient organisations for {name}",
-            scope="global",
-            url=url,
-            city=None,
-            country=None,
-            services=["patient organisation directory", "expert centres"],
-            confidence=0.7,
-        ),
-        _Foundation(
-            name=f"NORD — {name} resources",
-            scope="country",
-            url=f"https://rarediseases.org/?s={name.replace(' ', '+')}",
-            city=None,
-            country="US",
-            services=["patient resources", "support directory"],
-            confidence=0.65,
-        ),
-    ]
-
-
 def _persist_foundations(disease_slug: str, foundations: list[_Foundation]) -> int:
     """Insert distinct foundations by name (case-insensitive), link to disease."""
     import json as _json
@@ -253,7 +214,6 @@ async def find_foundations_for_disease(
     primary_spec = resolve_gemma_or_fallback_spec()
     result: _FoundationList | None = None
     model_spec = primary_spec
-    used_fallback = False
     last_exc: Exception | None = None
 
     for attempt in range(_EXTRACT_MAX_RETRIES + 1):
@@ -281,24 +241,22 @@ async def find_foundations_for_disease(
             break
 
     if result is None:
+        # Nothing is stored when the model fails: a made-up directory entry would show on the disease page as if it were a found organisation.
         log.warning(
-            "foundations_finder: LLM failed (%s), using directory fallback for %s",
+            "foundations_finder: LLM failed (%s) for %s, nothing stored",
             last_exc,
             disease_name,
         )
-        result = _FoundationList(
-            foundations=_fallback_foundations(disease_name, orphanet_id=orphanet_hint)
-        )
-        used_fallback = True
+        _log_run(exec_id, disease_slug, "failed", error=f"model: {last_exc!r}")
+        return 0
 
     inserted = _persist_foundations(disease_slug, result.foundations)
     _log_run(exec_id, disease_slug, "ready")
     log.info(
-        "foundations_finder: %d candidate(s), %d inserted (model=%s, fallback=%s)",
+        "foundations_finder: %d candidate(s), %d inserted (model=%s)",
         len(result.foundations),
         inserted,
         model_spec,
-        used_fallback,
     )
     return inserted
 

@@ -1,4 +1,4 @@
-"""Foundations finder resilience (fallback on model failure)."""
+"""Foundations finder resilience: a model failure stores nothing and is recorded as a failed run."""
 from __future__ import annotations
 
 import asyncio
@@ -8,19 +8,8 @@ from unittest.mock import patch
 from backend.services import foundations_finder as ff
 
 
-class FoundationsFinderFallbackTests(unittest.TestCase):
-    def test_fallback_foundations_includes_orphanet_link(self) -> None:
-        foundations = ff._fallback_foundations(
-            "Spinal Muscular Atrophy",
-            orphanet_id="ORPHA:70",
-        )
-        self.assertGreaterEqual(len(foundations), 1)
-        self.assertIn("/detail/70", foundations[0].url)
-        self.assertGreaterEqual(foundations[0].confidence, 0.6)
-
-
 class FoundationsFinderFlowTests(unittest.IsolatedAsyncioTestCase):
-    async def test_find_foundations_persists_directory_fallback_on_timeout(self) -> None:
+    async def test_find_foundations_stores_nothing_on_timeout(self) -> None:
         with patch.object(ff, "_lookup_orphanet_id", return_value="ORPHA:70"):
             with patch.object(
                 ff,
@@ -32,13 +21,12 @@ class FoundationsFinderFlowTests(unittest.IsolatedAsyncioTestCase):
                         inserted = await ff.find_foundations_for_disease(
                             "spinal-muscular-atrophy",
                             "Spinal Muscular Atrophy",
-                            execution_id="fdn-test-fallback",
+                            execution_id="fdn-test-failure",
                         )
-        self.assertEqual(inserted, 2)
-        mock_persist.assert_called_once()
-        persisted = mock_persist.call_args[0][1]
-        self.assertGreaterEqual(len(persisted), 1)
-        self.assertEqual(mock_log.call_args[0][2], "ready")
+        self.assertEqual(inserted, 0)
+        mock_persist.assert_not_called()
+        self.assertEqual(mock_log.call_args[0][2], "failed")
+        self.assertIn("TimeoutError", mock_log.call_args[1]["error"])
 
 
 if __name__ == "__main__":
