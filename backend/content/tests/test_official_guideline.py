@@ -46,7 +46,7 @@ def _pointer(**overrides) -> OfficialGuideline:
         pmid="31196103",
         url="https://link.springer.com/article/10.1186/s13023-019-1102-9",
         summary="International consensus.",
-        confirmed_by="GeneQuest reviewer panel",
+        confirmed_by="seed (entered by hand)",
         confirmed_at="2026-05-17",
         source="seed",
     )

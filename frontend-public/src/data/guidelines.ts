@@ -6,14 +6,14 @@ export const GUIDELINE_META: Readonly<Record<string, GuidelineMeta>> = {
     version: "3.2",
     locale: "en",
     sectionCount: 12,
-    lastReviewed: "2026-04-18",
+    lastReviewed: null,
   },
   mas: {
     diseaseSlug: "mas",
     version: "2.1",
     locale: "en",
     sectionCount: 8,
-    lastReviewed: "2026-03-02",
+    lastReviewed: null,
   },
   noonan: {
     diseaseSlug: "noonan",

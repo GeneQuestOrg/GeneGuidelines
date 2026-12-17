@@ -53,7 +53,7 @@ export function hasParaphrases(para: SynthesisParagraph): boolean {
 }
 
 /**
- * Short label for a provenance source ("Boyce 2019", "Gun 2024", "GeneReviews").
+ * Short label for a provenance source ("Javaid 2019", "Gun 2024", "GeneReviews").
  * Looks the id up on the disease's source shelf; falls back to a PMID label.
  */
 export function shortDocLabel(docs: readonly SourceDoc[], docId: string): string {

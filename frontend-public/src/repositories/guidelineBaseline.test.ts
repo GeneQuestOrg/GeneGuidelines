@@ -9,10 +9,10 @@ describe("fixtureOfficialGuidelineRepository.getBaseline", () => {
     expect(baseline?.readState.read).toBe(false);
     expect(baseline?.runSteps.some((s) => s.active)).toBe(true);
     expect(baseline?.sections.map((s) => s.id)).toEqual(["no-dx", "no-cardio"]);
-    // The diagnosis item cites the real Noonan reference (PMID 23303081).
+    // The diagnosis item cites the real Noonan reference (PMID 23312968).
     const dx = baseline!.sections[0].items[0];
     expect(dx.evidence).toBe("strong");
-    expect(dx.citations).toContain("23303081");
+    expect(dx.citations).toContain("23312968");
   });
 
   it("returns null for diseases that have a guideline or no baseline", async () => {

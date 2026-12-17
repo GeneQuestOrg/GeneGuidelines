@@ -5,7 +5,7 @@ import type { GuidelineSynthesis } from "../types/guidelineSynthesis";
  * language follows the app (English); structure mirrors the prototype.
  *
  * Honesty rules applied vs the prototype:
- *   - Citations reference only the REAL source-shelf PMIDs (Boyce 2019 ·
+ *   - Citations reference only the REAL source-shelf PMIDs (Javaid 2019 ·
  *     31196103, Gun/Boyce 2024 · 38010041, Szymczuk/Boyce 2023 · 36849642).
  *     The prototype's per-paragraph PMIDs were placeholders; a citation chip
  *     links to PubMed, so every chip here resolves to a real article. The
@@ -25,7 +25,7 @@ const FD_SYNTHESIS: GuidelineSynthesis = {
   lastUpdated: "2026-05-10",
   sourceIds: ["boyce2019", "gun2024", "szymczuk2023", "genereviews"],
   basedOn:
-    "Combined from 4 source documents (Boyce 2019, Gun/Boyce 2024, Szymczuk/Boyce 2023, GeneReviews).",
+    "Combined from 4 source documents (Javaid 2019, Gun/Boyce 2024, Szymczuk/Boyce 2023, GeneReviews).",
   synthDisclaimer:
     "This summary was prepared by AI from 4 source documents — it is not an official guideline and may contain inaccuracies. Every claim links to the document and section it came from; read straight from the source if you prefer.",
   status: "consensus",

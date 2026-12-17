@@ -133,7 +133,7 @@
     "p2Text2": ", a różne zadania dostają różne modele Claude, dobrane pomiarem na dysplazji włóknistej: wyszukiwarka chorób i streszczenia wytycznych działają na Claude Sonnet, a ocena dowodów z PubMed na Claude Opus, większym modelu, bo w naszym teście tylko on zachowywał ustalenia, które zmieniają decyzję kliniczną. Siła nie leży w żadnym pojedynczym modelu — leży w promptach opartych na prawdziwych ścieżkach diagnostycznych (takich jak ta powyżej), w tym, że każdy akapit jest zakotwiczony w nazwanym źródle, i w systemie, który wyostrza się z każdą oceną klinicysty.",
     "p3Text1": "Dwie warstwy działają równolegle. ",
     "p3Bold1": "Oficjalny konsensus",
-    "p3Text2": " — tam, gdzie istnieje (np. Boyce et al. 2019 dla FD/MAS) — jest prawdą podstawową. Obok niego ",
+    "p3Text2": " — tam, gdzie istnieje (np. Javaid i wsp. 2019 dla FD/MAS) — jest prawdą podstawową. Obok niego ",
     "p3Bold2": "żywa warstwa",
     "p3Text3": " ewoluuje wraz z nowymi publikacjami, proponując ukierunkowane aktualizacje, które specjaliści oceniają, tak by najbardziej przydatne trafiały na wierzch.",
     "step1Title": "Obserwator.",
@@ -194,14 +194,14 @@
     "heading": "Kto za tym stoi",
     "p1Bold": "GeneQuest Foundation",
     "p1Body": " — polska organizacja non-profit skupiona na infrastrukturze wiedzy o rzadkich chorobach genetycznych. KRS 0001211461. Punkt wyjścia: dysplazja włóknista, z rozszerzaniem na kolejne jednostki na żądanie.",
-    "p2": "Dwóch specjalistów zajmujących się dysplazją włóknistą i zespołem McCune'a–Albrighta zgodziło się być wśród pierwszych, którzy przetestują platformę — jeden na Uniwersytecie Sapienza w Rzymie, drugi w UCSF. Jeden z nich zaoferował również, że doradzi w kwestii pułapek, jakie widział w klinicznych zastosowaniach AI gdzie indziej. Stąd budujemy w stronę szerszej sieci recenzentów. W miarę rozrastania się katalogu poszczególni recenzenci będą z podziękowaniem wskazywani na dokumentach, które recenzują."
+    "p2": "Żaden lekarz nie zrecenzował jeszcze tej platformy. Budujemy sieć specjalistów, którzy będą ją testować i zgłaszać to, co wygląda na błąd. Ocena lekarza to sygnał dla kolejnego czytelnika, a nie zatwierdzenie: nikt tych dokumentów nie podpisuje."
   },
   "cta": {
     "heading": "Dokąd dalej",
     "diseaseLabel": "Zacznij od swojej choroby",
     "diseaseSub": "Wytyczne, lekarze, badania kliniczne.",
     "doctorsLabel": "Znajdź lekarza obeznanego z chorobą",
-    "doctorsSub": "Globalny katalog, filtrowany według odległości oraz tego, czy lekarz powołuje się na aktualny konsensus.",
+    "doctorsSub": "Globalny katalog, filtrowany według choroby i odległości.",
     "researchLabel": "Twojej choroby jeszcze tu nie ma?",
     "researchSub": "Uruchom proces AI — pierwsze wyniki po około dziesięciu minutach."
   }

@@ -2,10 +2,7 @@ import type { Citation } from "../types/guidelineDocument";
 
 // Citations keyed by PMID. All entries below were verified against
 // PubMed E-utilities on 2026-05-17 — every PMID resolves to a real paper
-// in the FD / MAS / Noonan literature. The placeholder PMIDs that
-// previously lived here have been remapped to the corresponding real
-// publications; see content_guideline_documents.json for the
-// per-paragraph mapping.
+// in the FD / MAS / Noonan literature.
 
 export const CITATIONS: Readonly<Record<string, Citation>> = {
   "31196103": {
@@ -94,14 +91,6 @@ export const CITATIONS: Readonly<Record<string, Citation>> = {
     journal: "Arch Plast Surg",
     year: 2023,
     type: "Case report",
-  },
-  "12065933": {
-    pmid: "12065933",
-    title: "Fibrous dysplasia",
-    authors: "Schoenau E, Rauch F",
-    journal: "Horm Res",
-    year: 2002,
-    type: "Review",
   },
   "2188311": {
     pmid: "2188311",

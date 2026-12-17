@@ -20,7 +20,7 @@ The reason this works is that the same engine serves three people at once, and e
 
 Every recommendation carries an explicit epistemic level, so no one confuses consensus with a suggestion — **that is the safety model**:
 
-- **(a) An official guideline exists** → we render it as ground truth (e.g. Boyce et al. 2019 for FD/MAS).
+- **(a) An official guideline exists** → we render it as ground truth (e.g. Javaid et al. 2019 for FD/MAS).
 - **(b) Newer or overlooked papers add something** → the AI flags it as *to consider*, and it stays in the expert view. Every suggestion is written with `gate="expert"` and nothing promotes itself to the family view — promotion is meant to follow clinician signal, and until that step is built, level-(b) content simply does not reach a parent.
 - **(c) No guideline exists at all** → the AI assembles a first baseline for an expert to author from. For an ultra-rare entity where Orphanet has nothing, this is the part that exists nowhere else.
 
@@ -85,9 +85,9 @@ Three properties of Gemma 4 still decide the volume half of the architecture:
 
 We are aware of the context problem in long-form clinical reasoning, and the workflow is built around it: cheap edge calls triage and extract structured fragments, a heavier model synthesises against the *fragments*, and the deterministic engine controls flow between calls. The agent is free *inside* a node; the engine is in charge *between* nodes.
 
-## The people backing it
+## Clinical review
 
-Two researchers working on fibrous dysplasia and McCune–Albright syndrome — one at **Sapienza University of Rome**, one at **UCSF** — have agreed to be among the first to try the platform once it's ready, alongside a Polish network of specialists. One of them, after warning us about failure modes he has seen in clinical AI elsewhere, offered to help us avoid them. From there we are building toward a wider reviewer network; reviewers are credited on the documents they review, not in the repository front matter.
+No clinician has reviewed or endorsed this platform yet. We are building a network of specialists who will try it and flag what looks wrong. A clinician's rating is a signal for the next reader, not an approval (ADR 008): nobody signs the documents off.
 
 ## Run it locally
 

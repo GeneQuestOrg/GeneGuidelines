@@ -4,7 +4,7 @@ Two paths feed a row in ``official_guideline_pointers``:
 
 1. **Seed** — bundled defaults from ``content_official_guidelines_seed.json``
    so a fresh DB ships with the recognised consensus paper for every disease
-   we cover at launch (Boyce 2019 for FD/MAS, Roberts 2013 for Noonan).
+   we cover at launch (Javaid et al. 2019 for FD/MAS, Roberts 2013 for Noonan).
 2. **Reviewer confirmation** — a clinician verifies (or replaces) the
    pointer through the admin app once the discovery workflow surfaces a
    candidate. Source flips from ``seed`` to ``reviewer`` (or ``workflow``

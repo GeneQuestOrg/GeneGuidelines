@@ -7,8 +7,8 @@
       "journal": "Orphanet Journal of Rare Diseases",
       "pmid": "31196103",
       "url": "https://link.springer.com/article/10.1186/s13023-019-1102-9",
-      "summary": "International consensus management guideline for fibrous dysplasia and McCune-Albright syndrome — diagnosis, imaging, medical and surgical management, surveillance. Endorsed by the FD/MAS International Consortium.",
-      "confirmed_by": "GeneQuest reviewer panel",
+      "summary": "International consensus management guideline for fibrous dysplasia and McCune-Albright syndrome — diagnosis, imaging, medical and surgical management, surveillance. Published as a consensus statement from the FD/MAS international consortium.",
+      "confirmed_by": "seed (entered by hand)",
       "source": "seed"
     },
     "mas": {
@@ -19,7 +19,7 @@
       "pmid": "31196103",
       "url": "https://link.springer.com/article/10.1186/s13023-019-1102-9",
       "summary": "Same international consensus as for FD — covers MAS endocrinopathies, café-au-lait surveillance, and skeletal involvement. Endocrine sections specific to MAS.",
-      "confirmed_by": "GeneQuest reviewer panel",
+      "confirmed_by": "seed (entered by hand)",
       "source": "seed"
     },
     "noonan": {
@@ -30,7 +30,7 @@
       "pmid": "23312968",
       "url": "https://pubmed.ncbi.nlm.nih.gov/23312968/",
       "summary": "Foundational clinical review of Noonan syndrome — diagnostic criteria, molecular pathogenesis across the RAS-MAPK pathway (PTPN11/SOS1/RAF1/KRAS/RIT1), cardiology surveillance, growth hormone considerations.",
-      "confirmed_by": "GeneQuest reviewer panel",
+      "confirmed_by": "seed (entered by hand)",
       "source": "seed"
     }
   }

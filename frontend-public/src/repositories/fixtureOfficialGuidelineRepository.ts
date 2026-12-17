@@ -24,7 +24,7 @@ const FIXTURE: Readonly<Record<string, OfficialGuideline>> = {
     url: "https://link.springer.com/article/10.1186/s13023-019-1102-9",
     summary:
       "International consensus for FD/MAS — diagnosis, imaging, medical and surgical management, surveillance.",
-    confirmedBy: "GeneQuest reviewer panel",
+    confirmedBy: "fixture (entered by hand)",
     confirmedAt: "2026-05-17",
     source: "seed",
   },
@@ -39,22 +39,21 @@ const FIXTURE: Readonly<Record<string, OfficialGuideline>> = {
     url: "https://link.springer.com/article/10.1186/s13023-019-1102-9",
     summary:
       "Same international consensus — endocrine sections specific to MAS.",
-    confirmedBy: "GeneQuest reviewer panel",
+    confirmedBy: "fixture (entered by hand)",
     confirmedAt: "2026-05-17",
     source: "seed",
   },
   noonan: {
     diseaseSlug: "noonan",
-    title:
-      "Noonan syndrome: clinical aspects and molecular pathogenesis (European clinical guideline)",
+    title: "Noonan syndrome",
     authors: "Roberts AE, Allanson JE, Tartaglia M, Gelb BD",
     year: 2013,
     journal: "Lancet",
-    pmid: "23303081",
-    url: "https://pubmed.ncbi.nlm.nih.gov/23303081/",
+    pmid: "23312968",
+    url: "https://pubmed.ncbi.nlm.nih.gov/23312968/",
     summary:
       "Foundational clinical review — diagnostic criteria, RAS-MAPK molecular pathogenesis, cardiology surveillance.",
-    confirmedBy: "GeneQuest reviewer panel",
+    confirmedBy: "fixture (entered by hand)",
     confirmedAt: "2026-05-17",
     source: "seed",
   },

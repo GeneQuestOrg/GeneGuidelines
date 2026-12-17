@@ -72,12 +72,12 @@ Everything hinges on never letting a user confuse what is established with what
 the AI proposes. Content is layered by epistemic status, and AI-generated
 novelty is shifted by default from the patient surface to the expert surface:
 
-- **(a) A guideline exists** (e.g. FD: Boyce 2019) — we render the consensus as
+- **(a) A guideline exists** (e.g. FD: Javaid et al. 2019) — we render the consensus as
   the reference. Near-zero AI validation burden. The parent sees it with a
   "discuss with your doctor" frame.
 - **(b) A guideline exists + newer or overlooked older papers** — "things to
   consider", expert-first. A lighter question for the clinician than co-signing
-  a living document: *"here are 3 papers since Boyce — does any change the
+  a living document: *"here are 3 papers since Javaid 2019 — does any change the
   recommendation?"*
 - **(c) No guideline at all** — the AI assembles a baseline for expert review.
   This is a must-have, not an option: for an ultra-rare entity even Orphanet has

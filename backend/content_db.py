@@ -28,6 +28,7 @@ except ImportError:
     )
 
 CONTENT_SEED_PATH = BACKEND_DIR / "content_seed.json"
+# No file ships at this path any more: the seed it named carried an invented "living guideline" (approved update PRs, a reviewer network, a denosumab schedule from a made-up change request). The sync below returns early when the file is absent, so a new database has no guideline body until a run writes one.
 GUIDELINE_BODIES_PATH = BACKEND_DIR / "content_guideline_documents.json"
 CARE_PATHWAY_SEED_PATH = BACKEND_DIR / "content_care_pathway_seed.json"
 PR_PARA_MAPS_PATH = BACKEND_DIR / "content_pr_para_maps.json"

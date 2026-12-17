@@ -3,7 +3,7 @@ import type { GuidelineBaseline } from "../types/guidelineBaseline";
 /**
  * Fixture baselines — ported from draft10 `BASELINE` (chat 019). Level (c): a
  * disease with no agreed guideline. Placeholder content until the from-scratch
- * workflow generates it; citations use the real Noonan reference (PMID 23303081)
+ * workflow generates it; citations use the real Noonan reference (PMID 23312968)
  * so chips resolve. No reviewer names.
  */
 const NOONAN_BASELINE: GuidelineBaseline = {
@@ -26,7 +26,7 @@ const NOONAN_BASELINE: GuidelineBaseline = {
           id: "no-dx-1",
           text: "Confirm with a genetic test across the RAS-MAPK pathway (PTPN11, SOS1, RAF1, KRAS, RIT1, BRAF). A van der Burgt clinical score > 5 is a strong pre-test indicator.",
           evidence: "strong",
-          citations: ["23303081"],
+          citations: ["23312968"],
           provenance: "Consistent across 9 of 11 diagnostic-criteria papers.",
           signal: { useful: 0, not: 0, wrong: 0, ratings: 0, verified: 0 },
         },

@@ -133,7 +133,7 @@
     "p2Text2": ", and different jobs get different Claude models, chosen by measuring them on fibrous dysplasia: the disease search and the guideline summaries run on Claude Sonnet; appraising the PubMed evidence runs on Claude Opus, the larger model, because in our test only it kept the findings that change a clinical decision. The strength is not any one model — it is prompt engineering grounded in real diagnostic journeys (like the one above), every paragraph anchored in a named source, and a system that sharpens with every clinician rating it sees.",
     "p3Text1": "Two layers run side by side. ",
     "p3Bold1": "Official consensus",
-    "p3Text2": " — where one exists (e.g. Boyce et al. 2019 for FD/MAS) — is the ground truth. Alongside it, a ",
+    "p3Text2": " — where one exists (e.g. Javaid et al. 2019 for FD/MAS) — is the ground truth. Alongside it, a ",
     "p3Bold2": "living layer",
     "p3Text3": " evolves with new publications, proposing targeted updates that specialists rate, so the most useful ones rise to the top.",
     "step1Title": "Watcher.",
@@ -194,14 +194,14 @@
     "heading": "Who is behind this",
     "p1Bold": "GeneQuest Foundation",
     "p1Body": " — a Polish non-profit focused on knowledge infrastructure for rare genetic diseases. KRS 0001211461. Starting point: fibrous dysplasia, expanding to other entities on demand.",
-    "p2": "Two specialists working on fibrous dysplasia and McCune–Albright syndrome have agreed to be among the first to test the platform — one at Sapienza University of Rome, one at UCSF. One of them has also offered to advise on pitfalls he has seen in clinical AI applications elsewhere. From there, we are building toward a wider reviewer network. Individual reviewers will be acknowledged on the documents they review as the catalogue grows."
+    "p2": "No clinician has reviewed this platform yet. We are building a network of specialists who will try it and flag what looks wrong. A clinician's rating is a signal for the next reader, not an approval: nobody signs these documents off."
   },
   "cta": {
     "heading": "Where to go next",
     "diseaseLabel": "Start with your disease",
     "diseaseSub": "Guidelines, doctors, trials.",
     "doctorsLabel": "Find a doctor familiar with the disease",
-    "doctorsSub": "Global directory, filterable by distance and by whether the doctor cites the current consensus.",
+    "doctorsSub": "Global directory, filterable by disease and by distance.",
     "researchLabel": "Your disease isn't here yet?",
     "researchSub": "Run the AI pipeline — first results in about ten minutes."
   }

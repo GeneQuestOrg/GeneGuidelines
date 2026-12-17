@@ -22,7 +22,7 @@ import sys
 # The hand-curated FD shelf (see backend/seed_guidelines.json). The shelf-builder
 # search must surface these among its candidates.
 _FD_EXPECTED = {
-    "31196103": "Boyce 2019 — FD/MAS consensus (base)",
+    "31196103": "Javaid 2019 — FD/MAS consensus (base)",
     "38010041": "Gun 2024 — FD in children (update)",
     "36849642": "Szymczuk 2023 — craniofacial FD (subtopic)",
     "NBK274564": "GeneReviews — FD/MAS (reference compendium)",
