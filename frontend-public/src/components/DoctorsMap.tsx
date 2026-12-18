@@ -8,7 +8,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import type { UserLocation } from "../router/types";
 import type { Practice } from "../types/doctor";
 import type { DoctorWithDistance } from "../utils/doctorSort";
-import { pubmedRoleLabel } from "../utils/doctorLabels";
+import { practiceTypeLabel, pubmedRoleLabel } from "../utils/doctorLabels";
 import { formatDistanceKm } from "../utils/geo";
 import { practicePins } from "../utils/practices";
 import { cssVar, ROLE_COLOR_TOKENS, USER_MARKER_TOKENS } from "../utils/cssTokens";
@@ -58,10 +58,11 @@ function buildPopupHtml(
   practice: Practice,
   specialtyNotVerifiedLabel: string,
   roleLabel: string,
+  practiceType: string,
 ): string {
   const validatedRole = safeRole(d.pubmedRole);
   const dist = d.km != null ? `<span class="map-popup__dist">${formatDistanceKm(d.km)}</span>` : "";
-  const practiceLine = `${esc(practice.name)} · ${esc(practice.type)}`;
+  const practiceLine = [practice.name, practiceType].filter(Boolean).map(esc).join(" · ");
   return `
     <div class="map-popup">
       <div class="map-popup__name">${esc(d.name)}</div>
@@ -112,6 +113,7 @@ export function DoctorsMap({ doctors, userLoc, onNav }: DoctorsMapProps) {
           practice,
           t("map.specialtyNotVerified"),
           t(`common:${pubmedRoleLabel(d.pubmedRole)}`),
+          practiceTypeLabel(practice.type, t),
         ),
         { maxWidth: 240 },
       );

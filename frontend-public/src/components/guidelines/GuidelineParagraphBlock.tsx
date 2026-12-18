@@ -21,22 +21,26 @@ function looksLikeHtml(value: string): boolean {
   return /<\/?[a-z][\s\S]*>/i.test(value);
 }
 
+/**
+ * Provenance line under a paragraph. "verified" is what backend/guideline_pr_publish.py writes when an editor merges a change request, and nothing writes "consensus"; neither is a clinician rating or an approval, so both read as a neutral "Updated" (they used to say "Rated helpful by a clinician"). A change type this list does not know shows nothing: unknown must not fall through to a positive claim. Names are left out: a reviewer name next to a paragraph reads as a sign-off.
+ */
 function provenanceLabel(para: GuidelineParagraph): string {
   const change = para.lastChange;
   if (change == null) {
     return "";
   }
-  if (change.type === "superseded") {
-    return `Superseded by ${change.by ?? "update"} · ${change.date}`;
+  const date = change.date ? ` · ${change.date}` : "";
+  switch (change.type) {
+    case "superseded":
+      return `Superseded${date}`;
+    case "pending":
+      return `AI draft${date}`;
+    case "verified":
+    case "consensus":
+      return `Updated${date}`;
+    default:
+      return "";
   }
-  if (change.type === "pending") {
-    return `AI draft · ${change.by ?? ""} · ${change.date}`.trim();
-  }
-  // A clinician signal is a rating for the next reader, never an official sign-off
-  // (wizja 04-silnik-wiedzy: "V1 = sygnał, nie publikacja"). Describe the signal —
-  // and drop the fabricated reviewer attribution — instead of claiming approval.
-  const raters = change.type === "consensus" ? "2+ clinicians" : "a clinician";
-  return `Rated helpful by ${raters} · ${change.date}`;
 }
 
 export function GuidelineParagraphBlock({
@@ -114,7 +118,7 @@ export function GuidelineParagraphBlock({
             );
           })}
         </p>
-        {para.lastChange != null ? (
+        {para.lastChange != null && provenanceLabel(para) ? (
           <div className="gl__para-prov">
             <span>{provenanceLabel(para)}</span>
             {para.lastChange.prId != null && !diffMode ? (

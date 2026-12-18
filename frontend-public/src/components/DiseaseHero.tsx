@@ -15,6 +15,8 @@ export interface DiseaseHeroProps {
   subscriptionStatus: SubscriptionUiStatus;
   onNav: (path: string) => void;
   onSubscribe: () => void;
+  /** Documents on the page's source shelf; "Source-backed" needs at least one. Omitted means unknown, which counts as none. */
+  sourceCount?: number;
 }
 
 export function DiseaseHero({
@@ -24,11 +26,12 @@ export function DiseaseHero({
   subscriptionStatus,
   onNav,
   onSubscribe,
+  sourceCount,
 }: DiseaseHeroProps) {
   const { t, i18n } = useTranslation("common");
   const slug = disease.slug;
-  // The status carries the safety-critical epistemic frame ("…not an official guideline"); localized for every status a disease can carry, so a Polish reader never gets English framing.
-  const statusOverride = diseaseStatusCopy(disease.status, t);
+  // The status carries the safety-critical epistemic frame ("…not an official guideline"); localized for every status a disease can carry, so a Polish reader never gets English framing. "Source-backed" only when the shelf has documents.
+  const statusPill = diseaseStatusCopy(disease.status, t, sourceCount);
   const notifyLabel =
     subscriptionStatus === "confirmed"
       ? copy.notifySubscribedCta
@@ -43,7 +46,7 @@ export function DiseaseHero({
         <div className="d-hero__title-block">
           <h1 className="d-hero__name">{disease.name}</h1>
         </div>
-        <Status status={disease.status} {...statusOverride} />
+        <Status {...statusPill} />
       </div>
       <p className="d-hero__summary">{disease.summary}</p>
       <dl className="d-hero__facts">

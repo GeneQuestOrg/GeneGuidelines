@@ -3,6 +3,7 @@ import { Status } from "@gene-guidelines/ui";
 import type { Disease } from "../types";
 import { withCurrentLocale } from "../router/locale";
 import { diseaseStatusCopy } from "../utils/statusCopy";
+import { knownCount } from "../utils/knownCount";
 
 export interface DiseaseCardProps {
   disease: Disease;
@@ -22,7 +23,8 @@ export function DiseaseCard({ disease, onNav }: DiseaseCardProps) {
     >
       <div className="d-card__top">
         <span className="d-card__abbr">{disease.nameShort}</span>
-        <Status status={disease.status} compact {...diseaseStatusCopy(disease.status, t)} />
+        {/* A list card cannot count the page's sources, so it never says "Source-backed". */}
+        <Status compact {...diseaseStatusCopy(disease.status, t)} />
       </div>
       <h3 className="d-card__name">{disease.name}</h3>
       <p className="d-card__summary">{disease.summary}</p>
@@ -48,9 +50,14 @@ export function DiseaseCard({ disease, onNav }: DiseaseCardProps) {
           </div>
         ) : null}
       </dl>
+      {/* A count the API did not send is left out, never shown as a number. */}
       <div className="d-card__meta">
-        <span>{t("diseaseCard.specialists", { count: disease.doctorsCount })}</span>
-        <span>{t("diseaseCard.trials", { count: disease.trialsCount })}</span>
+        {knownCount(disease.doctorsCount) != null ? (
+          <span>{t("diseaseCard.specialists", { count: disease.doctorsCount })}</span>
+        ) : null}
+        {knownCount(disease.trialsCount) != null ? (
+          <span>{t("diseaseCard.trials", { count: disease.trialsCount })}</span>
+        ) : null}
       </div>
     </a>
   );

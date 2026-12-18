@@ -93,7 +93,12 @@
       "last": "ostatni autor",
       "middle": "autor środkowy"
     },
-    "specialtyNotVerified": "Specjalizacja niezweryfikowana"
+    "specialtyNotVerified": "Specjalizacja niezweryfikowana",
+    "tagGuidelineAuthor": "Współautor wytycznych",
+    "tagActive": "Aktywny",
+    "tagDoctorFinder": "Doctor Finder",
+    "latestPaperTitle": "Najnowsza praca o tej chorobie: {{year}}",
+    "ernTooltipNoDate": "Szpital tego lekarza jest ośrodkiem sieci {{ern}} ({{role}}): {{centre}}. Akredytację ma placówka, nie lekarz. Kliknij, żeby zobaczyć źródło."
   },
   "loadingCatalog": "Ładowanie katalogu…",
   "filterMenu": {
@@ -224,7 +229,31 @@
       "caseReporter": "Autor opisu przypadku",
       "peripheral": "Autor pojedynczych prac"
     },
-    "locationNotListed": "Lokalizacja nieznana"
+    "locationNotListed": "Lokalizacja nieznana",
+    "recency": {
+      "active2y": "Na bieżąco (≤2 lata)",
+      "active5y": "Niedawno (≤5 lat)",
+      "older": "Wcześniejsze prace",
+      "unknown": "Aktualność nieznana"
+    },
+    "reachability": {
+      "seesPatients": "Przyjmuje pacjentów",
+      "expertReachable": "Ekspert — dostępny do konsultacji"
+    },
+    "specialtySource": {
+      "nppes": "rejestr NPPES",
+      "nil": "rejestr NIL",
+      "curated": "dodane przez GeneQuest",
+      "clinicLlm": "ze strony placówki",
+      "orcid": "z ORCID",
+      "inferred": "wywnioskowane — niezweryfikowane",
+      "unspecified": "źródło nieokreślone"
+    },
+    "practiceType": {
+      "primary": "Główne miejsce pracy",
+      "hospital": "Szpital",
+      "clinic": "Przychodnia"
+    }
   },
   "doctorsQuery": {
     "presets": {
@@ -278,6 +307,13 @@
         "label": "Dostęp nieznany",
         "short": "Nieznany"
       }
+    },
+    "category": {
+      "baseConsensus": "Konsensus bazowy",
+      "update": "Aktualizacja",
+      "subtopic": "Wąski temat",
+      "referenceCompendium": "Kompendium",
+      "other": "Inne źródło"
     }
   },
   "researchWorkstreams": {
@@ -484,5 +520,42 @@
   "dataAsOf": {
     "doctors": "Dane o lekarzach zebrane {{date}} — to nie jest data sprawdzenia tych wpisów.",
     "guideline": "To zestawienie powstało {{date}} na podstawie cytowanych w nim źródeł. Nikt go nie zatwierdził."
+  },
+  "trialLabels": {
+    "status": {
+      "recruiting": "Rekrutacja",
+      "activeNotRecruiting": "Aktywne, bez rekrutacji",
+      "completed": "Zakończone",
+      "notYetRecruiting": "Rekrutacja jeszcze nie ruszyła",
+      "enrollingByInvitation": "Rekrutacja na zaproszenie",
+      "suspended": "Wstrzymane",
+      "terminated": "Przerwane",
+      "withdrawn": "Wycofane",
+      "unknown": "Status nieznany"
+    },
+    "phase": {
+      "numbered": "Faza {{phase}}",
+      "early": "Wczesna faza 1",
+      "observational": "Obserwacyjne",
+      "expandedAccess": "Rozszerzony dostęp"
+    }
+  },
+  "prStatus": {
+    "pending": {
+      "label": "Propozycja",
+      "text": "Proponowana zmiana; nic jeszcze nie postanowiono."
+    },
+    "underReview": {
+      "label": "W przeglądzie",
+      "text": "W trakcie przeglądu; nic jeszcze nie postanowiono."
+    },
+    "verified": {
+      "label": "Przyjęta",
+      "text": "Włączona do podsumowania przez redakcję — to nie jest oficjalne ani kliniczne zatwierdzenie."
+    },
+    "rejected": {
+      "label": "Odrzucona",
+      "text": "Nie włączona do podsumowania."
+    }
   }
 }

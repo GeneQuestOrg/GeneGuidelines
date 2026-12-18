@@ -81,7 +81,7 @@
     "scope": {
       "craniofacial": "skull and face",
       "skeletal": "long bones",
-      "endocrine": "endocrine",
+      "endocrine": "endocrinology",
       "paediatric": "children"
     },
     "paperCount_one": "{{count}} paper on this disease",
@@ -91,7 +91,12 @@
       "last": "last author",
       "middle": "middle author"
     },
-    "specialtyNotVerified": "Specialty not verified"
+    "specialtyNotVerified": "Specialty not verified",
+    "tagGuidelineAuthor": "Guideline author",
+    "tagActive": "Active",
+    "tagDoctorFinder": "Doctor Finder",
+    "latestPaperTitle": "Latest disease-relevant paper: {{year}}",
+    "ernTooltipNoDate": "This doctor's hospital is a {{ern}} centre ({{role}}): {{centre}}. The network accredits the hospital, not the individual. Click for the source."
   },
   "loadingCatalog": "Loading catalog…",
   "filterMenu": {
@@ -216,7 +221,31 @@
       "caseReporter": "Case report author",
       "peripheral": "Occasional author"
     },
-    "locationNotListed": "Location not listed"
+    "locationNotListed": "Location not listed",
+    "recency": {
+      "active2y": "On top of it (≤2y)",
+      "active5y": "Recent (≤5y)",
+      "older": "Earlier work",
+      "unknown": "Recency unknown"
+    },
+    "reachability": {
+      "seesPatients": "Sees patients",
+      "expertReachable": "Expert — reachable for consult"
+    },
+    "specialtySource": {
+      "nppes": "NPPES registry",
+      "nil": "NIL register",
+      "curated": "added by GeneQuest",
+      "clinicLlm": "from clinic page",
+      "orcid": "from ORCID",
+      "inferred": "inferred — unverified",
+      "unspecified": "source not specified"
+    },
+    "practiceType": {
+      "primary": "Main practice",
+      "hospital": "Hospital",
+      "clinic": "Clinic"
+    }
   },
   "doctorsQuery": {
     "presets": {
@@ -270,6 +299,13 @@
         "label": "Access unknown",
         "short": "Unknown"
       }
+    },
+    "category": {
+      "baseConsensus": "Base consensus",
+      "update": "Update",
+      "subtopic": "Subtopic",
+      "referenceCompendium": "Reference compendium",
+      "other": "Reference"
     }
   },
   "researchWorkstreams": {
@@ -464,5 +500,42 @@
   "dataAsOf": {
     "doctors": "Doctor data gathered on {{date}} — not a date anyone verified these entries.",
     "guideline": "This summary was written on {{date}} from the sources it cites. Nobody has signed it off."
+  },
+  "trialLabels": {
+    "status": {
+      "recruiting": "Recruiting",
+      "activeNotRecruiting": "Active, not recruiting",
+      "completed": "Completed",
+      "notYetRecruiting": "Not yet recruiting",
+      "enrollingByInvitation": "Enrolling by invitation",
+      "suspended": "Suspended",
+      "terminated": "Terminated",
+      "withdrawn": "Withdrawn",
+      "unknown": "Status not stated"
+    },
+    "phase": {
+      "numbered": "Phase {{phase}}",
+      "early": "Early phase 1",
+      "observational": "Observational",
+      "expandedAccess": "Expanded access"
+    }
+  },
+  "prStatus": {
+    "pending": {
+      "label": "Proposed",
+      "text": "A proposed change; nothing has been decided."
+    },
+    "underReview": {
+      "label": "Under review",
+      "text": "Being looked at; nothing has been decided."
+    },
+    "verified": {
+      "label": "Accepted",
+      "text": "Taken into the summary by an editor — not an official or clinical sign-off."
+    },
+    "rejected": {
+      "label": "Rejected",
+      "text": "Not taken into the summary."
+    }
   }
 }

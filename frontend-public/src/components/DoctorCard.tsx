@@ -11,6 +11,7 @@ import {
   VALID_PUBMED_ROLES,
   doctorEvidenceLine,
   doctorRoleText,
+  doctorScopeLabelKey,
 } from "../utils/doctorLabels";
 import { DistancePill } from "./DistancePill";
 import { withCurrentLocale } from "../router/locale";
@@ -52,11 +53,17 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
   // The hospital's own paediatric capability, from the EU register. Kept to the
   // paediatric list on purpose: "has a maxillofacial ward" and "has one for children"
   // are different answers, and only the second one helps a parent.
-  const paediatricWards = doctor.facility?.paediatricCapabilities ?? [];
+  // A ward key without a label is dropped: i18next would print its key path.
+  const paediatricWards = (doctor.facility?.paediatricCapabilities ?? [])
+    .map(doctorScopeLabelKey)
+    .filter((key): key is string => key != null);
+  const scopeTags = scope
+    .map((tag) => ({ tag, labelKey: doctorScopeLabelKey(tag.key) }))
+    .filter((entry): entry is { tag: (typeof scope)[number]; labelKey: string } => entry.labelKey != null);
   const clinicalSignals = hasMeasuredPapers
     ? []
     : [doctorRoleText(doctor.role, t)].filter((value) => value.length > 0);
-  const reachText = reachabilityLabel(doctor.reachability ?? "unknown");
+  const reachText = reachabilityLabel(doctor.reachability, t);
   const recencyBand = recencyBandOf(doctor);
   const href = withCurrentLocale(`/doctor/${doctor.slug}`);
 
@@ -78,7 +85,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
           {specialtyText}
           {primarySpecialty ? (
             <span className={`doc__spec-src doc__spec-src--${primarySpecialty.source}`}>
-              {specialtySourceBadge(primarySpecialty.source)}
+              {specialtySourceBadge(primarySpecialty.source, t)}
             </span>
           ) : null}
         </div>
@@ -91,7 +98,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
           release: doctor.facility?.release ?? "",
         })}>
           {t("doctorCard.facilityWards", {
-            wards: paediatricWards.map((key) => t(`doctorCard.scope.${key}`)).join(" · "),
+            wards: paediatricWards.map((key) => t(key)).join(" · "),
           })}
         </div>
       ) : null}
@@ -103,7 +110,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          title={t("doctorCard.ernTooltip", {
+          title={t(centre.verifiedOn?.trim() ? "doctorCard.ernTooltip" : "doctorCard.ernTooltipNoDate", {
             ern: centre.ern,
             centre: centre.centre,
             role: centre.roleDetail,
@@ -113,11 +120,11 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
           {t("doctorCard.ernCentre", { ern: centre.ern })}
         </a>
       ))}
-      {scope.length > 0 ? (
+      {scopeTags.length > 0 ? (
         <div className="doc__scope">
-          {scope.map((tag) => (
+          {scopeTags.map(({ tag, labelKey }) => (
             <span key={tag.key} className={`chip chip--scope chip--scope-${tag.key}`} title={tag.basis}>
-              {t(`doctorCard.scope.${tag.key}`)}
+              {t(labelKey)}
             </span>
           ))}
         </div>
@@ -147,7 +154,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
       ) : null}
       {!compact && reachText ? (
         <div
-          className={`doc__reach doc__reach--${doctor.reachability}`}
+          className={`doc__reach doc__reach--${doctor.reachability ?? "unknown"}`}
         >
           {reachText}
         </div>
@@ -161,11 +168,11 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
                 className={`tag tag--recency tag--recency-${recencyBand}`}
                 title={
                   doctor.lastCentralPaperYear || doctor.lastPaperYear
-                    ? `Latest disease-relevant paper: ${doctor.lastCentralPaperYear ?? doctor.lastPaperYear}`
+                    ? t("doctorCard.latestPaperTitle", { year: doctor.lastCentralPaperYear ?? doctor.lastPaperYear })
                     : undefined
                 }
               >
-                {recencyLabel(recencyBand)}
+                {recencyLabel(recencyBand, t)}
               </span>
             ) : null}
             {/* Only a score the doctor finder computed; a curated entry has none. */}
@@ -181,13 +188,13 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
                 false (flows/doctor_finder/role_classifier.py), so it only ever
                 appeared on the six hand-written fixture doctors. */}
             {doctor.evidence?.guidelineOrConsensusCoauthor ? (
-              <span className="tag tag--ok">Guideline author</span>
+              <span className="tag tag--ok">{t("doctorCard.tagGuidelineAuthor")}</span>
             ) : null}
             {doctor.evidence?.activeLast2y ? (
-              <span className="tag tag--ok">Active</span>
+              <span className="tag tag--ok">{t("doctorCard.tagActive")}</span>
             ) : null}
             {isWorkflowDoctorSource(doctor.source) ? (
-              <span className="tag tag--source">Doctor Finder</span>
+              <span className="tag tag--source">{t("doctorCard.tagDoctorFinder")}</span>
             ) : null}
           </div>
         </>

@@ -3,10 +3,9 @@ import type {
   DoctorTier,
   PublicDoctor,
   PubmedRole,
-  Reachability,
   RecencyBand,
-  SpecialtySource,
 } from "../types/doctor";
+import { looksLikeCode, ownValue, type Translate } from "./ownValue";
 
 export const VALID_PUBMED_ROLES = new Set<string>([
   "research_leader",
@@ -42,9 +41,17 @@ export function pubmedRoleLabel(role: PubmedRole): string {
   }
 }
 
-/** Recency band with a fallback derived from the newest publication year on the profile. */
+// Every label below is a namespace-qualified i18n key with an English and a Polish entry; frontend-public/src/utils/enumLabels.test.ts checks each value the backend can return (generated/backendEnums.json).
+const RECENCY_KEYS: Readonly<Record<RecencyBand, string>> = {
+  active_2y: "common:doctorLabels.recency.active2y",
+  active_5y: "common:doctorLabels.recency.active5y",
+  older: "common:doctorLabels.recency.older",
+  unknown: "common:doctorLabels.recency.unknown",
+};
+
+/** Recency band with a fallback derived from the newest publication year on the profile. A stored band the page does not know is ignored, not trusted. */
 export function recencyBandOf(doctor: PublicDoctor): RecencyBand {
-  if (doctor.recencyBand) return doctor.recencyBand;
+  if (doctor.recencyBand && ownValue(RECENCY_KEYS, doctor.recencyBand)) return doctor.recencyBand;
   const year = doctor.lastCentralPaperYear ?? doctor.lastPaperYear ?? null;
   if (year == null) return "unknown";
   const delta = new Date().getFullYear() - year;
@@ -53,18 +60,9 @@ export function recencyBandOf(doctor: PublicDoctor): RecencyBand {
   return "older";
 }
 
-/** Short human label for the recency band, e.g. shown on a card next to disease experience. */
-export function recencyLabel(band: RecencyBand): string {
-  switch (band) {
-    case "active_2y":
-      return "On top of it (≤2y)";
-    case "active_5y":
-      return "Recent (≤5y)";
-    case "older":
-      return "Earlier work";
-    default:
-      return "Recency unknown";
-  }
+/** Short label for the recency band, e.g. shown on a card next to disease experience; an unknown band reads "Recency unknown". */
+export function recencyLabel(band: string, t: Translate): string {
+  return t(ownValue(RECENCY_KEYS, band) ?? RECENCY_KEYS.unknown);
 }
 
 /**
@@ -133,24 +131,20 @@ export function specialtyGroupsOf(doctor: PublicDoctor): Set<string> {
   return out;
 }
 
-/** Short honest badge for how a specialty was sourced. */
-export function specialtySourceBadge(source: SpecialtySource): string {
-  switch (source) {
-    case "nppes":
-      return "NPPES-verified";
-    case "nil":
-      return "NIL-verified";
-    case "curated":
-      return "curated";
-    case "consortium":
-      return "consortium";
-    case "clinic_llm":
-      return "from clinic page";
-    case "orcid":
-      return "from ORCID";
-    case "inferred":
-      return "inferred — unverified";
-  }
+// How a specialty was sourced. A registry entry (NPPES, NIL) is what the doctor registered, not something checked here, so the badge names the source instead of saying "verified". "consortium" stays in the backend vocabulary although no consortium supplied any specialty; it gets the neutral label, like any value this map does not know.
+const SPECIALTY_SOURCE_KEYS: Readonly<Record<string, string>> = {
+  nppes: "common:doctorLabels.specialtySource.nppes",
+  nil: "common:doctorLabels.specialtySource.nil",
+  curated: "common:doctorLabels.specialtySource.curated",
+  clinic_llm: "common:doctorLabels.specialtySource.clinicLlm",
+  orcid: "common:doctorLabels.specialtySource.orcid",
+  inferred: "common:doctorLabels.specialtySource.inferred",
+};
+const SPECIALTY_SOURCE_UNSPECIFIED = "common:doctorLabels.specialtySource.unspecified";
+
+/** Short honest badge for how a specialty was sourced; "source not specified" for a source the page cannot vouch for. */
+export function specialtySourceBadge(source: string, t: Translate): string {
+  return t(ownValue(SPECIALTY_SOURCE_KEYS, source) ?? SPECIALTY_SOURCE_UNSPECIFIED);
 }
 
 // The doctor finder's research-role codes (backend/flows/doctor_finder/role_classifier.py). Shown raw they read as "active_contributor" on the profile, in both languages.
@@ -163,24 +157,99 @@ const FINDER_ROLE_KEYS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Display text for `doctor.role`: a finder role code becomes its translated label, a curated role (an official post such as "National Consultant in maxillofacial surgery") is shown as written. `t` must resolve `common:`-prefixed keys.
+ * Display text for `doctor.role`: a finder role code becomes its translated label, a curated role (an official post such as "National Consultant in maxillofacial surgery") is shown as written, and a code this map does not know yet (snake_case, as the finder writes them) shows nothing rather than the code. `t` must resolve `common:`-prefixed keys.
  */
 export function doctorRoleText(role: string | null | undefined, t: (key: string) => string): string {
   const trimmed = (role ?? "").trim();
   if (!trimmed) return "";
-  const key = FINDER_ROLE_KEYS[trimmed];
-  return key ? t(`common:${key}`) : trimmed;
+  const key = ownValue(FINDER_ROLE_KEYS, trimmed);
+  if (key) return t(`common:${key}`);
+  return looksLikeCode(trimmed) ? "" : trimmed;
 }
 
-export function reachabilityLabel(r: Reachability): string {
-  switch (r) {
-    case "sees_patients":
-      return "Sees patients";
-    case "expert_reachable":
-      return "Expert — reachable for consult";
-    default:
-      return "";
+const REACHABILITY_KEYS: Readonly<Record<string, string>> = {
+  sees_patients: "common:doctorLabels.reachability.seesPatients",
+  expert_reachable: "common:doctorLabels.reachability.expertReachable",
+};
+
+/** Availability line; "" (render nothing) when availability is unknown or a value the page does not know. */
+export function reachabilityLabel(r: string | null | undefined, t: Translate): string {
+  const key = ownValue(REACHABILITY_KEYS, r);
+  return key ? t(key) : "";
+}
+
+// How the entry got here. Missing or unknown gets no badge: the backend's "pubmed" default must not turn into a provenance claim on the page.
+const ADDED_VIA_KEYS: Readonly<Record<string, string>> = {
+  pubmed: "doctor-profile:provenance.pubmed",
+  parent: "doctor-profile:provenance.parent",
+  curated: "doctor-profile:provenance.curated",
+  nil: "doctor-profile:provenance.nil",
+};
+
+/** i18n key of the provenance badge, or null (no badge) when the provenance is missing or unknown. */
+export function addedViaLabelKey(addedVia: string | null | undefined): string | null {
+  return ownValue(ADDED_VIA_KEYS, addedVia) ?? null;
+}
+
+export interface IdentityBadge {
+  readonly labelKey: string;
+  readonly titleKey: string;
+  readonly ok: boolean;
+}
+
+/**
+ * Identity-confidence badge for the profile hero. Only the two ends of the scale carry a signal: an identity tied to one person (positive) and a name-only match (caution). "medium", a missing value and any value the page does not know get no badge, never the positive one.
+ */
+export function identityBadgeOf(confidence: string | null | undefined): IdentityBadge | null {
+  if (confidence === "high") {
+    return { labelKey: "doctor-profile:identity.verifiedLabel", titleKey: "doctor-profile:identity.verifiedTitle", ok: true };
   }
+  if (confidence === "low") {
+    return { labelKey: "doctor-profile:identity.nameMatchedLabel", titleKey: "doctor-profile:identity.nameMatchedTitle", ok: false };
+  }
+  return null;
+}
+
+/** Whether the profile must say the entry is a paper co-author, not a clinic to call. Any stored value other than "clinician" counts; an absent field (older fixtures) does not. */
+export function isResearchAuthorEntry(doctor: { readonly listedAs?: string }): boolean {
+  return doctor.listedAs != null && doctor.listedAs !== "clinician";
+}
+
+// Presentation tags (backend/doctor_scope.py) and the EU register's paediatric capabilities (backend/facility_capability.py) share one vocabulary.
+const SCOPE_KEYS: Readonly<Record<string, string>> = {
+  craniofacial: "common:doctorCard.scope.craniofacial",
+  skeletal: "common:doctorCard.scope.skeletal",
+  endocrine: "common:doctorCard.scope.endocrine",
+  paediatric: "common:doctorCard.scope.paediatric",
+};
+
+/** i18n key of a scope tag or ward capability; null for a key the page has no label for (i18next would print the key path). */
+export function doctorScopeLabelKey(key: string): string | null {
+  return ownValue(SCOPE_KEYS, key) ?? null;
+}
+
+const PRACTICE_TYPE_KEYS: Readonly<Record<string, string>> = {
+  primary: "common:doctorLabels.practiceType.primary",
+  hospital: "common:doctorLabels.practiceType.hospital",
+  clinic: "common:doctorLabels.practiceType.clinic",
+};
+
+/** Kind of practice location ("Main practice", "Hospital"); "" for a type the page does not know. */
+export function practiceTypeLabel(type: string | null | undefined, t: Translate): string {
+  const key = ownValue(PRACTICE_TYPE_KEYS, (type ?? "").trim().toLowerCase());
+  return key ? t(key) : "";
+}
+
+const AUTHOR_POSITION_KEYS: Readonly<Record<string, string>> = {
+  first: "common:doctorCard.authorPosition.first",
+  last: "common:doctorCard.authorPosition.last",
+  middle: "common:doctorCard.authorPosition.middle",
+};
+
+/** Author position on a paper; "" when it was not recorded (the catalog stores "author" then) or is a value the page does not know. */
+export function authorPositionLabel(position: string | null | undefined, t: Translate): string {
+  const key = ownValue(AUTHOR_POSITION_KEYS, (position ?? "").trim().toLowerCase());
+  return key ? t(key) : "";
 }
 
 // US state / territory abbreviations the finder's geo step sometimes mis-stores as a country.

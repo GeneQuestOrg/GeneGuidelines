@@ -9,6 +9,7 @@ import {
   BIB_ACCESS_META,
   BIB_VERDICT_META,
   BIB_VERDICT_ORDER,
+  bibliographyCategoryLabel,
   bibliographyCounts,
   bibliographyRefLabel,
   bibliographySourceUrl,
@@ -47,6 +48,7 @@ function BibRow({
   const verdict = BIB_VERDICT_META[paper.verdict];
   const url = bibliographySourceUrl(paper);
   const prob = changeProbabilityPercent(paper.changeProbability);
+  const category = bibliographyCategoryLabel(paper.category, t);
 
   return (
     <li className={`bib-row bib-row--${paper.verdict}`}>
@@ -54,7 +56,7 @@ function BibRow({
       <div className="bib-row__main">
         <div className="bib-row__top">
           <BibAccessFlag access={paper.access} />
-          {paper.category ? <span className="bib-row__cat">{paper.category}</span> : null}
+          {category ? <span className="bib-row__cat">{category}</span> : null}
           <span className={`bib-verdict bib-verdict--${paper.verdict}`}>
             <span className="bib-verdict__dot" aria-hidden="true" />
             {t(`common:${verdict.short}`)}

@@ -13,8 +13,18 @@ import { TrialsList } from "../components/TrialsList";
 import { useDiseaseCatalog } from "../hooks/useDiseaseCatalog";
 import { useDoctor } from "../hooks/useDoctor";
 import { useRelatedTrials } from "../hooks/useRelatedTrials";
-import { addedViaOf } from "../utils/doctorFilters";
-import { doctorLocation, doctorRoleText, pubmedRoleLabel, tierForDisease } from "../utils/doctorLabels";
+import {
+  addedViaLabelKey,
+  authorPositionLabel,
+  doctorLocation,
+  doctorRoleText,
+  identityBadgeOf,
+  isResearchAuthorEntry,
+  practiceTypeLabel,
+  pubmedRoleLabel,
+  tierForDisease,
+  VALID_PUBMED_ROLES,
+} from "../utils/doctorLabels";
 import { haversineKm } from "../utils/geo";
 import {
   type LocalParentRec,
@@ -24,52 +34,13 @@ import {
 import { nearestPractice, practiceList } from "../utils/practices";
 import { publicationRecordLink, pubmedArticleUrl } from "../utils/pubmedUrl";
 import { PlaceholderView } from "./PlaceholderView";
-import type { AddedVia } from "../types/doctor";
 import { isWorkflowDoctorSource } from "../types/doctor";
 import "../styles/doctors.css";
-
-const PROVENANCE_KEY: Record<AddedVia, string | null> = {
-  pubmed: "provenance.pubmed",
-  parent: "provenance.parent",
-  curated: "provenance.curated",
-  nil: null,
-};
 
 const MIN_REC_CHARS = 20;
 
 /** How many publications to show before the reader opts into the full shelf. */
 const TOP_PUBLICATIONS = 3;
-
-interface IdentityBadge {
-  readonly labelKey: string;
-  readonly titleKey: string;
-  readonly ok: boolean;
-}
-
-/**
- * Honest identity-confidence label for the hero. We only badge the two ends of
- * the scale that carry a signal: a verified identity (positive) and a name-only
- * match (caution). "medium" stays unbadged to avoid clutter.
- */
-function identityBadge(
-  confidence: "high" | "medium" | "low" | null | undefined,
-): IdentityBadge | null {
-  if (confidence === "high") {
-    return {
-      labelKey: "identity.verifiedLabel",
-      titleKey: "identity.verifiedTitle",
-      ok: true,
-    };
-  }
-  if (confidence === "low") {
-    return {
-      labelKey: "identity.nameMatchedLabel",
-      titleKey: "identity.nameMatchedTitle",
-      ok: false,
-    };
-  }
-  return null;
-}
 
 export interface DoctorProfileViewProps {
   readonly slug: string;
@@ -123,8 +94,10 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
       : null;
   const roleLabel = t(`common:${pubmedRoleLabel(doctor.pubmedRole)}`);
   const evidence = doctor.evidence;
-  const provenanceKey = PROVENANCE_KEY[addedViaOf(doctor)];
-  const idBadge = identityBadge(doctor.identityConfidence);
+  // Provenance from the stored value only: a missing one gets no badge rather than the "PubMed" default.
+  const provenanceKey = addedViaLabelKey(doctor.addedVia);
+  const idBadge = identityBadgeOf(doctor.identityConfidence);
+  const roleClass = (role: string): string => (VALID_PUBMED_ROLES.has(role) ? role : "unknown");
   const roleText = doctorRoleText(doctor.role, t);
 
   const dataRecs = doctor.parentRecs ?? [];
@@ -145,7 +118,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
           entries, but the profile URL still resolves (shared links, and the courtesy mail
           that points a person at their own entry). Say plainly why they are here, so
           nobody reads a paper co-author as a clinic to call. */}
-      {doctor.listedAs === "research_author" ? (
+      {isResearchAuthorEntry(doctor) ? (
         <aside className="dprofile__disclaimer" role="note">
           <strong>{t("researchAuthor.title")}</strong>
           <p>{t("researchAuthor.body")}</p>
@@ -211,7 +184,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
           ) : null}
           <div className="dprofile__role-tag">
             <div className="dprofile__score-label">{t("classification")}</div>
-            <span className={`tag tag--role tag--${doctor.pubmedRole} tag--lg`}>{roleLabel}</span>
+            <span className={`tag tag--role tag--${roleClass(doctor.pubmedRole)} tag--lg`}>{roleLabel}</span>
             {isWorkflowDoctorSource(doctor.source) ? (
               <Badge variant="ok">{t("doctorFinderBadge")}</Badge>
             ) : null}
@@ -263,7 +236,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
                 >
                   {disease?.nameShort ?? diseaseSlug}
                 </button>
-                <span className={`tag tag--role tag--${tier}`}>
+                <span className={`tag tag--role tag--${roleClass(tier)}`}>
                   {t(`common:${pubmedRoleLabel(tier)}`)}
                 </span>
               </div>
@@ -285,7 +258,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
             <ul className="pubs">
               {visiblePublications.map((pub) => (
                 <li key={pub.pmid} className="pub">
-                  <div className="pub__pos">{pub.position}</div>
+                  <div className="pub__pos">{authorPositionLabel(pub.position, t)}</div>
                   <div className="pub__body">
                     <div className="pub__title">
                       {pub.title}
@@ -341,14 +314,16 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
 
       <Section title={t("venues.title")} count={venues.length} divider>
         <ul className="venues">
-          {venues.map(({ practice, km: venueKm, nearest: isNearest }, index) => (
+          {venues.map(({ practice, km: venueKm, nearest: isNearest }, index) => {
+            const typeLabel = practiceTypeLabel(practice.type, t);
+            return (
             <li key={`${practice.name}-${index}`} className="venue">
               <div className="venue__head">
                 <span className="venue__name">{practice.name}</span>
                 {isNearest ? <span className="tag tag--ok">{t("venues.nearest")}</span> : null}
                 {venueKm != null ? <DistancePill km={venueKm} /> : null}
               </div>
-              <div className="venue__type">{practice.type}</div>
+              {typeLabel ? <div className="venue__type">{typeLabel}</div> : null}
               {practice.address ? <div className="venue__addr">{practice.address}</div> : null}
               <div className="venue__city">{practice.city}</div>
               {practice.website ? (
@@ -362,7 +337,8 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
                 </a>
               ) : null}
             </li>
-          ))}
+            );
+          })}
         </ul>
       </Section>
 

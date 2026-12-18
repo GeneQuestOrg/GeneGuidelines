@@ -10,6 +10,8 @@ import type { UserLocation } from "../router/types";
 import { clinicalTrialsUrl, trialHasCoords, type TrialWithDistance } from "../api/trials";
 import { formatDistanceKm } from "../utils/geo";
 import { countryName } from "../utils/countryName";
+import { normalizeTrialStatus, trialPhaseLabel, trialStatusLabel } from "../utils/trialLabels";
+import { ownValue } from "../utils/ownValue";
 import { cssVar, USER_MARKER_TOKENS } from "../utils/cssTokens";
 import "../styles/doctors.css";
 
@@ -35,12 +37,8 @@ function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function statusLabel(status: string): string {
-  return status.replace(/_/g, " ");
-}
-
 function statusColor(status: string): string {
-  const entry = STATUS_COLOR[status] ?? STATUS_COLOR.completed;
+  const entry = ownValue(STATUS_COLOR, normalizeTrialStatus(status)) ?? STATUS_COLOR.completed;
   return cssVar(entry.token, entry.fallback);
 }
 
@@ -63,14 +61,15 @@ function buildPopupHtml(trial: TrialWithDistance, t: TFunction, lang: string): s
     .map((s) => esc(String(s)))
     .join(", ");
   const href = clinicalTrialsUrl(trial.nct);
+  const phase = trialPhaseLabel(trial.phase, t);
   return `
     <div class="map-popup">
       <div class="map-popup__name">${esc(trial.title)}</div>
       <div class="map-popup__spec">${esc(trial.sponsor)}</div>
       ${place ? `<div class="map-popup__inst">${place}</div>` : ""}
       <div class="map-popup__foot">
-        <span class="tag tag--score">${esc(statusLabel(trial.status))}</span>
-        <span class="tag tag--score">${esc(trial.phase)}</span>
+        <span class="tag tag--score">${esc(trialStatusLabel(trial.status, t))}</span>
+        ${phase ? `<span class="tag tag--score">${esc(phase)}</span>` : ""}
         ${dist}
       </div>
       <a class="trial-card__cta" href="${href}" target="_blank" rel="noopener noreferrer">${esc(t("openOnClinicalTrials"))}</a>

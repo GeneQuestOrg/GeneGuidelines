@@ -1,4 +1,5 @@
 import type { AnalyzedPaper, AnalyzedPaperAccess, AnalyzedPaperVerdict } from "../types/analyzedPaper";
+import { looksLikeCode, ownValue, type Translate } from "./ownValue";
 
 export const BIB_VERDICT_ORDER: readonly AnalyzedPaperVerdict[] = [
   "shelf",
@@ -56,6 +57,24 @@ export const BIB_ACCESS_META: Record<
     short: "bibliography.access.unknown.short",
   },
 };
+
+// The shelf classifier's document kinds (backend/contracts/guidelines_v1.py SHELF_DOC_KINDS); a shelf row stores its kind as the category, and shown raw it read "base_consensus".
+const CATEGORY_KEYS: Readonly<Record<string, string>> = {
+  base_consensus: "common:bibliography.category.baseConsensus",
+  update: "common:bibliography.category.update",
+  subtopic: "common:bibliography.category.subtopic",
+  reference_compendium: "common:bibliography.category.referenceCompendium",
+  other: "common:bibliography.category.other",
+};
+
+/** Category chip text: a shelf kind gets its label, a set-aside paper's short free-text tag ("off-topic") is shown as written, and an unlabelled snake_case code shows nothing. */
+export function bibliographyCategoryLabel(category: string | null | undefined, t: Translate): string {
+  const text = (category ?? "").trim();
+  if (!text) return "";
+  const key = ownValue(CATEGORY_KEYS, text.toLowerCase());
+  if (key) return t(key);
+  return looksLikeCode(text) ? "" : text;
+}
 
 export function bibliographySourceUrl(paper: AnalyzedPaper): string | null {
   if (paper.pmid) {

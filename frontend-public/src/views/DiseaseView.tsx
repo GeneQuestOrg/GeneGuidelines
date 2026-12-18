@@ -187,6 +187,7 @@ export function DiseaseView({ slug, role, userLoc, onNav, alert, layout = "auto"
             subscriptionStatus={subscriptionStatus}
             onNav={onNav}
             onSubscribe={() => setShowSubscribe(true)}
+            sourceCount={sourceDocs.length}
           />
           <MachineTranslationNote />
           {sourceDocs.length > 0 ? (

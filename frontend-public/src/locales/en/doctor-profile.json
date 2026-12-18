@@ -8,7 +8,8 @@
   "provenance": {
     "pubmed": "PubMed",
     "parent": "Parent-added",
-    "curated": "Added by GeneQuest"
+    "curated": "Added by GeneQuest",
+    "nil": "Polish medical register (NIL)"
   },
   "identity": {
     "verifiedLabel": "Verified identity",

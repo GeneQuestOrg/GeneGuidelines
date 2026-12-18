@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Status } from "@gene-guidelines/ui";
 import type { ContentPrSummary } from "../types";
+import { prStatusCopy } from "../utils/statusCopy";
 
 export interface DiseaseOpenPrListProps {
   prs: readonly ContentPrSummary[];
@@ -40,7 +41,7 @@ export function DiseaseOpenPrList({
             onClick={() => onNav(`/diseases/${diseaseSlug}/guidelines/pr/${pr.id}`)}
           >
             <span className="d-open-prs__meta">
-              <Status status={pr.status} compact />
+              <Status compact {...prStatusCopy(pr.status, t)} />
               <code>{pr.id}</code>
               <span className="d-open-prs__date">{pr.opened}</span>
             </span>

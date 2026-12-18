@@ -8,7 +8,8 @@
   "provenance": {
     "pubmed": "PubMed",
     "parent": "Dodane przez rodziców",
-    "curated": "Dodane przez GeneQuest"
+    "curated": "Dodane przez GeneQuest",
+    "nil": "Rejestr lekarzy NIL"
   },
   "identity": {
     "verifiedLabel": "Zweryfikowana tożsamość",

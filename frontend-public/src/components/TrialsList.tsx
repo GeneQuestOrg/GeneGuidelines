@@ -3,24 +3,11 @@ import type { TFunction } from "i18next";
 import { Badge } from "@gene-guidelines/ui";
 import type { Trial } from "../types/trial";
 import { countryName } from "../utils/countryName";
+import { trialPhaseLabel, trialStatusLabel, trialStatusVariant } from "../utils/trialLabels";
 import "./trials-list.css";
 
 export interface TrialsListProps {
   trials: readonly Trial[];
-}
-
-function statusVariant(status: string): "ok" | "default" {
-  switch (status) {
-    case "recruiting":
-    case "active_not_recruiting":
-      return "ok";
-    default:
-      return "default";
-  }
-}
-
-function statusLabel(status: string): string {
-  return status.replace(/_/g, " ");
 }
 
 function enrollmentLabel(
@@ -54,6 +41,7 @@ export function TrialsList({ trials }: TrialsListProps) {
     <div className="trials-list">
       {trials.map((trial) => {
         const enrollment = enrollmentLabel(trial.enrolled, trial.enrollmentTarget, t);
+        const phase = trialPhaseLabel(trial.phase, t);
         const place = [trial.city, countryName(trial.country, i18n.language)]
           .filter(Boolean)
           .join(", ");
@@ -61,10 +49,10 @@ export function TrialsList({ trials }: TrialsListProps) {
           <article key={trial.nct} className="trial-card">
             <div className="trial-card__top">
               <span className="trial-card__nct">{trial.nct}</span>
-              <Badge variant={statusVariant(trial.status)}>
-                {statusLabel(trial.status)}
+              <Badge variant={trialStatusVariant(trial.status)}>
+                {trialStatusLabel(trial.status, t)}
               </Badge>
-              <span className="trial-card__phase">{trial.phase}</span>
+              {phase ? <span className="trial-card__phase">{phase}</span> : null}
             </div>
             <h3 className="trial-card__title">{trial.title}</h3>
             <p className="trial-card__sponsor">{trial.sponsor}</p>
