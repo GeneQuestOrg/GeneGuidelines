@@ -339,6 +339,8 @@ def _point_catalog_at_repo(monkeypatch, contrib_repo) -> "object":
                     "by": r.relation.value,
                     "region": r.region or "",
                     "date": r.created_at[:10],
+                    # Mirrors doctor_catalog: the API serves a recommendation only with its moderated submission.
+                    "submissionId": str(r.id),
                 }
             )
         return subs, recs

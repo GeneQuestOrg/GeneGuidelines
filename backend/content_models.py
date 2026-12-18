@@ -280,6 +280,8 @@ class ParentRecResponse(BaseModel):
     by: str = ""
     region: str = ""
     date: str = ""
+    # The moderated doctor_contributions row this came from. A recommendation without one is not shown: the seed once carried a parent recommendation nobody had submitted.
+    submissionId: str = ""
 
 
 class RodoResponse(BaseModel):
@@ -289,7 +291,37 @@ class RodoResponse(BaseModel):
 
     status: Literal["published_optout", "informed", "pending"]
     emailSent: str | None = None
+    # Reference to the sent-mail record (message id or outbox entry) behind ``emailSent``. The seed once dated a courtesy e-mail that was never sent; without a reference neither the date nor "informed" is claimed.
+    emailRef: str | None = None
     note: str | None = None
+
+    @model_validator(mode="after")
+    def _no_mail_claim_without_a_record(self) -> "RodoResponse":
+        if not (self.emailRef or "").strip():
+            self.emailRef = None
+            self.emailSent = None
+            if self.status == "informed":
+                self.status = "pending"
+        return self
+
+
+class EndorsementResponse(BaseModel):
+    """An organisation's endorsement, shown only with the public page that states it."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str
+    sourceUrl: str
+
+
+def _has_source_url(item: object) -> bool:
+    if isinstance(item, EndorsementResponse):
+        url = item.sourceUrl
+    elif isinstance(item, dict):
+        url = str(item.get("sourceUrl") or "")
+    else:
+        return False
+    return url.strip().lower().startswith(("https://", "http://"))
 
 
 class PublicDoctorResponse(BaseModel):
@@ -336,8 +368,8 @@ class PublicDoctorResponse(BaseModel):
     facility: DoctorFacilityResponse | None = None
     bio: str = ""
     publicSource: str = ""
-    # Kept for API compatibility and always empty: no organisation has endorsed any doctor in this directory, and the curated rows that listed "FDMAS Alliance" or "International FD/MAS Consortium" here were invented. The public site no longer renders the field.
-    endorsements: list[str] = Field(default_factory=list)
+    # Empty today: no organisation has endorsed any doctor in this directory, and the curated rows that listed "FDMAS Alliance" or "International FD/MAS Consortium" here were invented. An item without a source URL is dropped (see _drop_unsupported_claims). The public site does not render the field.
+    endorsements: list[EndorsementResponse] = Field(default_factory=list)
     contact: str = "form"
     source: str = "content_seed"
     executionId: str | None = None
@@ -377,6 +409,29 @@ class PublicDoctorResponse(BaseModel):
     # describe a person differently from the listing that did or did not include them.
     # ``research_author`` = found by authorship alone; not offered as a doctor to go to.
     listedAs: Literal["clinician", "research_author"] = "clinician"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_unsupported_claims(cls, data: Any) -> Any:
+        """Claims about a real person leave the API only with what backs them (fail closed, never 500).
+
+        A score needs computed evidence (publications or an evidence block), an endorsement a source URL, a parent recommendation the moderated submission it came from. The seed once carried each of these without it ("PubMed 78/100" for a surgeon with no PubMed record, an "FDMAS Alliance" endorsement, a recommendation nobody sent). backend/tests/test_doctor_directory_invariants.py holds the seed to the same rules, so this is the net, not the fix.
+        """
+        if not isinstance(data, dict):
+            return data
+        out = dict(data)
+        if out.get("score") is not None and not out.get("publications") and not out.get("evidence"):
+            out["score"] = None
+        endorsements = out.get("endorsements")
+        if isinstance(endorsements, list):
+            out["endorsements"] = [e for e in endorsements if _has_source_url(e)]
+        recs = out.get("parentRecs")
+        if isinstance(recs, list):
+            out["parentRecs"] = [
+                r for r in recs
+                if str((r.get("submissionId") if isinstance(r, dict) else getattr(r, "submissionId", "")) or "").strip()
+            ]
+        return out
 
     @model_validator(mode="after")
     def _derive_directory_defaults(self) -> "PublicDoctorResponse":

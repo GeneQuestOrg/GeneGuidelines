@@ -108,12 +108,22 @@ export interface ParentRec {
   readonly by: string;
   readonly region: string;
   readonly date: string;
+  /** The moderated submission this came from; the API drops a recommendation without one. */
+  readonly submissionId?: string;
+}
+
+/** An organisation's endorsement with the public page that states it. */
+export interface Endorsement {
+  readonly name: string;
+  readonly sourceUrl: string;
 }
 
 /** RODO/GDPR provenance for a directory entry (inform-don't-ask-consent, ADR 009). */
 export interface Rodo {
   readonly status: RodoStatus;
   readonly emailSent?: string | null;
+  /** Reference to the sent-mail record; the API returns no emailSent (and no "informed") without it. */
+  readonly emailRef?: string | null;
   readonly note?: string | null;
 }
 
@@ -177,8 +187,8 @@ export interface PublicDoctor {
   readonly facility?: DoctorFacility | null;
   readonly bio: string;
   readonly publicSource: string;
-  /** Always empty: nobody endorses doctors here. Kept for API compatibility; not rendered. */
-  readonly endorsements: readonly string[];
+  /** Empty today: nobody endorses doctors here. The API keeps an item only with the public page that states it. Not rendered. */
+  readonly endorsements: readonly Endorsement[];
   readonly contact: string;
   readonly source?: string;
   readonly executionId?: string | null;

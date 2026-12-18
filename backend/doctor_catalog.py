@@ -446,13 +446,16 @@ def _merge_public_doctor_rows(
     lat = float(_lat_val) if _lat_val is not None else None
     lng = float(_lng_val) if _lng_val is not None else None
 
-    endorsements: list[str] = []
+    # Only endorsements that carry the public page stating them (none do today); a bare name is dropped, as the response model does.
+    endorsements: list[dict[str, str]] = []
     for src in (seed.get("endorsements"), finder.get("endorsements")):
         if isinstance(src, list):
             for e in src:
-                t = str(e).strip()
-                if t and t not in endorsements:
-                    endorsements.append(t)
+                if not isinstance(e, dict) or not str(e.get("sourceUrl") or "").strip():
+                    continue
+                item = {"name": str(e.get("name") or "").strip(), "sourceUrl": str(e["sourceUrl"]).strip()}
+                if item not in endorsements:
+                    endorsements.append(item)
 
     # Split on the join separator before deduping: the directory self-merges a profile once per disease, and joining whole strings grew "lumc.nl · lumc.nl · PubMed · Doctor Finder · lumc.nl · …" on live profiles.
     ps_parts: list[str] = []
@@ -808,6 +811,7 @@ def _load_approved_contributions() -> tuple[
                         "by": (r.relation.value if r.relation else "parent"),
                         "region": r.region or "",
                         "date": (r.created_at or "")[:10],
+                        "submissionId": str(r.id),
                     }
                 )
         except Exception:  # noqa: BLE001 - no DB / unconfigured engine -> seed+finder only
