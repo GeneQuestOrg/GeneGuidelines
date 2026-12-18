@@ -16,6 +16,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -23,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import FINDER_LLM_TIMEOUT_SEC
 from ..shared.country import stored_country
+from ..shared.url_check import url_resolves
 from ._model_resolver import (
     resolve_gemma_or_fallback_spec,
     run_structured_with_ollama_fallback,
@@ -144,6 +147,21 @@ def _distinct_foundations(foundations: list[_Foundation]) -> list[_Foundation]:
         seen |= keys
         distinct.append(f)
     return distinct
+
+
+def _reachable_foundations(
+    foundations: list[_Foundation],
+    check: Callable[[str], bool] | None = None,
+) -> tuple[list[_Foundation], list[_Foundation]]:
+    """(listable, unreachable): a foundation is listed only when its URL answers (shared/url_check.py). 13 of 25 foundation domains on the live site were dead or wrong; an empty URL is not a link either."""
+    check = check or url_resolves
+    candidates = _distinct_foundations(foundations)
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(candidates)))) as pool:
+        alive = list(pool.map(lambda f: check(f.url.strip()), candidates))
+    return (
+        [f for f, ok in zip(candidates, alive) if ok],
+        [f for f, ok in zip(candidates, alive) if not ok],
+    )
 
 
 def _persist_foundations(disease_slug: str, foundations: list[_Foundation]) -> int:
@@ -274,11 +292,15 @@ async def find_foundations_for_disease(
         _log_run(exec_id, disease_slug, "failed", error=f"model: {last_exc!r}")
         return 0
 
-    inserted = _persist_foundations(disease_slug, result.foundations)
+    listable, unreachable = await asyncio.to_thread(_reachable_foundations, result.foundations)
+    for f in unreachable:
+        log.info("foundations_finder: not listing %r, its URL %r does not answer", f.name, f.url)
+    inserted = _persist_foundations(disease_slug, listable)
     _log_run(exec_id, disease_slug, "ready")
     log.info(
-        "foundations_finder: %d candidate(s), %d inserted (model=%s)",
+        "foundations_finder: %d candidate(s), %d unreachable, %d inserted (model=%s)",
         len(result.foundations),
+        len(unreachable),
         inserted,
         model_spec,
     )
