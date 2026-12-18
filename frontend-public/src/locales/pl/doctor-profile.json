@@ -18,7 +18,7 @@
     "orcidLabel": "ORCID przy publikacjach",
     "orcidTitle": "PubMed podaje ORCID przy części tych publikacji, co wiąże je z jednym autorem. Mogły też zostać dodane publikacje podpisane tym samym nazwiskiem, a GeneQuest nie sprawdzał, kim jest ta osoba.",
     "papersByNameLabel": "Publikacje dopasowane po nazwisku",
-    "papersByNameTitle": "Doctor Finder znalazł publikacje poniżej w PubMed pod tym samym nazwiskiem i dołączył je do wpisu bez sprawdzania każdej z osobna, więc część może należeć do innej osoby o tym samym nazwisku.",
+    "papersByNameTitle": "Te publikacje znaleziono w PubMed pod tym samym nazwiskiem i dodano do wpisu bez sprawdzania każdej z osobna, więc część może należeć do innej osoby o tym samym nazwisku.",
     "nameMatchedLabel": "Dopasowanie tylko po nazwisku",
     "nameMatchedTitle": "Dopasowano po nazwisku z PubMed, bez ORCID — różne osoby o podobnych nazwiskach mogły zostać połączone, więc traktuj te liczby z ostrożnością."
   },
