@@ -1,0 +1,14 @@
+{
+  "_about": "Named-person claims guard (backend/integrity/people_claims.py, run by backend/tests/test_named_person_claims.py). A sentence in public copy that pairs a watched person or institution with a verb of endorsement or participation, or an unnamed specialist with 'agreed'/'offered to', fails CI unless it is listed under 'allowed' verbatim with a source pointer that proves it. Why: about.json said two specialists 'agreed to be among the first to test the platform'; they had only agreed to be named in a grant proposal for a different project. The doctor directory and citations are checked elsewhere and are out of scope. Add a sentence here only with a pointer someone else can check (an e-mail date and sender, a signed document, a public page), never 'confirmed in conversation'.",
+  "people": ["Hsiao", "Riminucci", "Appelman-Dijkstra", "Dijkstra", "Dowgierd", "Collins", "Boyce", "Javaid", "Kaplan", "Allecou", "Podstawski"],
+  "institutions": ["Sapienza", "UCSF", "LUMC", "Leiden", "NIH", "NIDCR", "UPenn", "Penn Medicine", "FD/MAS Alliance", "FDMAS Alliance", "IFOPA", "ERN BOND", "EURORDIS", "UWM", "WSSD"],
+  "verbs": ["agree\\w*", "test\\w*", "tr(?:y|ied|ies|ying)", "review\\w*", "advis\\w*", "endors\\w*", "partner\\w*", "collaborat\\w*", "approv\\w*", "verif\\w*", "sign(?:ed|ing|s off)?", "consensus[- ]by", "confirm\\w*", "back(?:ed|s|ing)\\b", "zgod\\w*", "przetest\\w*", "testow\\w*", "wypr[oó]bow\\w*", "recenz\\w*", "dorad\\w*", "doradz\\w*", "popar\\w*", "popier\\w*", "wsp[oó]łprac\\w*", "zatwierdz\\w*", "zweryfik\\w*", "weryfik\\w*", "podpis\\w*", "potwierdz\\w*"],
+  "anonymousExperts": ["specialist\\w*", "expert\\w*", "scientist\\w*", "clinician\\w*", "doctor\\w*", "physician\\w*", "researcher\\w*", "lekarz\\w*", "lekark\\w*", "specjali\\w*", "ekspert\\w*", "naukow\\w*", "badacz\\w*"],
+  "strongVerbs": ["agreed", "offered to", "signed up", "joined", "zgodzi\\w*", "zgodził\\w*", "zaoferowa\\w*", "obieca\\w*", "dołączy\\w*", "dolaczy\\w*"],
+  "allowed": [
+    {
+      "sentence": "To print: the tests the FD/MAS guideline (Javaid 2019) names in the baseline evaluation — each with the verbatim sentence behind it and an empty box for a result and a date.",
+      "source": "Medical tests, not a claim about the person: Javaid MK et al., Orphanet J Rare Dis 2019, PMID 31196103 (first author of the consensus the sheet quotes)."
+    }
+  ]
+}
