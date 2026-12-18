@@ -823,6 +823,10 @@ def _load_approved_contributions() -> tuple[
         return submissions, recs_by_slug
 
 
+# The specialty a family's submission gets when the family left the field empty. The public site translates it like any other specialty it can show (backend/scripts/export_ui_enums.py).
+SUBMISSION_DEFAULT_SPECIALTY = "Clinician"
+
+
 def _submission_to_public_doctor(submission: Any) -> dict[str, Any]:
     """Map an approved :class:`DoctorSubmission` to a public-doctor row."""
     city = str(getattr(submission, "city", "") or "").strip() or "—"
@@ -834,7 +838,7 @@ def _submission_to_public_doctor(submission: Any) -> dict[str, Any]:
     return {
         "slug": str(submission.slug),
         "name": str(submission.name),
-        "specialty": str(getattr(submission, "specialty", "") or "Clinician"),
+        "specialty": str(getattr(submission, "specialty", "") or SUBMISSION_DEFAULT_SPECIALTY),
         "role": str(getattr(submission, "specialty", "") or ""),
         "institution": str(getattr(submission, "institution", "") or "Affiliation not listed"),
         "city": city,

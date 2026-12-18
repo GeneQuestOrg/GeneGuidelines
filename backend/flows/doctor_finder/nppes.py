@@ -15,8 +15,12 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import httpx
+
+if TYPE_CHECKING:
+    from .specialty_taxonomy import SpecialtyEntry
 
 log = logging.getLogger(__name__)
 
@@ -89,6 +93,15 @@ def _grouping_for(code: str, nppes_grouping: str) -> str:
 def _is_physicianish(grouping: str) -> bool:
     g = (grouping or "").lower()
     return any(tok in g for tok in _PHYSICIAN_GROUPINGS)
+
+
+def attachable_specialties() -> list[SpecialtyEntry]:
+    """The NUCC entries this module can attach to a doctor: every taxonomy entry in a physician grouping (``_pick`` drops any other). The public site needs an English and a Polish label for each (backend/scripts/export_ui_enums.py)."""
+    try:
+        from . import specialty_taxonomy
+    except ImportError:  # pragma: no cover - flat-layout shim
+        import specialty_taxonomy  # type: ignore[no-redef]
+    return [entry for entry in specialty_taxonomy.entries() if _is_physicianish(entry.grouping)]
 
 
 def _primary_taxonomy(result: dict) -> dict | None:

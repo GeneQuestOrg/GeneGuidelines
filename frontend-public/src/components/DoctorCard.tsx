@@ -13,6 +13,7 @@ import {
   doctorRoleText,
   doctorScopeLabelKey,
 } from "../utils/doctorLabels";
+import { doctorSpecialtyLabel } from "../utils/specialtyLabels";
 import { DistancePill } from "./DistancePill";
 import { withCurrentLocale } from "../router/locale";
 
@@ -32,7 +33,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
   // "not verified" honestly rather than showing a role token.
   const specialties = verifiedSpecialties(doctor);
   const primarySpecialty = specialties[0];
-  const specialtyText = primarySpecialty?.labelEn ?? doctor.specialty?.trim();
+  const specialtyText = doctorSpecialtyLabel(doctor, t, i18n.language);
   // How much publication evidence sits behind this listing. The heading above the
   // list says "Specialists", which for someone who co-signed a single 2017 case
   // report claims far more than the record holds — and the weight was already in the

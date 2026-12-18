@@ -34,6 +34,7 @@ import {
 } from "../utils/localParentRecs";
 import { nearestPractice, practiceList } from "../utils/practices";
 import { publicationRecordLink, pubmedArticleUrl } from "../utils/pubmedUrl";
+import { doctorSpecialtyLabel } from "../utils/specialtyLabels";
 import { PlaceholderView } from "./PlaceholderView";
 import { isWorkflowDoctorSource } from "../types/doctor";
 import "../styles/doctors.css";
@@ -100,6 +101,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
   const idBadge = identityBadgeOf(doctor.identityConfidence);
   const roleClass = (role: string): string => (VALID_PUBMED_ROLES.has(role) ? role : "unknown");
   const roleText = doctorRoleText(doctor.role, t);
+  const specialtyText = doctorSpecialtyLabel(doctor, t, i18n.language);
 
   const dataRecs = doctor.parentRecs ?? [];
   const dataRecCount = evidence?.parentRecCount ?? dataRecs.length;
@@ -131,8 +133,8 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
             {roleText ? <div className="dprofile__role">{roleText}</div> : null}
             <h1 className="dprofile__name">{doctor.name}</h1>
             <div className="dprofile__spec">
-              {doctor.specialty?.trim() ? (
-                doctor.specialty
+              {specialtyText ? (
+                specialtyText
               ) : (
                 <span className="dprofile__spec--unverified">{t("specialtyNotVerified")}</span>
               )}

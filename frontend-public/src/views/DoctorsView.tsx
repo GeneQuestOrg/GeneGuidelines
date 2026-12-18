@@ -35,6 +35,7 @@ import {
   type WorkType,
 } from "../utils/doctorLabels";
 import { countryName } from "../utils/countryName";
+import { specialtyGroupLabel } from "../utils/specialtyLabels";
 import { formatDataDate, newestDataAsOf } from "../utils/dataFreshness";
 import "../styles/doctors.css";
 
@@ -355,7 +356,10 @@ export function DoctorsView({ search, onNav }: DoctorsViewProps) {
                 value={query.specialtyGroup ?? "all"}
                 options={[
                   { value: "all", label: t("filters.anySpecialty") },
-                  ...clinical.groups.map((g) => ({ value: g, label: g })),
+                  ...clinical.groups
+                    .map((g) => ({ value: g, label: specialtyGroupLabel(g, t) }))
+                    .filter((option) => option.label !== "")
+                    .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
                 ]}
                 onPick={(v) =>
                   patchQuery({ specialtyGroup: v === "all" ? null : v })

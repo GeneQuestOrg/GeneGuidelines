@@ -19,6 +19,7 @@ import {
 } from "./doctorLabels";
 import { foundationScopeLabel } from "./foundationLabels";
 import { looksLikeCode, type Translate } from "./ownValue";
+import { clinicalSpecialtyLabel, specialtyGroupLabel, specialtyText } from "./specialtyLabels";
 import { diseaseStatusCopy, prStatusCopy } from "./statusCopy";
 import { trialPhaseLabel, trialStatusLabel } from "./trialLabels";
 
@@ -60,6 +61,8 @@ const LABEL: Readonly<Record<string, (value: string, t: Translate, locale: Local
   "bibliography.shelfKind": (v, t) => bibliographyCategoryLabel(v, t),
   "disease.status": (v, t) => diseaseStatusCopy(v, asTFunction(t)).label,
   "doctor.addedVia": (v, t) => orEmpty(addedViaLabelKey(v), t),
+  "doctor.clinicalSpecialty.code": (v, t, locale) => clinicalSpecialtyLabel({ canonicalCode: v, labelEn: "" }, t, locale),
+  "doctor.clinicalSpecialty.group": (v, t) => specialtyGroupLabel(v, t),
   "doctor.clinicalSpecialty.source": (v, t) => specialtySourceBadge(v, t),
   "doctor.experienceByDisease": (v, t) => t(`common:${pubmedRoleLabel(v as PubmedRole)}`),
   "doctor.facility.paediatricCapability": (v, t) => orEmpty(doctorScopeLabelKey(v), t),
@@ -72,6 +75,7 @@ const LABEL: Readonly<Record<string, (value: string, t: Translate, locale: Local
   "doctor.recencyBand": (v, t) => recencyLabel(v, t),
   "doctor.role.finderCode": (v, t) => doctorRoleText(v, t),
   "doctor.scope.key": (v, t) => orEmpty(doctorScopeLabelKey(v), t),
+  "doctor.specialty.text": (v, t) => specialtyText(v, t),
   // A single-country organisation's reach is the country's name.
   "foundation.scope": (v, t, locale) => foundationScopeLabel({ scope: v, city: null, country: "PL" }, t, locale),
   "guidelinePr.status": (v, t) => prStatusCopy(v, asTFunction(t)).label,

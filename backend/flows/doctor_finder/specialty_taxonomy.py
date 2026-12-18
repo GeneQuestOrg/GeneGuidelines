@@ -116,6 +116,12 @@ def is_loaded() -> bool:
     return len(entries) > 0
 
 
+def entries() -> list[SpecialtyEntry]:
+    """Every entry of the committed NUCC table (empty when the file is absent)."""
+    loaded, _by_code, _alias = _load()
+    return list(loaded)
+
+
 def entry_for_code(code: str) -> SpecialtyEntry | None:
     _entries, by_code, _alias = _load()
     return by_code.get((code or "").strip())

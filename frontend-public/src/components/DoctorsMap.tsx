@@ -10,6 +10,7 @@ import type { Practice } from "../types/doctor";
 import type { DoctorWithDistance } from "../utils/doctorSort";
 import { practiceLocation, practiceTypeLabel, pubmedRoleLabel } from "../utils/doctorLabels";
 import { formatDistanceKm } from "../utils/geo";
+import { doctorSpecialtyLabel } from "../utils/specialtyLabels";
 import { practicePins } from "../utils/practices";
 import { cssVar, ROLE_COLOR_TOKENS, USER_MARKER_TOKENS } from "../utils/cssTokens";
 import "../styles/doctors.css";
@@ -56,7 +57,7 @@ function roleMarkerIcon(role: string): L.DivIcon {
 function buildPopupHtml(
   d: DoctorWithDistance,
   practice: Practice,
-  specialtyNotVerifiedLabel: string,
+  specialty: string,
   roleLabel: string,
   practiceType: string,
   place: string,
@@ -67,7 +68,7 @@ function buildPopupHtml(
   return `
     <div class="map-popup">
       <div class="map-popup__name">${esc(d.name)}</div>
-      <div class="map-popup__spec">${d.specialty?.trim() ? esc(d.specialty) : esc(specialtyNotVerifiedLabel)}</div>
+      <div class="map-popup__spec">${esc(specialty)}</div>
       <div class="map-popup__practice">${practiceLine}</div>
       ${place ? `<div class="map-popup__inst">${esc(place)}</div>` : ""}
       <div class="map-popup__foot">
@@ -112,7 +113,7 @@ export function DoctorsMap({ doctors, userLoc, onNav }: DoctorsMapProps) {
         buildPopupHtml(
           d,
           practice,
-          t("map.specialtyNotVerified"),
+          doctorSpecialtyLabel(d, t, i18n.language) || t("map.specialtyNotVerified"),
           t(`common:${pubmedRoleLabel(d.pubmedRole)}`),
           practiceTypeLabel(practice.type, t),
           practiceLocation(practice, d, i18n.language),

@@ -5,7 +5,7 @@ On 2026-12-18 an outside audit of the live site found raw codes on screen: finde
     python3 -m backend.scripts.export_ui_enums           # rewrite the JSON
     python3 -m backend.scripts.export_ui_enums --check   # exit 1 when it is out of date
 
-Only fields the public UI renders are listed. Free text (a curated role such as "National Consultant in maxillofacial surgery", a shelf document's role, a foundation's services) is not an enum and is not exported.
+Only fields the public UI renders are listed. Free text (a curated role such as "National Consultant in maxillofacial surgery", a shelf document's role, a foundation's services) is not an enum and is not exported. The one exception is the specialty line: the curated seed's specialty text and the default a family's submission gets are exported with the NUCC codes and groups the finder can attach, because Polish pages showed them in English.
 """
 
 from __future__ import annotations
@@ -85,8 +85,9 @@ def build_enum_export() -> dict[str, Any]:
         PublicDoctorResponse,
     )
     from backend.contracts.guidelines_v1 import SHELF_DOC_KINDS
+    from backend.doctor_catalog import SUBMISSION_DEFAULT_SPECIALTY
     from backend.facility_capability import _PATTERNS, capabilities_for
-    from backend.flows.doctor_finder import role_classifier
+    from backend.flows.doctor_finder import nppes, role_classifier
     from backend.flows.doctor_finder.scoring import POSITION_MULTIPLIERS, ROLE_BASE_SCORES
     from backend.services.foundations_finder import _Foundation
     from backend.services.trials_finder import _ExtractedTrial
@@ -95,10 +96,17 @@ def build_enum_export() -> dict[str, Any]:
     for doctor in _seed("content_doctors.json", "doctors"):
         practice_types.update(str(p["type"]) for p in doctor.get("practices") or [] if isinstance(p, dict) and p.get("type"))
 
+    specialties = nppes.attachable_specialties()
+    if not specialties:
+        raise ValueError("the NUCC specialty table is missing or empty (backend/data/specialty_taxonomy)")
+
     fields: dict[str, set[str]] = {
         "bibliography.shelfKind": set(SHELF_DOC_KINDS),
         "disease.status": set(_DISEASE_STATUS_WRITTEN_BY_CODE) | _seed_values("content_seed.json", "diseases", "status"),
         "doctor.addedVia": set(_field_literal(PublicDoctorResponse, "addedVia")),
+        # The NUCC codes the NPPES step can attach, and the classification each one carries as its filter group.
+        "doctor.clinicalSpecialty.code": {entry.code for entry in specialties},
+        "doctor.clinicalSpecialty.group": {entry.classification for entry in specialties if entry.classification},
         "doctor.clinicalSpecialty.source": set(_field_literal(ClinicalSpecialtyResponse, "source")),
         "doctor.experienceByDisease": set(_field_literal(PublicDoctorResponse, "experienceByDisease")),
         "doctor.facility.paediatricCapability": set(_PATTERNS) | capabilities_for(["paediatric"]),
@@ -111,6 +119,8 @@ def build_enum_export() -> dict[str, Any]:
         "doctor.recencyBand": set(_field_literal(PublicDoctorResponse, "recencyBand")),
         "doctor.role.finderCode": _returned_strings(role_classifier._assign_role) | set(ROLE_BASE_SCORES),
         "doctor.scope.key": set(_field_literal(DoctorScopeResponse, "key")),
+        # The free-text specialty a human wrote: the curated seed's, and the default a family's submission gets. A finder row's specialty repeats its NUCC label and is translated through the code.
+        "doctor.specialty.text": _seed_values("content_doctors.json", "doctors", "specialty") | {SUBMISSION_DEFAULT_SPECIALTY},
         "foundation.scope": set(_field_literal(_Foundation, "scope"))
         | _seed_values("content_foundations_seed.json", "foundations", "scope"),
         "guidelinePr.status": set(get_args(PrStatus)),
