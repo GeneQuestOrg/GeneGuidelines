@@ -3,7 +3,7 @@ import type { GuidelineDocument } from "../types/guidelineDocument";
 /**
  * Fixture-mode reader content (VITE_DATA_SOURCE unset). Production reads the API.
  *
- * This used to hold a "living guideline v3.2" for FD "based on Boyce et al. 2019 plus 23 approved update PRs", paragraphs "verified by specialist network", a paediatric denosumab schedule attributed to an invented change request (PR-142) and a citation to a 2002 paper for a claim it does not make. None of that happened: the 2019 consensus is Javaid et al. (PMID 31196103), there is no review network and nobody approves changes on this platform (ADR 008). What is left is one placeholder paragraph so the reader renders in fixture mode.
+ * This used to hold a "living guideline v3.2" for FD "based on" the 2019 consensus credited to Boyce "plus 23 approved update PRs", paragraphs "verified by specialist network", a paediatric denosumab schedule attributed to an invented change request (PR-142) and a citation to a 2002 paper for a claim it does not make. None of that happened: the 2019 consensus is Javaid et al. (PMID 31196103), there is no review network and nobody approves changes on this platform (ADR 008). What is left is one placeholder paragraph so the reader renders in fixture mode.
  */
 export const GUIDELINE_DOCUMENTS: Readonly<Record<string, GuidelineDocument>> = {
   fd: {

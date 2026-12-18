@@ -16,31 +16,13 @@ Two of those people are scientists the foundation is preparing to show this prod
 to. Publishing a citation someone did not write, under their name, is the most
 damaging thing this directory can do — worse than listing nobody.
 
-CI has no network, so this cannot re-check PubMed. Instead every seeded PMID must
-appear below, which forces whoever adds one to verify it first and record that they
-did. `python3 -m backend.scripts.validate_seeded_citations` does the live check.
+Title, year, journal and author position of every seeded publication are checked against PubMed in backend/tests/test_citation_integrity.py (committed cache, written by `python3 -m backend.scripts.refresh_pubmed_cache`). This file keeps the doctor-record rules that a citation check cannot see.
 """
 
 from __future__ import annotations
 
 import json
 import pathlib
-
-# PMID -> what PubMed says, checked against esummary on 2026-09-07.
-# Add an entry only after running the validation script and reading the result.
-VERIFIED: dict[str, str] = {
-    # Appelman-Dijkstra N is the 3rd of 21 authors of the 2019 best-practice consensus (Javaid MK first, Collins MT last; re-checked 2026-12-18).
-    "31196103": (
-        "Best practice management guidelines for fibrous dysplasia/McCune-Albright syndrome: "
-        "a consensus statement from the FD/MAS international consortium."
-    ),
-    # Riminucci M (last, 18/18) and Hsiao EC (17/18) both authored this 2025 review;
-    # it also sits on the FD shelf, so the citation and the guideline agree.
-    "40781626": (
-        "Fibrous dysplasia/McCune-Albright syndrome: state-of-the-art advances, "
-        "pathogenesis, and basic/translational research."
-    ),
-}
 
 _SEED = pathlib.Path(__file__).resolve().parents[1] / "content_doctors.json"
 
@@ -53,33 +35,6 @@ def _seeded_publications() -> list[tuple[str, str, str]]:
         for doc in rows
         for pub in (doc.get("publications") or [])
     ]
-
-
-def test_no_seeded_publication_is_unverified() -> None:
-    unverified = [
-        f"{slug}: PMID {pmid} — {title[:60]}"
-        for slug, pmid, title in _seeded_publications()
-        if pmid not in VERIFIED
-    ]
-
-    assert not unverified, (
-        "these seeded publications are not in the verified list:\n  "
-        + "\n  ".join(unverified)
-        + "\n\nRun `python3 -m backend.scripts.validate_seeded_citations` and add the "
-        "PMID to VERIFIED only if PubMed confirms both the title and the authorship."
-    )
-
-
-def test_the_recorded_title_matches_what_pubmed_says() -> None:
-    """A right PMID with an invented title is still a fabricated citation — three of
-    the four removed here were exactly that, and the PMID alone would not catch it."""
-    wrong = [
-        f"{slug}: PMID {pmid} says {title!r}, PubMed says {VERIFIED[pmid]!r}"
-        for slug, pmid, title in _seeded_publications()
-        if pmid in VERIFIED and title.strip().lower() != VERIFIED[pmid].strip().lower()
-    ]
-
-    assert not wrong, "seeded titles disagree with PubMed:\n  " + "\n  ".join(wrong)
 
 
 def test_the_known_fabrications_have_not_come_back() -> None:

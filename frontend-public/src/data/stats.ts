@@ -1,6 +1,6 @@
 import { CONTENT_PRS } from "./prs";
 import { DISEASES } from "./diseases";
-import { DOCTORS } from "./doctors";
+import { PUBLIC_DOCTORS } from "./publicDoctors";
 import { TRIALS } from "./trials";
 import type { CatalogStats } from "../types";
 
@@ -12,7 +12,7 @@ export function computeCatalogStats(): CatalogStats {
 
   return {
     diseaseCount: DISEASES.length,
-    doctorCount: DOCTORS.length,
+    doctorCount: PUBLIC_DOCTORS.length,
     recruitingTrialCount,
     openPrCount,
   };

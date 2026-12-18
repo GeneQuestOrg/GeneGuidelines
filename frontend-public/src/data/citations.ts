@@ -1,8 +1,6 @@
 import type { Citation } from "../types/guidelineDocument";
 
-// Citations keyed by PMID. All entries below were verified against
-// PubMed E-utilities on 2026-05-17 — every PMID resolves to a real paper
-// in the FD / MAS / Noonan literature.
+// Citations keyed by PMID. backend/tests/test_citation_integrity.py checks every title, year, journal and author order against PubMed (backend/data/pubmed_cache.json); a PMID that merely resolves is not enough.
 
 export const CITATIONS: Readonly<Record<string, Citation>> = {
   "31196103": {
@@ -25,7 +23,8 @@ export const CITATIONS: Readonly<Record<string, Citation>> = {
   "25719192": {
     pmid: "25719192",
     title: "Fibrous Dysplasia / McCune-Albright Syndrome",
-    authors: "Adam MP, Bick S, Mirzaa GM, Pagon RA, Wallace SE, et al.",
+    // The chapter's authors; Adam, Bick, Mirzaa and colleagues are the GeneReviews editors.
+    authors: "Szymczuk V, Florenzano P, de Castro LF, Collins MT, Boyce AM",
     journal: "GeneReviews",
     year: 2015,
     type: "Review",
