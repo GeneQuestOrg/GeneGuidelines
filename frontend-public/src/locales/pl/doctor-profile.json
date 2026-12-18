@@ -9,11 +9,16 @@
     "pubmed": "PubMed",
     "parent": "Dodane przez rodziców",
     "curated": "Dodane przez GeneQuest",
-    "nil": "Rejestr lekarzy NIL"
+    "nil": "Rejestr lekarzy NIL",
+    "curatedFromSource": "Dodane przez GeneQuest z publicznego źródła",
+    "curatedTitle": "Dodane ręcznie przez GeneQuest z publicznego źródła: {{source}}. To nie jest potwierdzenie tożsamości ani rekomendacja.",
+    "curatedNoSourceTitle": "Dodane ręcznie przez GeneQuest; wpis nie podaje swojego publicznego źródła. To nie jest potwierdzenie tożsamości ani rekomendacja."
   },
   "identity": {
-    "verifiedLabel": "Zweryfikowana tożsamość",
-    "verifiedTitle": "Zidentyfikowano przez ORCID lub potwierdzone dopasowanie — ten profil to jedna konkretna osoba.",
+    "orcidLabel": "ORCID przy publikacjach",
+    "orcidTitle": "PubMed podaje ORCID przy części tych publikacji, co wiąże je z jednym autorem. Mogły też zostać dodane publikacje podpisane tym samym nazwiskiem, a GeneQuest nie sprawdzał, kim jest ta osoba.",
+    "papersByNameLabel": "Publikacje dopasowane po nazwisku",
+    "papersByNameTitle": "Doctor Finder znalazł publikacje poniżej w PubMed pod tym samym nazwiskiem i dołączył je do wpisu bez sprawdzania każdej z osobna, więc część może należeć do innej osoby o tym samym nazwisku.",
     "nameMatchedLabel": "Dopasowanie tylko po nazwisku",
     "nameMatchedTitle": "Dopasowano po nazwisku z PubMed, bez ORCID — różne osoby o podobnych nazwiskach mogły zostać połączone, więc traktuj te liczby z ostrożnością."
   },

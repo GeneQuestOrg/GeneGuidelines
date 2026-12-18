@@ -199,17 +199,67 @@ export interface IdentityBadge {
   readonly ok: boolean;
 }
 
+/** What the identity badge needs to know about how the entry was made. */
+export interface IdentityEntry {
+  readonly addedVia?: string | null;
+  readonly executionId?: string | null;
+}
+
+/** Whether a hand-added entry also carries papers the doctor finder matched to it (the backend merges a finder row into a curated one). */
+function hasFinderPapers(entry: IdentityEntry): boolean {
+  return Boolean(entry.executionId && entry.executionId.trim());
+}
+
 /**
- * Identity-confidence badge for the profile hero. Only the two ends of the scale carry a signal: an identity tied to one person (positive) and a name-only match (caution). "medium", a missing value and any value the page does not know get no badge, never the positive one.
+ * Identity badge for the profile hero. Nobody checks who a doctor is, so no badge says "verified" (until 2026-12-18 "high" read "Verified identity").
+ *
+ * - An entry added by hand (GeneQuest or a family): the backend ranks it "high" only because a person typed it in. The provenance badge says how it was added; this badge appears only when finder papers were matched to it by name, as a caution.
+ * - A finder entry ranked "high" has an ORCID on its papers in PubMed: a fact about the papers, said as such.
+ * - "low" is a name-only match (caution). "medium", a missing value and any value the page does not know get no badge, never the positive one.
  */
-export function identityBadgeOf(confidence: string | null | undefined): IdentityBadge | null {
+export function identityBadgeOf(confidence: string | null | undefined, entry: IdentityEntry = {}): IdentityBadge | null {
+  if (entry.addedVia === "curated" || entry.addedVia === "parent") {
+    return hasFinderPapers(entry)
+      ? { labelKey: "doctor-profile:identity.papersByNameLabel", titleKey: "doctor-profile:identity.papersByNameTitle", ok: false }
+      : null;
+  }
   if (confidence === "high") {
-    return { labelKey: "doctor-profile:identity.verifiedLabel", titleKey: "doctor-profile:identity.verifiedTitle", ok: true };
+    return { labelKey: "doctor-profile:identity.orcidLabel", titleKey: "doctor-profile:identity.orcidTitle", ok: true };
   }
   if (confidence === "low") {
     return { labelKey: "doctor-profile:identity.nameMatchedLabel", titleKey: "doctor-profile:identity.nameMatchedTitle", ok: false };
   }
   return null;
+}
+
+// Parts of publicSource that name the finder, not the public source a person used.
+const FINDER_SOURCE_PARTS = new Set(["pubmed", "doctor finder"]);
+
+/** The public source(s) a person used to add the entry, from publicSource without the finder's own parts; "" when the entry names none. */
+export function curatedSourceOf(publicSource: string | null | undefined): string {
+  const parts: string[] = [];
+  for (const raw of (publicSource ?? "").split(" · ")) {
+    const part = raw.trim();
+    if (part && !FINDER_SOURCE_PARTS.has(part.toLowerCase()) && !parts.includes(part)) parts.push(part);
+  }
+  return parts.join(" · ");
+}
+
+export interface ProvenanceBadge {
+  readonly label: string;
+  readonly title: string | null;
+}
+
+/** The "how this entry got here" badge: for an entry GeneQuest added by hand it names the public source it came from, and says it is neither an identity check nor an endorsement. null when the provenance is missing or unknown. */
+export function provenanceBadgeOf(doctor: { readonly addedVia?: string | null; readonly publicSource?: string | null }, t: Translate): ProvenanceBadge | null {
+  if (doctor.addedVia === "curated") {
+    const source = curatedSourceOf(doctor.publicSource);
+    return source
+      ? { label: t("doctor-profile:provenance.curatedFromSource"), title: t("doctor-profile:provenance.curatedTitle", { source }) }
+      : { label: t("doctor-profile:provenance.curated"), title: t("doctor-profile:provenance.curatedNoSourceTitle") };
+  }
+  const key = addedViaLabelKey(doctor.addedVia);
+  return key ? { label: t(key), title: null } : null;
 }
 
 /** Whether the profile must say the entry is a paper co-author, not a clinic to call. Any stored value other than "clinician" counts; an absent field (older fixtures) does not. */

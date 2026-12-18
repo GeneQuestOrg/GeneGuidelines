@@ -9,11 +9,16 @@
     "pubmed": "PubMed",
     "parent": "Parent-added",
     "curated": "Added by GeneQuest",
-    "nil": "Polish medical register (NIL)"
+    "nil": "Polish medical register (NIL)",
+    "curatedFromSource": "Added by GeneQuest from a public source",
+    "curatedTitle": "Added by hand by GeneQuest from a public source: {{source}}. Not an identity check and not an endorsement.",
+    "curatedNoSourceTitle": "Added by hand by GeneQuest; the entry does not name its public source. Not an identity check and not an endorsement."
   },
   "identity": {
-    "verifiedLabel": "Verified identity",
-    "verifiedTitle": "Identified by ORCID or a curated match — this profile is one specific person.",
+    "orcidLabel": "ORCID on papers",
+    "orcidTitle": "PubMed lists an ORCID on some of these papers, which ties them to one author record. Papers listed under the same name may also have been added, and GeneQuest has not checked who the person is.",
+    "papersByNameLabel": "Papers matched by name",
+    "papersByNameTitle": "The papers below were found in PubMed by the doctor finder under the same name and added to this entry without a one-by-one check, so some may belong to someone else with the same name.",
     "nameMatchedLabel": "Name-matched only",
     "nameMatchedTitle": "Matched by name from PubMed without an ORCID — distinct people with similar names may be merged, so treat the counts with caution."
   },

@@ -14,11 +14,11 @@ import { useDiseaseCatalog } from "../hooks/useDiseaseCatalog";
 import { useDoctor } from "../hooks/useDoctor";
 import { useRelatedTrials } from "../hooks/useRelatedTrials";
 import {
-  addedViaLabelKey,
   authorPositionLabel,
   doctorLocation,
   doctorRoleText,
   identityBadgeOf,
+  provenanceBadgeOf,
   isResearchAuthorEntry,
   practiceLocation,
   practiceTypeLabel,
@@ -97,8 +97,8 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
   const roleLabel = t(`common:${pubmedRoleLabel(doctor.pubmedRole)}`);
   const evidence = doctor.evidence;
   // Provenance from the stored value only: a missing one gets no badge rather than the "PubMed" default.
-  const provenanceKey = addedViaLabelKey(doctor.addedVia);
-  const idBadge = identityBadgeOf(doctor.identityConfidence);
+  const provenance = provenanceBadgeOf(doctor, t);
+  const idBadge = identityBadgeOf(doctor.identityConfidence, doctor);
   const roleClass = (role: string): string => (VALID_PUBMED_ROLES.has(role) ? role : "unknown");
   const roleText = doctorRoleText(doctor.role, t);
   const specialtyText = doctorSpecialtyLabel(doctor, t, i18n.language);
@@ -143,8 +143,10 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
               {doctor.institution} · {doctorLocation(doctor, t, i18n.language)}
             </div>
             <div className="dprofile__chips">
-              {provenanceKey ? (
-                <span className="tag tag--source">{t(provenanceKey)}</span>
+              {provenance ? (
+                <span className="tag tag--source" title={provenance.title ?? undefined}>
+                  {provenance.label}
+                </span>
               ) : null}
               {idBadge ? (
                 <span
