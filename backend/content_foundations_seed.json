@@ -2,16 +2,16 @@
   "foundations": [
     {
       "name": "FDMAS Alliance",
-      "scope": "International",
+      "scope": "global",
       "diseases": ["fd", "mas"],
       "url": "fibrousdysplasia.org",
       "services": ["Doctor Finder", "Patient Registry", "24h Duty Events", "Workshops"],
-      "city": "USA / Online",
+      "city": null,
       "country": "US"
     },
     {
       "name": "International FD/MAS Consortium",
-      "scope": "International (clinical)",
+      "scope": "global",
       "diseases": ["fd", "mas"],
       "url": "fdmas-consortium.org",
       "services": ["Case consultations", "Guidelines authoring", "Drug development partnerships"],
@@ -20,7 +20,7 @@
     },
     {
       "name": "GeneQuest Foundation",
-      "scope": "Poland",
+      "scope": "country",
       "diseases": ["fd", "mas"],
       "url": "genequest.org",
       "services": ["Family support (PL)", "Polish doctor catalog", "1.5% CIT donations", "Zoom workshops"],
@@ -29,11 +29,11 @@
     },
     {
       "name": "Noonan Syndrome Foundation",
-      "scope": "International",
+      "scope": "global",
       "diseases": ["noonan"],
       "url": "teamnoonan.org",
       "services": ["Community", "Annual conference", "Educational materials"],
-      "city": "USA",
+      "city": null,
       "country": "US"
     }
   ]

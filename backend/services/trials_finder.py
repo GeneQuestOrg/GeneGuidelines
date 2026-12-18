@@ -9,6 +9,8 @@ Pattern mirrors :mod:`backend.services.official_guidelines_finder`:
 3. Persist matching rows to ``trials`` + ``disease_trials`` so the public
    detail page picks them up via the existing apiTrialRepository.
 
+Only studies the model scored as relevant are stored. When the model call fails for a batch, those studies are left out and the run is recorded as failed: storing them unscored linked unrelated trials to a disease (a pressure-ulcer dressing trial and a craniotomy trial showed on a PUS3 page).
+
 The function logs to ``guideline_run_results`` so it shows up in
 ``GET /api/research-runs`` next to the other live workflows.
 """
@@ -18,7 +20,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import re
 import urllib.parse
 import urllib.request
 import uuid
@@ -29,6 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import FINDER_LLM_TIMEOUT_SEC
 from ..flows.doctor_finder.pubmed_relevance import _normalize_gene
+from ..shared.country import stored_country
 from ._model_resolver import (
     resolve_gemma_or_fallback_spec,
     run_structured_with_ollama_fallback,
@@ -207,85 +209,13 @@ def _flatten_study(study: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _map_ctgov_status(raw: str) -> str:
-    key = re.sub(r"[^A-Z0-9]+", "_", raw.upper()).strip("_")
-    mapping = {
-        "RECRUITING": "recruiting",
-        "ACTIVE_NOT_RECRUITING": "active_not_recruiting",
-        "COMPLETED": "completed",
-        "TERMINATED": "terminated",
-        "SUSPENDED": "suspended",
-        "WITHDRAWN": "withdrawn",
-        "NOT_YET_RECRUITING": "not_yet_recruiting",
-        "ENROLLING_BY_INVITATION": "recruiting",
-        "AVAILABLE": "recruiting",
-    }
-    return mapping.get(key, "unknown")
-
-
-def _map_ctgov_phase(raw: str) -> str:
-    upper = raw.upper().replace(" ", "")
-    if "PHASE4" in upper:
-        return "Phase 4"
-    if "PHASE3" in upper:
-        return "Phase 3"
-    if "PHASE2" in upper:
-        return "Phase 2"
-    if "PHASE1" in upper:
-        return "Phase 1"
-    if "EARLYPHASE1" in upper or "EARLY_PHASE_1" in upper:
-        return "Early Phase 1"
-    if "EXPANDEDACCESS" in upper or "EXPANDED_ACCESS" in upper:
-        return "Expanded Access"
-    if "OBSERVATIONAL" in upper:
-        return "Observational"
-    return "Unknown"
-
-
-def _eligibility_summary_from_study(study: dict[str, Any]) -> str:
-    elig = (study.get("eligibility_text") or "").strip()
-    if len(elig) > 400:
-        elig = elig[:397] + "..."
-    if elig:
-        return elig
-    title = (study.get("title") or "this condition").strip()
-    return f"See ClinicalTrials.gov ({study.get('nct', '')}) for eligibility: {title[:180]}."
-
-
-def _fallback_trials_from_studies(studies: list[dict[str, Any]]) -> list[_ExtractedTrial]:
-    """Deterministic projection when Gemma extraction fails or times out."""
-    out: list[_ExtractedTrial] = []
-    for study in studies:
-        nct = (study.get("nct") or "").strip()
-        if not nct:
-            continue
-        enrollment = study.get("enrollment_target")
-        out.append(
-            _ExtractedTrial(
-                nct=nct,
-                title=(study.get("title") or nct).strip(),
-                phase=_map_ctgov_phase(str(study.get("phase") or "Unknown")),
-                status=_map_ctgov_status(str(study.get("status") or "UNKNOWN")),
-                sponsor=(study.get("sponsor") or "Unknown sponsor").strip(),
-                city=study.get("city"),
-                country=study.get("country"),
-                age_range=study.get("age_range"),
-                principal_investigator=study.get("principal_investigator"),
-                eligibility_summary=_eligibility_summary_from_study(study),
-                enrollment_target=enrollment if isinstance(enrollment, int) else None,
-                relevance=0.75,
-            )
-        )
-    return out
-
-
 def _format_studies_for_gemma(studies: list[dict[str, Any]]) -> str:
     out: list[str] = []
     for i, s in enumerate(studies, 1):
         out.append(
             f"[{i}] {s['nct']} — {s['title']}\n"
             f"     Phase: {s['phase']} · Status: {s['status']} · Sponsor: {s['sponsor']}\n"
-            f"     Location: {s.get('city', '?')}, {s.get('country', '?')}\n"
+            f"     Location: {s.get('city') or '?'}, {s.get('country') or '?'}\n"
             f"     Ages: {s.get('age_range', '?')} · PI: {s.get('principal_investigator', '—')}\n"
             f"     Conditions: {', '.join(s.get('conditions', []))[:200]}\n"
             f"     Eligibility (first 400 chars): {s.get('eligibility_text', '')[:400]}\n"
@@ -300,8 +230,8 @@ async def _extract_batch_with_gemma(
     *,
     primary_spec: str,
     gene: str | None = None,
-) -> tuple[list[_ExtractedTrial], str, bool]:
-    """Extract one batch; returns (trials, model_spec, used_fallback)."""
+) -> tuple[list[_ExtractedTrial], str, str | None]:
+    """Extract one batch; returns (trials, model_spec, error). On a model failure the batch gives no trials and ``error`` says why."""
     # Name the causative gene so gene-therapy / gene-directed trials for the gene are scored
     # relevant instead of dropped for "doesn't name the disease" (same reasoning as doctor-finder).
     gene_sym = _normalize_gene(gene)
@@ -324,7 +254,7 @@ async def _extract_batch_with_gemma(
                 max_tokens=2000,
                 timeout_sec=FINDER_LLM_TIMEOUT_SEC,
             )
-            return list(result.trials), model_spec, False
+            return list(result.trials), model_spec, None
         except (asyncio.TimeoutError, TimeoutError) as exc:
             last_exc = exc
             if attempt < _EXTRACT_MAX_RETRIES:
@@ -336,32 +266,36 @@ async def _extract_batch_with_gemma(
         except Exception as exc:
             last_exc = exc
             break
+    ncts = ", ".join(str(s.get("nct") or "?") for s in studies)
     log.warning(
-        "trials_finder: batch LLM failed (%s), using CT.gov fallback for %d study(ies)",
+        "trials_finder: batch LLM failed (%s), %d study(ies) left unscored and not stored: %s",
         last_exc,
         len(studies),
+        ncts,
     )
-    return _fallback_trials_from_studies(studies), primary_spec, True
+    return [], primary_spec, f"{ncts}: {last_exc!r}"
 
 
 async def _extract_with_gemma(
     disease_name: str, studies: list[dict[str, Any]], gene: str | None = None
-) -> tuple[_TrialList, str, bool]:
+) -> tuple[_TrialList, str, list[str]]:
+    """Score every study in batches; returns (trials, model_spec, errors) with one error per batch the model failed on."""
     primary_spec = resolve_gemma_or_fallback_spec()
     merged: list[_ExtractedTrial] = []
-    used_fallback = False
+    errors: list[str] = []
     model_spec = primary_spec
     for offset in range(0, len(studies), _EXTRACT_BATCH_SIZE):
         batch = studies[offset : offset + _EXTRACT_BATCH_SIZE]
-        batch_trials, model_spec, batch_fallback = await _extract_batch_with_gemma(
+        batch_trials, model_spec, batch_error = await _extract_batch_with_gemma(
             disease_name,
             batch,
             primary_spec=primary_spec,
             gene=gene,
         )
         merged.extend(batch_trials)
-        used_fallback = used_fallback or batch_fallback
-    return _TrialList(trials=merged), model_spec, used_fallback
+        if batch_error is not None:
+            errors.append(batch_error)
+    return _TrialList(trials=merged), model_spec, errors
 
 
 def _persist_trials(disease_slug: str, trials: list[_ExtractedTrial], min_relevance: float = 0.5) -> int:
@@ -393,7 +327,7 @@ def _persist_trials(disease_slug: str, trials: list[_ExtractedTrial], min_releva
                     t.status,
                     t.sponsor,
                     t.city,
-                    t.country,
+                    stored_country(t.country),
                     t.age_range,
                     t.principal_investigator,
                     t.eligibility_summary,
@@ -495,38 +429,36 @@ async def find_trials_for_disease(
         return 0
 
     try:
-        result, model_spec, used_fallback = await _extract_with_gemma(
+        result, model_spec, errors = await _extract_with_gemma(
             disease_name, studies, resolved_gene
         )
     except Exception as exc:
-        log.exception("Model extraction failed for trials of %s", disease_name)
-        safe_trials = _fallback_trials_from_studies(studies)
-        inserted = _persist_trials(disease_slug, safe_trials)
-        _log_run(exec_id, disease_slug, "ready")
-        log.warning(
-            "trials_finder: LLM unavailable, persisted %d trial(s) via CT.gov fallback",
-            inserted,
-        )
-        return inserted
+        # Nothing is stored when the model fails: an unscored study is not known to be about this disease.
+        log.exception("Model extraction failed for trials of %s, nothing stored", disease_name)
+        _log_run(exec_id, disease_slug, "failed", error=f"model: {exc!r}")
+        return 0
 
+    # Only what the model scored is stored, and only studies from the candidate list (an invented NCT id is dropped). A study the model judged off-topic stays off the page even when that leaves the disease with no trials.
     candidate_ncts = {s["nct"] for s in studies}
-    safe_trials = [t for t in result.trials if t.nct in candidate_ncts]
-    if not safe_trials:
-        safe_trials = _fallback_trials_from_studies(studies)
-        used_fallback = True
-    inserted = _persist_trials(disease_slug, safe_trials)
-    if inserted == 0 and not used_fallback:
-        safe_trials = _fallback_trials_from_studies(studies)
-        inserted = _persist_trials(disease_slug, safe_trials)
-        used_fallback = True
+    scored = [t for t in result.trials if t.nct in candidate_ncts]
+    inserted = _persist_trials(disease_slug, scored) if scored else 0
 
-    _log_run(exec_id, disease_slug, "ready")
+    if errors:
+        _log_run(
+            exec_id,
+            disease_slug,
+            "failed",
+            error=f"model failed for {len(errors)} batch(es), those studies not stored: " + "; ".join(errors),
+        )
+    else:
+        _log_run(exec_id, disease_slug, "ready")
     log.info(
-        "trials_finder: %d candidate(s), %d persisted (model=%s, fallback=%s)",
-        len(safe_trials),
+        "trials_finder: %d candidate(s), %d scored, %d persisted (model=%s, failed batches=%d)",
+        len(studies),
+        len(scored),
         inserted,
         model_spec,
-        used_fallback,
+        len(errors),
     )
     return inserted
 

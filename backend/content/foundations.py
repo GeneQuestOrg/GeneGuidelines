@@ -6,14 +6,17 @@ A many-to-many to diseases: the repository hydrates a foundation's ``diseases`` 
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Protocol
+from urllib.parse import urlsplit
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.engine import Engine
 
+from ..shared.country import country_iso2
 from ..shared.locale import DEFAULT_LOCALE
 from ..shared.persistence.base_repo import BaseSqlalchemyRepo
 from ..shared.persistence.dialect import nocase_order
@@ -84,6 +87,105 @@ def _prefer_workflow(founds: list[Foundation]) -> list[Foundation]:
     return workflow if workflow else founds
 
 
+# Hosts whose pages describe many organisations (disease directories, social networks): two foundations linking there are not thereby the same organisation, so these hosts never make a match. NORD's own site is one of them because the finder's prompt hands out rarediseases.org pages for other organisations too; NORD itself still matches by name.
+_SHARED_HOSTS: tuple[str, ...] = (
+    "orpha.net",
+    "ncbi.nlm.nih.gov",
+    "rarediseases.info.nih.gov",
+    "rarediseases.org",
+    "facebook.com",
+    "instagram.com",
+    "linkedin.com",
+    "twitter.com",
+    "x.com",
+    "youtube.com",
+    "wikipedia.org",
+    "google.com",
+)
+
+_BRACKETED = re.compile(r"\(([^()]*)\)")
+_NOT_A_WORD = re.compile(r"[\W_]+")
+
+
+def url_host_key(url: str) -> str | None:
+    """Return the organisation's web host ("ifopa.org" for "https://www.ifopa.org/about"), or None for an empty, malformed or shared host."""
+    raw = (url or "").strip()
+    if not raw:
+        return None
+    try:
+        host = urlsplit(raw if "://" in raw else f"//{raw}").hostname or ""
+    except ValueError:
+        return None
+    host = host.rstrip(".")
+    if host.startswith("www."):
+        host = host[4:]
+    if "." not in host:
+        return None
+    if any(host == shared or host.endswith(f".{shared}") for shared in _SHARED_HOSTS):
+        return None
+    return host
+
+
+def _normalise_name(text: str) -> str:
+    return " ".join(_NOT_A_WORD.sub(" ", text.casefold()).split())
+
+
+def _bracket_alias(inner: str) -> str | None:
+    """Return the bracketed part as an alias when it is an abbreviation ("IFOPA", "FD/MAS") or a full name ("National Organization for Rare Disorders"); a country ("UK", "USA") or a one-word qualifier ("Europe") is not an alias."""
+    text = inner.strip()
+    normalised = _normalise_name(text)
+    if not normalised or country_iso2(text) is not None:
+        return None
+    is_abbreviation = (
+        " " not in text
+        and len(normalised.replace(" ", "")) >= 3
+        and text == text.upper()
+        and any(ch.isalpha() for ch in text)
+    )
+    is_full_name = len(normalised.split()) >= 3
+    return normalised if is_abbreviation or is_full_name else None
+
+
+def foundation_name_keys(name: str) -> frozenset[str]:
+    """Return the normalised forms a foundation's name is known by: the name without any bracketed part, plus each bracketed abbreviation or full name."""
+    keys = set()
+    base = _normalise_name(_BRACKETED.sub(" ", name))
+    if base:
+        keys.add(base)
+    for inner in _BRACKETED.findall(name):
+        alias = _bracket_alias(inner)
+        if alias:
+            keys.add(alias)
+    if not keys and name.strip():
+        keys.add(name.strip().casefold())
+    return frozenset(keys)
+
+
+def foundation_match_keys(name: str, url: str) -> frozenset[str]:
+    """Return the keys two records of one organisation share: its web host and the forms of its name.
+
+    "International FOP Association (IFOPA)" and "International Fibrodysplasia Ossificans Progressiva Association" share the host ifopa.org; "NORD (National Organization for Rare Disorders)" and "National Organization for Rare Disorders" share the full name.
+    """
+    keys = {f"name:{key}" for key in foundation_name_keys(name)}
+    host = url_host_key(url)
+    if host:
+        keys.add(f"host:{host}")
+    return frozenset(keys)
+
+
+def find_matching_foundation(
+    rows: Iterable[tuple[int, str, str]], name: str, url: str
+) -> int | None:
+    """Return the id of the first ``(id, name, url)`` row that is the same organisation as ``name``/``url``, or None."""
+    wanted = foundation_match_keys(name, url)
+    if not wanted:
+        return None
+    for row_id, row_name, row_url in rows:
+        if wanted & foundation_match_keys(row_name, row_url):
+            return row_id
+    return None
+
+
 class FoundationRepo(Protocol):
     def list_for_disease(self, disease_slug: str) -> list[Foundation]: ...
     def list_all(self) -> list[Foundation]: ...
@@ -152,7 +254,9 @@ class SqlaFoundationRepo(BaseSqlalchemyRepo):
         services_json: str,
         source: str = "workflow",
     ) -> int:
-        """Find or create a Foundation by name (case-insensitive), link to disease.
+        """Find or create a Foundation, link to disease.
+
+        An existing row is the same organisation when it shares a key from :func:`foundation_match_keys` (web host or a form of the name), so a second spelling of one organisation links the existing row instead of adding a duplicate. The oldest matching row wins.
 
         Returns the foundation id. The disease_foundations link uses
         ON CONFLICT DO NOTHING, so repeated calls are idempotent. ``source``
@@ -161,14 +265,19 @@ class SqlaFoundationRepo(BaseSqlalchemyRepo):
         ``'workflow'`` so the disease page starts preferring the finder output.
         """
         with self._conn() as conn:
-            row = conn.execute(
-                select(foundations_table.c.id).where(
-                    func.lower(foundations_table.c.name) == func.lower(name)
-                )
-            ).first()
+            existing = conn.execute(
+                select(
+                    foundations_table.c.id,
+                    foundations_table.c.name,
+                    foundations_table.c.url,
+                ).order_by(foundations_table.c.id)
+            ).all()
+            matched_id = find_matching_foundation(
+                ((int(r[0]), str(r[1]), str(r[2] or "")) for r in existing), name, url
+            )
 
-            if row is not None:
-                foundation_id = int(row[0])
+            if matched_id is not None:
+                foundation_id = matched_id
                 if source == "workflow":
                     conn.execute(
                         foundations_table.update()
@@ -265,5 +374,9 @@ __all__ = [
     "InMemoryFoundationRepo",
     "FoundationService",
     "foundation_from_row",
+    "foundation_match_keys",
+    "foundation_name_keys",
+    "find_matching_foundation",
+    "url_host_key",
     "_prefer_workflow",
 ]

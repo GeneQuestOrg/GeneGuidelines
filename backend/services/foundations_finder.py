@@ -17,10 +17,12 @@ import asyncio
 import logging
 import uuid
 from datetime import datetime, timezone
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import FINDER_LLM_TIMEOUT_SEC
+from ..shared.country import stored_country
 from ._model_resolver import (
     resolve_gemma_or_fallback_spec,
     run_structured_with_ollama_fallback,
@@ -35,9 +37,9 @@ class _Foundation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., description="Official organisation name (no abbreviation).")
-    scope: str = Field(
+    scope: Literal["global", "regional", "country", "city"] = Field(
         ...,
-        description="One of: global / regional / country / city. Match the org's reach.",
+        description="The organisation's reach: global, regional, country or city.",
     )
     url: str = Field(
         ...,
@@ -49,7 +51,10 @@ class _Foundation(BaseModel):
         ),
     )
     city: str | None = None
-    country: str | None = None
+    country: str | None = Field(
+        None,
+        description="ISO 3166-1 alpha-2 code of the country the organisation is based in (e.g. US, PL, DE); null if unknown.",
+    )
     services: list[str] = Field(
         default_factory=list,
         description="Short list (2–6 items) of services: 'helpline', 'research grants', 'patient registry', etc.",
@@ -78,6 +83,10 @@ named rare disease. Strict rules:
   organisation's own .org website you are confident exists.
 - Scope: global = international (e.g. EURORDIS), regional = continental
   or multi-country, country = single nation, city = local chapter.
+- Country: the ISO 3166-1 alpha-2 code of the country the organisation is
+  based in (US, PL, DE), or null if you do not know it. Give it whenever
+  scope is "country": the page shows that country as the reach.
+- List each organisation once, under one name.
 - Services: short labels. Examples: "helpline", "patient registry",
   "annual conference", "research grants", "family support groups".
 - Return 0–6 foundations. Quality over quantity. It is correct to return
@@ -120,8 +129,25 @@ def _lookup_orphanet_id(disease_slug: str, disease_name: str) -> str | None:
         conn.close()
 
 
+def _distinct_foundations(foundations: list[_Foundation]) -> list[_Foundation]:
+    """Keep the confident entries, each organisation once: a later entry sharing a web host or a form of the name with an earlier one is dropped (same keys as the repository's match)."""
+    from ..content.foundations import foundation_match_keys
+
+    seen: set[str] = set()
+    distinct: list[_Foundation] = []
+    for f in foundations:
+        if f.confidence < 0.6 or not f.name.strip():
+            continue
+        keys = foundation_match_keys(f.name.strip(), f.url.strip())
+        if keys & seen:
+            continue
+        seen |= keys
+        distinct.append(f)
+    return distinct
+
+
 def _persist_foundations(disease_slug: str, foundations: list[_Foundation]) -> int:
-    """Insert distinct foundations by name (case-insensitive), link to disease."""
+    """Insert distinct foundations (one row per organisation, see :func:`_distinct_foundations`), link to disease."""
     import json as _json
 
     try:
@@ -131,16 +157,14 @@ def _persist_foundations(disease_slug: str, foundations: list[_Foundation]) -> i
 
     repo = SqlaFoundationRepo()
     inserted = 0
-    for f in foundations:
-        if f.confidence < 0.6 or not f.name.strip():
-            continue
+    for f in _distinct_foundations(foundations):
         repo.upsert_and_link(
             disease_slug=disease_slug,
             name=f.name.strip(),
-            scope=f.scope.strip().lower() or "global",
+            scope=f.scope,
             url=f.url.strip(),
-            city=f.city,
-            country=f.country,
+            city=(f.city or "").strip() or None,
+            country=stored_country(f.country),
             services_json=_json.dumps(f.services[:6]),
             # foundations-as-workflow: finder output is the primary source for
             # the disease page; seed rows are suppressed once these exist.

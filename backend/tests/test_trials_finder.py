@@ -1,132 +1,164 @@
-"""Trials finder: CT.gov fallback and status/phase mapping."""
+"""Trials finder: only studies the model scored as relevant are stored; a model failure stores nothing for the studies it left unscored and records the run as failed."""
 from __future__ import annotations
 
 import asyncio
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 from backend.services import trials_finder as tf
 
 
-class TrialsFinderMappingTests(unittest.TestCase):
-    def test_map_ctgov_status(self) -> None:
-        self.assertEqual(tf._map_ctgov_status("RECRUITING"), "recruiting")
-        self.assertEqual(tf._map_ctgov_status("Active, not recruiting"), "active_not_recruiting")
-        self.assertEqual(tf._map_ctgov_status("COMPLETED"), "completed")
-        self.assertEqual(tf._map_ctgov_status("weird"), "unknown")
-
-    def test_map_ctgov_phase(self) -> None:
-        self.assertEqual(tf._map_ctgov_phase("PHASE2"), "Phase 2")
-        self.assertEqual(tf._map_ctgov_phase("PHASE1, PHASE2"), "Phase 2")
-        self.assertEqual(tf._map_ctgov_phase("NA"), "Unknown")
-
-    def test_fallback_trials_from_studies(self) -> None:
-        studies = [
-            {
-                "nct": "NCT12345678",
-                "title": "SMA gene therapy study",
-                "phase": "PHASE3",
-                "status": "RECRUITING",
-                "sponsor": "Acme Pharma",
-                "city": "Boston",
-                "country": "United States",
-                "age_range": "2 Years – 18 Years",
-                "principal_investigator": "Dr Smith",
-                "eligibility_text": "Inclusion: confirmed SMA diagnosis.",
-                "enrollment_target": 120,
-            }
-        ]
-        trials = tf._fallback_trials_from_studies(studies)
-        self.assertEqual(len(trials), 1)
-        self.assertEqual(trials[0].nct, "NCT12345678")
-        self.assertEqual(trials[0].phase, "Phase 3")
-        self.assertEqual(trials[0].status, "recruiting")
-        self.assertGreaterEqual(trials[0].relevance, 0.5)
+def _ctgov_study(nct: str, title: str = "Test trial", country: str = "France") -> dict:
+    return {
+        "protocolSection": {
+            "identificationModule": {"nctId": nct, "briefTitle": title},
+            "statusModule": {"overallStatus": "RECRUITING"},
+            "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Sponsor Inc"}},
+            "designModule": {"phases": ["PHASE2"], "enrollmentInfo": {"count": 50}},
+            "contactsLocationsModule": {"locations": [{"city": "Paris", "country": country}]},
+            "eligibilityModule": {
+                "minimumAge": "18 Years",
+                "maximumAge": "65 Years",
+                "eligibilityCriteria": "Adults with SMA.",
+            },
+        }
+    }
 
 
-class TrialsFinderFallbackFlowTests(unittest.IsolatedAsyncioTestCase):
-    async def test_find_trials_persists_ctgov_fallback_on_llm_timeout(self) -> None:
-        raw = [
-            {
-                "protocolSection": {
-                    "identificationModule": {"nctId": "NCT99999999", "briefTitle": "Test trial"},
-                    "statusModule": {"overallStatus": "RECRUITING"},
-                    "sponsorCollaboratorsModule": {
-                        "leadSponsor": {"name": "Sponsor Inc"}
-                    },
-                    "designModule": {"phases": ["PHASE2"], "enrollmentInfo": {"count": 50}},
-                    "contactsLocationsModule": {"locations": [{"city": "Paris", "country": "France"}]},
-                    "eligibilityModule": {
-                        "minimumAge": "18 Years",
-                        "maximumAge": "65 Years",
-                        "eligibilityCriteria": "Adults with SMA.",
-                    },
-                }
-            }
-        ]
-        with patch.object(tf, "_fetch_clinicaltrials", return_value=raw):
-            with patch.object(
-                tf,
-                "_extract_with_gemma",
-                side_effect=asyncio.TimeoutError(),
-            ):
+def _scored(nct: str, relevance: float, country: str | None = None) -> tf._ExtractedTrial:
+    return tf._ExtractedTrial(
+        nct=nct,
+        title=nct,
+        phase="Phase 2",
+        status="recruiting",
+        sponsor="Sponsor Inc",
+        country=country,
+        eligibility_summary="Adults.",
+        relevance=relevance,
+    )
+
+
+class TrialsFinderModelFailureTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_failed_model_call_stores_nothing_and_fails_the_run(self) -> None:
+        with patch.object(tf, "_fetch_clinicaltrials", return_value=[_ctgov_study("NCT99999999")]):
+            with patch.object(tf, "_extract_with_gemma", side_effect=asyncio.TimeoutError()):
                 with patch.object(tf, "_persist_trials", return_value=1) as mock_persist:
                     with patch.object(tf, "_log_run") as mock_log:
                         inserted = await tf.find_trials_for_disease(
                             "spinal-muscular-atrophy",
                             "Spinal Muscular Atrophy",
-                            execution_id="trf-test-fallback",
+                            execution_id="trf-test-failure",
                         )
-        self.assertEqual(inserted, 1)
-        mock_persist.assert_called_once()
-        persisted_trials = mock_persist.call_args[0][1]
-        self.assertEqual(persisted_trials[0].nct, "NCT99999999")
-        mock_log.assert_called()
-        self.assertEqual(mock_log.call_args[0][2], "ready")
+        self.assertEqual(inserted, 0)
+        mock_persist.assert_not_called()
+        self.assertEqual(mock_log.call_args[0][2], "failed")
+        self.assertIn("TimeoutError", mock_log.call_args[1]["error"])
 
-    async def test_find_trials_persists_ctgov_fallback_when_llm_relevance_filtered_out(self) -> None:
-        studies = [
-            {
-                "nct": "NCT11111111",
-                "title": "Marfan study",
-                "phase": "PHASE2",
-                "status": "RECRUITING",
-                "sponsor": "Acme",
-                "city": None,
-                "country": "US",
-                "age_range": None,
-                "principal_investigator": None,
-                "eligibility_text": "Adults.",
-                "enrollment_target": 50,
-            }
-        ]
-        low_rel = tf._ExtractedTrial(
-            nct="NCT11111111",
-            title="Marfan study",
-            phase="Phase 2",
-            status="recruiting",
-            sponsor="Acme",
-            eligibility_summary="Adults.",
-            relevance=0.2,
-        )
-        with patch.object(tf, "_fetch_clinicaltrials", return_value=[{"protocolSection": {}}]):
-            with patch.object(tf, "_flatten_study", return_value=studies[0]):
+    async def test_a_batch_the_model_failed_on_is_left_out_and_the_run_fails(self) -> None:
+        """Two batches: the model scores the first, times out on the second. Only the scored study is stored."""
+        raw = [_ctgov_study(f"NCT0000000{i}") for i in range(1, 5)]
+        async def _flaky(**kwargs):  # noqa: ANN003
+            if "NCT00000001" in kwargs["user_prompt"]:
+                return tf._TrialList(trials=[_scored("NCT00000001", 0.9), _scored("NCT00000002", 0.1)]), "spec"
+            raise asyncio.TimeoutError()
+
+        with patch.object(tf, "_fetch_clinicaltrials", return_value=raw):
+            with patch.object(tf, "_resolve_gene_for_slug", return_value=""):
+                with patch.object(tf, "resolve_gemma_or_fallback_spec", return_value="test-spec"):
+                    with patch.object(tf, "run_structured_with_ollama_fallback", _flaky):
+                        with patch.object(tf, "_persist_trials", return_value=1) as mock_persist:
+                            with patch.object(tf, "_log_run") as mock_log:
+                                inserted = await tf.find_trials_for_disease(
+                                    "spinal-muscular-atrophy",
+                                    "Spinal Muscular Atrophy",
+                                    execution_id="trf-test-partial",
+                                )
+        self.assertEqual(inserted, 1)
+        persisted = mock_persist.call_args[0][1]
+        self.assertEqual([t.nct for t in persisted], ["NCT00000001", "NCT00000002"])
+        self.assertEqual(mock_log.call_args[0][2], "failed")
+        error = mock_log.call_args[1]["error"]
+        self.assertIn("NCT00000003", error)
+        self.assertIn("NCT00000004", error)
+        self.assertNotIn("NCT00000001", error)
+
+    async def test_studies_the_model_judged_off_topic_are_not_stored_anyway(self) -> None:
+        """A pressure-ulcer dressing trial the model scores 0.1 must not reach the disease page through a second, unscored pass."""
+        with patch.object(tf, "_fetch_clinicaltrials", return_value=[_ctgov_study("NCT11111111", "Dressing for pressure ulcers")]):
+            with patch.object(tf, "_resolve_gene_for_slug", return_value=""):
                 with patch.object(
                     tf,
                     "_extract_with_gemma",
-                    return_value=(tf._TrialList(trials=[low_rel]), "test-model", False),
+                    return_value=(tf._TrialList(trials=[_scored("NCT11111111", 0.1)]), "test-model", []),
                 ):
-                    with patch.object(tf, "_persist_trials", side_effect=[0, 1]) as mock_persist:
-                        with patch.object(tf, "_log_run"):
+                    with patch.object(tf, "_persist_trials", return_value=0) as mock_persist:
+                        with patch.object(tf, "_log_run") as mock_log:
                             inserted = await tf.find_trials_for_disease(
-                                "marfan-syndrome",
-                                "Marfan Syndrome",
-                                execution_id="trf-test-low-rel",
+                                "pus3-deficiency",
+                                "PUS3 deficiency",
+                                execution_id="trf-test-off-topic",
                             )
-        self.assertEqual(inserted, 1)
-        self.assertEqual(mock_persist.call_count, 2)
-        fallback_batch = mock_persist.call_args_list[1][0][1]
-        self.assertGreaterEqual(fallback_batch[0].relevance, 0.5)
+        self.assertEqual(inserted, 0)
+        mock_persist.assert_called_once()
+        self.assertEqual([t.relevance for t in mock_persist.call_args[0][1]], [0.1])
+        self.assertEqual(mock_log.call_args[0][2], "ready")
+
+    async def test_an_answer_with_no_candidate_ids_stores_nothing(self) -> None:
+        with patch.object(tf, "_fetch_clinicaltrials", return_value=[_ctgov_study("NCT22222222")]):
+            with patch.object(tf, "_resolve_gene_for_slug", return_value=""):
+                with patch.object(
+                    tf,
+                    "_extract_with_gemma",
+                    return_value=(tf._TrialList(trials=[_scored("NCT00000000", 0.9)]), "test-model", []),
+                ):
+                    with patch.object(tf, "_persist_trials", return_value=1) as mock_persist:
+                        with patch.object(tf, "_log_run") as mock_log:
+                            inserted = await tf.find_trials_for_disease(
+                                "some-disease",
+                                "Some disease",
+                                execution_id="trf-test-invented",
+                            )
+        self.assertEqual(inserted, 0)
+        mock_persist.assert_not_called()
+        self.assertEqual(mock_log.call_args[0][2], "ready")
+
+
+class _FakeCursor:
+    def __init__(self) -> None:
+        self.executed: list[tuple[str, tuple]] = []
+
+    def execute(self, sql: str, params: tuple = ()) -> None:
+        self.executed.append((sql, params))
+
+
+class _FakeConnection:
+    def __init__(self) -> None:
+        self.cur = _FakeCursor()
+
+    def cursor(self) -> _FakeCursor:
+        return self.cur
+
+    def commit(self) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+def test_persist_trials_stores_the_country_as_an_iso2_code() -> None:
+    """ClinicalTrials.gov says "United States"; the page turns a two-letter code into the reader's language, so the code is what is stored. A cut-off "UN" is stored as no country."""
+    conn = _FakeConnection()
+    trials = [
+        _scored("NCT00000001", 0.9, country="United States"),
+        _scored("NCT00000002", 0.9, country="Korea, Republic of"),
+        _scored("NCT00000003", 0.9, country="UN"),
+        _scored("NCT00000004", 0.9, country=None),
+    ]
+    with patch("backend.database.get_connection", return_value=conn):
+        inserted = tf._persist_trials("some-disease", trials)
+    assert inserted == 4
+    countries = [params[6] for sql, params in conn.cur.executed if "INSERT INTO trials" in sql]
+    assert countries == ["US", "KR", None, None]
 
 
 # ── gene-aware trials search (ultra-rare: cond finds ~0 trials, gene-term finds them) ──
@@ -187,7 +219,7 @@ class TrialsFinderGeneResolutionTests(unittest.IsolatedAsyncioTestCase):
 
         async def _fake_extract(name, studies, gene=None):  # noqa: ANN001
             seen["extract_gene"] = gene
-            return tf._TrialList(trials=[]), "spec", False
+            return tf._TrialList(trials=[]), "spec", []
 
         with patch.object(tf, "_resolve_gene_for_slug", return_value="ACVR1"):
             with patch.object(
