@@ -265,7 +265,8 @@ class ClinicalSpecialtyResponse(BaseModel):
     labelEn: str
     labelPl: str | None = None
     group: str | None = None
-    source: Literal["nppes", "nil", "clinic_llm", "orcid", "consortium", "curated", "inferred"]
+    # "consortium" was in this list from the start (2026-07) but nothing ever wrote it: the only producer of clinical specialties is the NPPES step ("nppes"), no seed, fixture or migration carries one, and no consortium supplies specialties. Removed 2026-12-18 so the vocabulary cannot suggest one does.
+    source: Literal["nppes", "nil", "clinic_llm", "orcid", "curated", "inferred"]
     confidence: Literal["high", "medium", "low"]
     asOf: str | None = None
     snomedId: str | None = None

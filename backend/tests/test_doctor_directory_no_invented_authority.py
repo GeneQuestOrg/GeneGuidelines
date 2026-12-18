@@ -47,6 +47,18 @@ def test_the_model_refuses_the_consortium_provenance() -> None:
         PublicDoctorResponse.model_validate({**base, "addedVia": "consortium"})
 
 
+def test_the_model_refuses_a_consortium_specialty_source() -> None:
+    """No consortium supplies specialties, and nothing ever wrote "consortium" as a specialty source (2026-12-18 audit)."""
+    from pydantic import ValidationError
+
+    from backend.content_models import ClinicalSpecialtyResponse
+
+    spec = {"canonicalCode": "207SG0201X", "labelEn": "Clinical Genetics (M.D.)", "confidence": "high"}
+    assert ClinicalSpecialtyResponse.model_validate({**spec, "source": "nppes"}).source == "nppes"
+    with pytest.raises(ValidationError):
+        ClinicalSpecialtyResponse.model_validate({**spec, "source": "consortium"})
+
+
 def test_merge_keeps_only_a_computed_score() -> None:
     from backend.doctor_catalog import _merge_public_doctor_rows
 

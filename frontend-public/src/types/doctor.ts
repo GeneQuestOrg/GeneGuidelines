@@ -47,12 +47,12 @@ export type AddedVia = "pubmed" | "parent" | "curated" | "nil";
 /** "Is this person on top of the disease now" band, derived from newest publication year. */
 export type RecencyBand = "active_2y" | "active_5y" | "older" | "unknown";
 
+/** How a clinical specialty was sourced. No consortium or organisation supplies specialties, so there is no such value. */
 export type SpecialtySource =
   | "nppes"
   | "nil"
   | "clinic_llm"
   | "orcid"
-  | "consortium"
   | "curated"
   | "inferred";
 

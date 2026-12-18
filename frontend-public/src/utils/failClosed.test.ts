@@ -221,7 +221,7 @@ describe("doctor provenance and badges", () => {
       role: "trial_investigator",
       reachability: "always_available" as never,
       recencyBand: "active_1y" as never,
-      clinicalSpecialties: [{ canonicalCode: "X", labelEn: "Endocrinology", source: "consortium", confidence: "high" }],
+      clinicalSpecialties: [{ canonicalCode: "X", labelEn: "Endocrinology", source: "consortium" as never, confidence: "high" }],
       scope: [{ key: "dental" as never, basis: "stored text" }],
       facility: { name: "H", city: "C", capabilities: [], paediatricCapabilities: ["neonatal_icu"], source: "", release: "" },
       ernCentres: [{ ern: "ERN BOND", roleDetail: "member", centre: "H", city: "C", sourceUrl: "https://example.org", verifiedOn: "" }],

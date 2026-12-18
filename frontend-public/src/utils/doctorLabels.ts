@@ -133,7 +133,7 @@ export function specialtyGroupsOf(doctor: PublicDoctor): Set<string> {
   return out;
 }
 
-// How a specialty was sourced. A registry entry (NPPES, NIL) is what the doctor registered, not something checked here, so the badge names the source instead of saying "verified". "consortium" stays in the backend vocabulary although no consortium supplied any specialty; it gets the neutral label, like any value this map does not know.
+// How a specialty was sourced. A registry entry (NPPES, NIL) is what the doctor registered, not something checked here, so the badge names the source instead of saying "verified". Any value this map does not know (the backend's vocabulary had a "consortium" value nothing ever wrote) gets the neutral label.
 const SPECIALTY_SOURCE_KEYS: Readonly<Record<string, string>> = {
   nppes: "common:doctorLabels.specialtySource.nppes",
   nil: "common:doctorLabels.specialtySource.nil",

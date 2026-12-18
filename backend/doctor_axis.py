@@ -19,8 +19,8 @@ source OTHER than a publication says this is a clinician. Today that means
 
 1. a verified clinical specialty — a NUCC code attached by ``specialty_enrich`` from
    NPPES (``high``/``medium`` confidence); or
-2. a curated clinical specialty — the free-text ``specialty`` on a hand-added seed /
-   consortium row, or the one a family typed when they recommended their own doctor.
+2. a curated clinical specialty — the free-text ``specialty`` on a hand-added seed row,
+   or the one a family typed when they recommended their own doctor.
    The finder never writes this field (Phase 0 cleared the PubMed role out of it), so a
    non-empty value here always came from a human; or
 3. an explicit ``expert_reachable`` marker — the scientist who does not run a clinic but

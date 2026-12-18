@@ -339,7 +339,6 @@
     ],
     "doctor.clinicalSpecialty.source": [
       "clinic_llm",
-      "consortium",
       "curated",
       "inferred",
       "nil",
