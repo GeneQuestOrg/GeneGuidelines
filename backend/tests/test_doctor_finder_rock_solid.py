@@ -279,7 +279,8 @@ def _report_author(name: str, *, central: bool, role: str = "active_contributor"
         "papers": [
             {
                 "pmid": "1",
-                "title": "A paper",
+                # Names the disease, so the relevance gate (relevance_gate.py) keeps it and the centrality gate is what is tested.
+                "title": f"A paper on {DISEASE}",
                 "year": 2025,
                 "publication_types": ["Journal Article"],
                 "author_position": "first",

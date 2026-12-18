@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 from backend.config import DOCTOR_FINDER_REPORT_MAX_AUTHORS
 from backend.flows.doctor_finder.affiliation_parser import COUNTRY_TO_CONTINENT
+from backend.flows.doctor_finder.relevance_gate import gate_authors, split_genes, topic_terms
 from backend.flows.doctor_finder.schemas import (
     AuthorFlags,
     DoctorEntry,
@@ -320,6 +321,21 @@ def run(context: dict[str, Any]) -> dict[str, Any]:
     authors: list[dict[str, Any]] = context.get("aggregated_authors") or []
     total_authors_found = len(authors)
 
+    # Relevance gate (relevance_gate.py): an author whose papers never name the disease, an alias or its gene is not a specialist for it, whatever upstream matched.
+    terms = topic_terms(
+        disease_name,
+        [str(a) for a in (initial.get("disease_aliases") or [])],
+        split_genes(initial.get("gene")),
+    )
+    authors, relevance_dropped = gate_authors(authors, terms)
+    if relevance_dropped:
+        log.info(
+            "report_builder: relevance gate dropped %d/%d authors with no paper naming %s",
+            relevance_dropped,
+            total_authors_found,
+            terms,
+        )
+
     continent_raw = str(initial.get("continent") or "").strip() or None
 
     sorted_authors = sorted(authors, key=lambda a: float(a.get("score", 0.0)), reverse=True)
@@ -425,6 +441,12 @@ def run(context: dict[str, Any]) -> dict[str, Any]:
                 f"(of {total_authors_found} total before filter).*"
             )
 
+    if relevance_dropped:
+        markdown += (
+            f"\n\n*Relevance gate: {relevance_dropped} of {total_authors_found} author(s) not listed — "
+            f"none of their papers names {disease_name or 'the disease'}, an alias or its gene.*"
+        )
+
     report = DoctorReport(
         disease_name=disease_name,
         query_text=query_text,
@@ -432,6 +454,7 @@ def run(context: dict[str, Any]) -> dict[str, Any]:
         total_authors_found=total_authors_found,
         top_authors=entries,
         markdown=markdown,
+        relevance_dropped=relevance_dropped,
     )
 
     log.debug(

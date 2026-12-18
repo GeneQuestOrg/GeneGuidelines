@@ -31,7 +31,8 @@ def _make_author(
         "papers": [
             {
                 "pmid": f"1000{i}",
-                "title": f"Paper {i} by {last_name}",
+                # Names the disease: the relevance gate drops authors whose papers never do.
+                "title": f"Paper {i} on Marfan syndrome by {last_name}",
                 "year": 2022 + i,
                 "publication_types": ["Journal Article"],
                 "pubmed_url": f"https://pubmed.ncbi.nlm.nih.gov/1000{i}/",
@@ -90,7 +91,7 @@ def test_continent_filter_empty_when_resolved_but_no_match() -> None:
         "query_text": "q",
         "total_papers_scanned": 2,
         "initial": {
-            "disease_name": "Test",
+            "disease_name": "Marfan Syndrome",
             "top_n_authors": 20,
             "continent": "Europe",
         },
@@ -110,7 +111,7 @@ def test_continent_filter_prefers_country_iso_over_wrong_continent_primary() -> 
         "query_text": "q",
         "total_papers_scanned": 1,
         "initial": {
-            "disease_name": "Test",
+            "disease_name": "Marfan Syndrome",
             "top_n_authors": 20,
             "continent": "Europe",
         },
@@ -128,7 +129,7 @@ def test_continent_filter_uses_country_when_continent_primary_missing() -> None:
         "query_text": "q",
         "total_papers_scanned": 2,
         "initial": {
-            "disease_name": "Test",
+            "disease_name": "Marfan Syndrome",
             "top_n_authors": 20,
             "continent": "Europe",
         },
@@ -149,7 +150,7 @@ def test_continent_filter_empty_when_no_geography_resolved() -> None:
         "query_text": "q",
         "total_papers_scanned": 1,
         "initial": {
-            "disease_name": "Test",
+            "disease_name": "Marfan Syndrome",
             "top_n_authors": 20,
             "continent": "Europe",
         },
@@ -174,7 +175,7 @@ def test_continent_filter_skipped_when_resolved_fraction_below_threshold() -> No
         "query_text": "q",
         "total_papers_scanned": 20,
         "initial": {
-            "disease_name": "Test",
+            "disease_name": "Marfan Syndrome",
             "top_n_authors": 20,
             "continent": "Europe",
         },

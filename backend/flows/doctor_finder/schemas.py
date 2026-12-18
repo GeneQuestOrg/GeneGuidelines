@@ -228,3 +228,5 @@ class DoctorReport(BaseModel, frozen=True):
     total_authors_found: int = 0
     top_authors: list[DoctorEntry] = Field(default_factory=list)
     markdown: str = ""
+    # Authors the relevance gate removed because none of their papers names the disease, an alias or its gene.
+    relevance_dropped: int = 0
