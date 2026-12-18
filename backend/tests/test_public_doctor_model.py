@@ -49,8 +49,8 @@ def test_keeps_explicit_practices_and_derives_parent_rec_count() -> None:
                 {"type": "clinic", "name": "Private", "city": "Olsztyn", "lat": 53.77, "lng": 20.49},
             ],
             "parentRecs": [
-                {"text": "Helped our family.", "by": "parent", "region": "PL", "date": "2026-03-14"},
-                {"text": "Second opinion that mattered.", "by": "carer", "region": "PL", "date": "2026-04-01"},
+                {"text": "Helped our family.", "by": "parent", "region": "PL", "date": "2026-03-14", "submissionId": "rec-1"},
+                {"text": "Second opinion that mattered.", "by": "carer", "region": "PL", "date": "2026-04-01", "submissionId": "rec-2"},
             ],
             "experienceByDisease": {"fd": "research_leader"},
             "addedVia": "parent",

@@ -31,7 +31,8 @@ _SEED_ROW = {
     "publications": [],
     "bio": "",
     "publicSource": "krzysztofdowgierd.pl",
-    "endorsements": ["FDMAS Alliance"],
+    # Only a sourced endorsement survives the model (test_doctor_directory_invariants.py); the self-merge must still not repeat it.
+    "endorsements": [{"name": "Org", "sourceUrl": "https://example.org/statement"}],
     "contact": "form",
     "source": "content_seed",
     "practices": [
@@ -39,7 +40,7 @@ _SEED_ROW = {
         {"type": "clinic", "name": "Private", "city": "Olsztyn", "lat": 53.77, "lng": 20.49},
     ],
     "parentRecs": [
-        {"text": "Helped our family.", "by": "parent", "region": "PL", "date": "2026-03-14"},
+        {"text": "Helped our family.", "by": "parent", "region": "PL", "date": "2026-03-14", "submissionId": "rec-1"},
     ],
     "experienceByDisease": {"fd": "research_leader", "mas": "research_participant"},
 }
@@ -54,13 +55,13 @@ def test_self_merge_keeps_parent_recs_singular() -> None:
     assert len(doctor.parentRecs) == 1
     assert doctor.evidence.parentRecCount == 1
     assert len(doctor.practices) == 2
-    assert doctor.endorsements == ["FDMAS Alliance"]
+    assert [e.name for e in doctor.endorsements] == ["Org"]
 
 
 def test_merge_still_appends_distinct_recs() -> None:
     other = dict(_SEED_ROW)
     other["parentRecs"] = [
-        {"text": "Second opinion that mattered.", "by": "carer", "region": "PL", "date": "2026-04-01"},
+        {"text": "Second opinion that mattered.", "by": "carer", "region": "PL", "date": "2026-04-01", "submissionId": "rec-2"},
     ]
     merged = _merge_global_doctor_entries(dict(_SEED_ROW), other)
     doctor = PublicDoctorResponse.model_validate(merged)

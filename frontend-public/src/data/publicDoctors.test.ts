@@ -42,7 +42,7 @@ describe("fixture doctors", () => {
       const row = bySlug.get(d.slug)!;
       expect(d.score ?? null).toBe(row.score ?? null);
       expect(d.addedVia).toBe(row.addedVia);
-      expect(d.publications.map((p) => p.pmid)).toEqual((row.publications ?? []).map((p) => p.pmid));
+      expect((d.publications ?? []).map((p) => p.pmid)).toEqual((row.publications ?? []).map((p) => p.pmid));
     }
   });
 });
