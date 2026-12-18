@@ -16,6 +16,7 @@ import { SynthSignal } from "../components/guidelines/SynthSignal";
 import { SuggestionCard } from "../components/guidelines/SuggestionCard";
 import { useBibliography } from "../hooks/useBibliography";
 import { GuidelineBaselineView } from "../components/guidelines/GuidelineBaselineView";
+import { withCurrentLocale } from "../router/locale";
 import {
   citationIndex,
   orderedSynthesisPmids,
@@ -132,7 +133,7 @@ export function GuidelineClinicianView({
               <p>
                 {t("noBaselinePrefix")}{" "}
                 <a
-                  href={`/diseases/${disease.slug}`}
+                  href={withCurrentLocale(`/diseases/${disease.slug}`)}
                   onClick={(e) => {
                     e.preventDefault();
                     onNav(`/diseases/${disease.slug}`);

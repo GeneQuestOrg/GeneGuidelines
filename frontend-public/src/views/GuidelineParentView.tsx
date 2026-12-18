@@ -12,6 +12,7 @@ import { SectionNoSource } from "../components/guidelines/SectionNoSource";
 import { SourceShelf } from "../components/guidelines/SourceShelf";
 import { GUIDELINE_PAGE_ANCHORS, PARENT_PAGE_ANCHORS } from "../components/parentPageAnchors";
 import { useOpenDetailsForPrint } from "../hooks/useOpenDetailsForPrint";
+import { withCurrentLocale } from "../router/locale";
 import { SynthDisclaimer } from "../components/guidelines/SynthDisclaimer";
 
 export interface GuidelineParentViewProps {
@@ -204,7 +205,7 @@ export function GuidelineParentView({
       <p className="gx-parentlead">
         {t("parentLead")}{" "}
         <a
-          href={`/diseases/${disease.slug}#${PARENT_PAGE_ANCHORS.questions}`}
+          href={withCurrentLocale(`/diseases/${disease.slug}#${PARENT_PAGE_ANCHORS.questions}`)}
           onClick={(event) => {
             event.preventDefault();
             onNav(`/diseases/${disease.slug}#${PARENT_PAGE_ANCHORS.questions}`);

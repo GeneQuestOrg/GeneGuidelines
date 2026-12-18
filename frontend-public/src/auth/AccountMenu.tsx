@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAccountContext } from "./accountContext";
 import { isPendingVerification } from "./roleOptions";
 import { InviteDoctorAction } from "./InviteDoctorAction";
@@ -39,6 +40,7 @@ export interface AccountMenuProps {
  * the header looks exactly as it does today.
  */
 export function AccountMenu({ onNav }: AccountMenuProps = {}) {
+  const { t } = useTranslation("common");
   const { signInAvailable, isAuthenticated, account, login, logout, loading } =
     useAccountContext();
   const { viewAs, setViewAs } = useViewAsContext();
@@ -73,12 +75,12 @@ export function AccountMenu({ onNav }: AccountMenuProps = {}) {
         onClick={login}
         disabled={loading}
       >
-        Sign in
+        {t("account.signIn")}
       </button>
     );
   }
 
-  const label = account?.email ?? "Account";
+  const label = account?.email ?? t("account.account");
   const roleLabel = account?.role != null ? ROLE_LABELS[account.role] ?? account.role : null;
   const pending = account != null && isPendingVerification(account.role, account.verified);
   const canInvite = account?.role === "parent" || account?.role === "superadmin";
