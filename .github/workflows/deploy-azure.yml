@@ -198,3 +198,17 @@ jobs:
             echo "WARN: Auth0 env vars not set on Container App (see deploy/AZURE.md § Auth0)."
           fi
           echo "Smoke OK — account routes live (HTTP ${ME_CODE})."
+
+  # Live audit (scripts/audit_live.py): reads the public API the way a visitor's browser does (GET only) and fails on a doctor score with no publications, an endorsement without a source, the same doctor twice, placeholder strings ("country", ", UN", TODO, lorem, placeholder, example.com), a listed disease whose guideline endpoints 404, PMIDs unknown to PubMed or shown under another paper's title, and foundation links that do not open.
+  # It runs AFTER the new revision is live, so it cannot block or undo a deploy that already happened. A red run here means production is showing something false or broken right now: fix the code or the data (a data migration, then the manual prod alembic upgrade), do not just re-run.
+  live-audit:
+    name: Live audit (read-only)
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit https://geneguidelines.genequest.org
+        run: python3 scripts/audit_live.py --base-url https://geneguidelines.genequest.org

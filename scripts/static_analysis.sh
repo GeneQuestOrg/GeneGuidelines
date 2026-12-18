@@ -18,6 +18,13 @@ GATED=(
   backend/tools/pmc_fulltext.py
   backend/shared/monitoring.py
   scripts/labs/guideline_points
+  backend/integrity
+  backend/shared/url_check.py
+  backend/flows/doctor_finder/relevance_gate.py
+  backend/scripts/refresh_pubmed_cache.py
+  backend/scripts/recheck_foundation_urls.py
+  backend/scripts/export_ui_enums.py
+  scripts/audit_live.py
 )
 
 echo "== ruff (gated paths)"
