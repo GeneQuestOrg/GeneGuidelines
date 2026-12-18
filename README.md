@@ -2,7 +2,7 @@
 
 **Living clinical guidelines for rare genetic diseases** — generated and kept current by a controlled AI workflow over PubMed evidence. Claims taken from a paper carry its PubMed ID, and where the source shelf has nothing for a section the page says so rather than filling the gap. Clinicians can rate an AI-proposed update *useful / not useful* — a lightweight signal that ranks suggestions for the next reader. Nobody signs anything off: this is an AI draft over cited sources, not an approved guideline.
 
-Not a chatbot over a pile of papers. Not a static PDF that goes stale in months. A **living, audit-trailed layer** that turns *"the knowledge existed but never reached the doctor making the decision"* into a page a parent can print and bring to the visit — and that, for the first time, keeps a rare-disease guideline moving between the rare consensus updates that take [**~9 years**](https://pubmed.ncbi.nlm.nih.gov/39592333/) to land.
+Not a chatbot over a pile of papers. Not a static PDF that goes stale in months. A **living, audit-trailed layer** that turns *"the knowledge existed but never reached the doctor making the decision"* into a page a parent can print and bring to the visit — helping bridge the multi-year lag between published evidence and formal guidelines (e.g., a [**median 9-year lag**](https://pubmed.ncbi.nlm.nih.gov/39592333/) across 57 US surgical society guidelines in Berg et al., *Surgery* 2025).
 
 Open model for the volume, frontier model for the writing · 7 disease entities · every paragraph anchored in a named source · `CC-BY 4.0`
 
@@ -40,14 +40,14 @@ Every recommendation carries an explicit epistemic level, so no one confuses con
 
 ## Why we built this
 
-A dentist noticed a mass in a ten-year-old's jaw. The biopsy, read at one of the country's largest hospitals, came back **juvenile trabecular ossifying fibroma** — a tumour whose standard treatment is resection. The mass ran from his teeth into his orbital floor, so "resection" meant cutting away half a child's face. A privately-ordered genetic test found a **GNAS** mutation: the real diagnosis was **fibrous dysplasia**, for which the international consensus in children is strict — *observation, not surgery*. A senior facial surgeon abroad, knowing the corrected diagnosis, still offered to operate.
+A dentist noticed a mass in a ten-year-old's jaw. The biopsy, read at one of the country's largest hospitals, came back **juvenile trabecular ossifying fibroma** — a tumour whose standard treatment is resection. The mass ran from his teeth into his orbital floor, so "resection" meant cutting away half a child's face. A privately-ordered genetic test found a **GNAS** mutation: the real diagnosis was **fibrous dysplasia**, for which specialists recommended *active observation* — an approach commonly favored under the international consensus for stable, asymptomatic craniofacial lesions in children. A senior facial surgeon abroad, knowing the corrected diagnosis, still offered to operate.
 
 > Twice, that child was inches away from a life-altering surgery he didn't need.
 > **No child should wait for the right diagnosis because they didn't have a programmer for a parent.**
 
 None of these doctors were incompetent — no surgeon can hold seven thousand rare diseases in working memory, and the consensus governing this entity is younger than the surgeon's career. The corrected plan arrived because the family had the resources, the language, and the contacts to keep looking. That should not depend on luck. Full story: [`docs/STORY.md`](docs/STORY.md).
 
-The numbers behind it: PubMed indexes **~30 new rare-disease publications per day** across **~7,000 rare diseases**, and the median lag from solid evidence to its incorporation into a formal guideline is **~9 years** ([Berg et al., *Surgery* 2025](https://pubmed.ncbi.nlm.nih.gov/39592333/)). And for a newly-diagnosed family the failure mode isn't *"I couldn't find the answer"* — it's *"I didn't know there was a question to ask."* That you must drive the diagnostics yourself; that a world expert in *this* disease exists; that foundations, trials, and an official guideline exist at all. So the parent view leads with a **map of what to know**, not a search box.
+The numbers behind it: thousands of new rare-disease publications are indexed each year across **~7,000 rare diseases**, and formal guideline incorporation can lag by years (for example, a **median of 9 years**, IQR 5–14, across 57 US surgical society guidelines in [Berg et al., *Surgery* 2025](https://pubmed.ncbi.nlm.nih.gov/39592333/)). And for a newly-diagnosed family the failure mode isn't *"I couldn't find the answer"* — it's *"I didn't know there was a question to ask."* That you must drive the diagnostics yourself; that a world expert in *this* disease exists; that foundations, trials, and an official guideline exist at all. So the parent view leads with a **map of what to know**, not a search box.
 
 ## How it works
 

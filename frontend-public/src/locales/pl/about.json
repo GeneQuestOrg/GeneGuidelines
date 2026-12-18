@@ -2,12 +2,12 @@
   "hero": {
     "eyebrow": "Dlaczego to zbudowaliśmy",
     "eyebrowSub": "8 min czytania · korzystaj z odnośników do sekcji, aby przeskakiwać między nimi",
-    "leadText1": "PubMed indeksuje rzędu ",
-    "leadNum": "10 000",
-    "leadText2": " nowych artykułów o chorobach rzadkich rocznie — codziennie przybywają dziesiątki.",
+    "leadText1": "W PubMed przybywają każdego roku ",
+    "leadNum": "tysiące",
+    "leadText2": " publikacji rozproszonych na ok. 7000 chorób rzadkich.",
     "leadLine2": "Większość z tych chorób śledzi garstka naukowców na całym świecie — rzadko jest to lekarz, do którego rodzina faktycznie ma dostęp.",
-    "leadLine3": "GeneGuidelines istnieje po to, by ten strumień wiedzy dało się wykorzystać w miejscu opieki.",
-    "tldr": "Żywe wytyczne kliniczne dla każdej choroby rzadkiej — sporządzane przez AI na podstawie piśmiennictwa, każde twierdzenie z odnośnikiem do PMID, który możesz otworzyć i sprawdzić. Weź je na następną wizytę; klinicyści mogą oznaczyć to, co wygląda na błąd. Otwarte źródło. Za darmo, bez reklam, bez konta."
+    "leadLine3": "GeneGuidelines pomaga rodzinom i lekarzom przygotować pytania do rozmowy w gabinecie.",
+    "tldr": "Dla wybranych chorób rzadkich zbieramy wytyczne i publikacje oraz odróżniamy oficjalny dokument od opracowania AI, które może zawierać błędy lub pomijać ważne informacje. Opracowania nie przechodzą uprzedniej recenzji lekarskiej — sprawdzaj podlinkowane źródła i status recenzji na stronie. Otwarte źródło, bez reklam i bez konta."
   },
   "toc": {
     "heading": "Na tej stronie",
@@ -29,7 +29,7 @@
     "paragraphs": [
       "Projekt zaczął się od dwóch odrębnych porażek tego samego rodzaju.",
       "Szybko rosnąca zmiana kostna w obrębie szkieletu czaszkowo-twarzowego dziecka, wykryta przypadkowo podczas rutynowej kontroli stomatologicznej, została poddana biopsji i odczytana jako młodzieńczy beleczkowy włókniak kostniejący (juvenile trabecular ossifying fibroma) — rozpoznanie, którego standardem postępowania jest rozległa operacja. Histopatolożka pracowała starannie i w diagnostyce różnicowej uwzględniła dysplazję włóknistą; zleciła badanie MDM2 FISH, aby wykluczyć kostniakomięsaka o niskim stopniu złośliwości. Sekwencjonowania GNAS — badania, które według aktualnego piśmiennictwa odróżnia JTOF od właściwego rozpoznania — nie było wśród wykonanych. Rodzina zleciła je prywatnie. Rozpoznanie się zmieniło.",
-      "Na tym powinno się skończyć. Nie skończyło się. Doświadczony chirurg czaszkowo-twarzowy za granicą, poinformowany o skorygowanym rozpoznaniu, wciąż proponował wyłyżeczkowanie zmiany — zabieg, przed którym międzynarodowy konsensus w sprawie dysplazji włóknistej u dzieci wyraźnie przestrzega w razie braku bólu lub upośledzenia funkcji. Dwaj inni chirurdzy również rozważali wycięcie podczas pierwszej wizyty i zmienili swoje zalecenie na drugiej. Tylko jeden specjalista — odnaleziony przez rodzinę dzięki ręcznemu przeszukaniu PubMed w poszukiwaniu krajowych autorów piszących o tej chorobie — znał konsensus od samego początku.",
+      "Na tym powinno się skończyć. Nie skończyło się. Doświadczony chirurg czaszkowo-twarzowy za granicą, poinformowany o skorygowanym rozpoznaniu, wciąż proponował wyłyżeczkowanie zmiany — podczas gdy międzynarodowy konsensus FD/MAS przy stabilnych, bezobjawowych zmianach twarzoczaszki u dzieci preferuje zwykle aktywną obserwację pod opieką zespołu specjalistów. Dwaj inni chirurdzy również rozważali wycięcie podczas pierwszej wizyty i zmienili swoje zalecenie na drugiej. Tylko jeden specjalista — odnaleziony przez rodzinę dzięki ręcznemu przeszukaniu PubMed w poszukiwaniu krajowych autorów piszących o tej chorobie — znał konsensus od samego początku.",
       "Żaden z tych lekarzy nie był niekompetentny. Histopatolożka pracowała starannie; chirurg za granicą ma w swojej dziedzinie dorobek światowej klasy. Nikt nie jest w stanie trzymać w pamięci roboczej szczegółów każdej choroby rzadkiej i nie ma powodu, by tego oczekiwać. Skorygowany plan pojawił się tylko dlatego, że rodzina miała środki, znajomość języka i kontakty, by szukać dalej po każdej autorytatywnej odpowiedzi, którą otrzymywała — oraz dzięki życzliwości kilku uważnych osób napotkanych po drodze.",
       "To nie jest problem pojedynczych błędów. To systemowy problem skali. Dobry wynik nie powinien zależeć od takiego szczęścia."
     ]
@@ -39,11 +39,11 @@
     "stats": {
       "people": {
         "num": "~300 mln",
-        "text1": "Ludzi na całym świecie żyjących w danym momencie z chorobą rzadką. Około ",
-        "pct1": "80%",
-        "text2": " ma podłoże genetyczne; spośród nich mniej więcej ",
+        "text1": "Szacunkowa liczba osób na świecie żyjących z chorobą rzadką (Orphanet: 263–446 mln). Wśród opisanych jednostek chorobowych ok. ",
+        "pct1": "72–80%",
+        "text2": " ma podłoże genetyczne (Orphanet: 71,9%; Lancet Global Health: ~80%), a ok. ",
         "pct2": "70%",
-        "text3": " ujawnia się w dzieciństwie.",
+        "text3": " jednostek o znanym wieku początku ujawnia się w dzieciństwie (odsetki dotyczą jednostek chorobowych, nie liczby pacjentów).",
         "cite1": "Nguengang Wakap et al., Eur J Hum Genet 2020",
         "cite2": "Lancet Global Health, 2024"
       },
@@ -53,19 +53,19 @@
       },
       "pubs": {
         "num": "~1,5 mln",
-        "text1": "Nowych publikacji indeksowanych przez PubMed każdego roku",
+        "text1": "Wszystkich nowych publikacji biomedycznych indeksowanych rocznie w PubMed",
         "cite": "NLM, FY2023",
-        "text2": "Codziennie dziesiątki z nich dotyczą chorób rzadkich — rzędu dziesięciu tysięcy rocznie, rozproszonych na tysiące odrębnych jednostek chorobowych."
+        "text2": "Część z nich — tysiące artykułów rocznie — dotyczy chorób rzadkich rozproszonych na tysiące odrębnych jednostek chorobowych."
       },
       "lag": {
         "num": "~9 lat",
-        "text1": "Mediana opóźnienia między pojawieniem się nowych dowodów a ich włączeniem do formalnych wytycznych klinicznych.",
+        "text1": "Mediana odstępu między publikacją pracy a publikacją wytycznych (IQR 5–14 lat) w analizie 57 wytycznych amerykańskich towarzystw chirurgicznych z lat 2015–2020 — ilustracja skali opóźnienia w wytycznych, nie osobny pomiar chorób rzadkich.",
         "citePrefix": "Berg et al., Surgery 2025, ",
         "citeLink": "PMID 39592333"
       },
       "diagnosis": {
         "num": "~4,8 roku",
-        "text1": "Średni czas od wystąpienia objawów do trafnego rozpoznania choroby rzadkiej.",
+        "text1": "Średni czas do trafnego rozpoznania choroby rzadkiej (rozrzut jest duży: w europejskim badaniu Rare Barometer średnia wyniosła 4,7 roku, mediana 0,8 roku, a 25% osób czekało co najmniej 5 lat).",
         "citeLink": "Lancet Global Health, 2024"
       }
     },
@@ -106,8 +106,8 @@
     "heading": "Jedna strona na chorobę — więcej niż wytyczne",
     "intro": "Każda choroba w katalogu prezentowana jest w jednym układzie:",
     "item1Pre": "",
-    "item1Bold": "Żywe wytyczne",
-    "item1Body": " — zakotwiczone w akapitach, z PMID przy każdym twierdzeniu. Otwórz przy twierdzeniu widok „Skąd to wiemy” i zobaczysz fragment będący jego podstawą, opisany zwykłymi słowami — to nasza parafraza, nigdy dosłowny cytat — a przy nim abstrakt w PubMed. Każda zmiana tekstu zostaje zachowana jako datowana, ocytowana różnica.",
+    "item1Bold": "Żywe wytyczne (opracowanie AI ze źródłami)",
+    "item1Body": " — zakotwiczone w akapitach, z odnośnikami do nazwanych źródeł (i PMID tam, gdzie publikacja jest w PubMed). Otwórz widok „Skąd to wiemy”, aby zobaczyć parafrazę fragmentu źródłowego oraz abstrakt w PubMed — obecność odsyłacza nie zastępuje jednak sprawdzenia oryginalnego tekstu. Każda zmiana zostaje zachowana jako datowana różnica.",
     "item2Pre": "",
     "item2Bold": "Ścieżka decyzyjna",
     "item2Body": " dla rodziny — objaw → badanie → specjalista → kolejny krok, jako schemat blokowy zamiast ściany tekstu. Wciąż w budowie: żadna strona choroby nie pokazuje jeszcze takiej ścieżki.",
@@ -127,7 +127,7 @@
   },
   "how": {
     "heading": "Jak to działa",
-    "p1": "To nie kolejny medyczny chatbot. Platforma opiera się na powtarzalnych, weryfikowalnych procesach: każde zalecenie jest zakotwiczone w PMID, a każda zmiana zostaje zachowana jako datowana różnica względem wskazanego akapitu — widać więc, co się zmieniło, kiedy i która praca to zmieniła. Klinicyści mogą ocenić każdą z tych zmian.",
+    "p1": "To nie kolejny medyczny chatbot. Platforma opiera się na powtarzalnych, weryfikowalnych procesach: akapity są zakotwiczone w nazwanych źródłach (z PMID tam, gdzie źródło znajduje się w PubMed), a każda zmiana zostaje zachowana jako datowana różnica względem wskazanego akapitu — widać więc, co się zmieniło, kiedy i na podstawie jakiej pracy. Klinicyści mogą oceniać te zmiany.",
     "p2Text1": "Każdy krok AI działa na modelu ",
     "p2Bold": "Claude (Anthropic)",
     "p2Text2": ", a różne zadania dostają różne modele Claude, dobrane pomiarem na dysplazji włóknistej: wyszukiwarka chorób i streszczenia wytycznych działają na Claude Sonnet, a ocena dowodów z PubMed na Claude Opus, większym modelu, bo w naszym teście tylko on zachowywał ustalenia, które zmieniają decyzję kliniczną. Siła nie leży w żadnym pojedynczym modelu — leży w promptach opartych na prawdziwych ścieżkach diagnostycznych (takich jak ta powyżej), w tym, że każdy akapit jest zakotwiczony w nazwanym źródle, i w systemie, który wyostrza się z każdą oceną klinicysty.",
@@ -161,7 +161,7 @@
     "diagnosticTitle": "To nie narzędzie diagnostyczne",
     "diagnosticBody": "Nie wprowadzasz tu objawów ani wyników badań. System działa na poziomie wytycznych dla już rozpoznanej choroby.",
     "chatbotTitle": "To nie chatbot wyszukujący",
-    "chatbotBody": "Każde zalecenie jest zakotwiczone w PMID, a model syntezy pracuje na zindeksowanym korpusie budowanym akapit po akapicie — nigdy na dowolnych promptach zadanych na stercie artykułów. Każda proponowana zmiana trafia na stronę jako różnica względem wskazanego akapitu, wraz z odnośnikami, więc widać, co się zmieniło i dlaczego. To wciąż szkic AI: nikt nie zatwierdza go oficjalnie. Klinicyści oceniają i oznaczają sugestie, co ustala ich kolejność dla następnego czytającego, ale nie wprowadza ich do tekstu wytycznych.",
+    "chatbotBody": "Akapity są zakotwiczone w nazwanych źródłach (z PMID dla prac w PubMed), a model syntezy pracuje na zindeksowanym korpusie budowanym akapit po akapicie — nie na dowolnych pytaniach nad stertą artykułów. Każda proponowana zmiana trafia jako różnica z odnośnikami, ale nadal jest to szkic AI bez oficjalnego zatwierdzenia. Klinicyści mogą oceniać i oznaczać sugestie, co wpływa na ich kolejność dla kolejnego czytelnika, nie wprowadza ich jednak automatycznie do tekstu wytycznych.",
     "consultationTitle": "To nie zamiennik konsultacji",
     "consultationBody": "Materiały tutaj wnoszą wkład do dyskusji klinicznej, a nie do indywidualnych zaleceń. Każda decyzja terapeutyczna należy do lekarza prowadzącego.",
     "commercialTitle": "To nie produkt komercyjny",

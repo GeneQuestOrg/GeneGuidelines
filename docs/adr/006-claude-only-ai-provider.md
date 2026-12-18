@@ -18,7 +18,7 @@ Models per step, from the lab:
 
 | Step | Model | Why |
 | --- | --- | --- |
-| Disease search, generator and judge | Sonnet 5.5, effort medium (profile default) | 87/90 hits and 0 confident wrong answers. Haiku as generator gave 1 wrong in 90 for ~1 cent less per query; a rare-disease search should not be wrong to save a cent. |
+| Disease search, generator and judge | Sonnet 5.5, effort medium (profile default) | Passed test criteria in 87/90 runs across 30 queries (with 9 empty responses, including expected abstentions for fictitious/ambiguous queries) and 0 confident wrong answers. Haiku as generator gave 1 wrong in 90 for ~1 cent less per query; a rare-disease search should not be wrong to save a cent. |
 | Guideline synthesis sections (`gs-sec-*`) | Sonnet 5.5, effort high (named in `guideline_synthesis.json`) | Same scores as Opus on every automated measure at 47 % of the cost (1.16 vs 2.46 USD per disease). The measures were at ceiling, so a blind clinical review decides between Sonnet and Opus; switching is a one-line spec change. |
 | PubMed `pass1-*` evidence appraisal | Opus 5.5, effort medium (named on the seeded rows, kept in sync by `_sync_pubmed_pass1_model`) | Sonnet picked nearly the same papers but kept 0.3 of 6 decision-changing claims; Opus kept 2.7. |
 | Everything else (finders, `pm-4-*`, shelf classification, translation, doctor geo-resolution) | Sonnet 5.5, effort medium (profile default) | Not measured separately. Haiku is excluded from any step that states facts: it invented a disease ("Nunan syndrome (KDR)") from a typo and accepted a fictitious one. |

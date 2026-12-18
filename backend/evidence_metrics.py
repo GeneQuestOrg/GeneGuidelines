@@ -27,20 +27,34 @@ def compute_pubmed_corpus_metrics(
     share_high = counts["high"] / max(1, n)
     share_mid = counts["mid"] / max(1, n)
     share_low = counts["low"] / max(1, n)
+    share_other = counts["other"] / max(1, n)
 
-    evidence_score = 10 + int(min(55, share_high * 70)) + int(min(25, share_mid * 40))
-    evidence_score -= int(min(25, share_low * 35))
-    evidence_score = max(0, min(100, evidence_score))
+    # Monotonic weighted tier average in [0, 100]:
+    # upgrading any paper (low=0 < other=25 < mid=55 < high=90) never lowers the score.
     if n == 0:
         evidence_score = 0
+    else:
+        raw_score = (
+            counts["high"] * 90
+            + counts["mid"] * 55
+            + counts["other"] * 25
+            + counts["low"] * 0
+        ) / n
+        evidence_score = max(0, min(100, int(round(raw_score))))
 
     tfe = max(0, int(total_found_estimate or 0))
     tr = max(0, int(total_requested or 0))
     coverage_ratio = min(1.0, float(n) / float(tfe)) if tfe > 0 else 1.0
-    coverage_gap = bool(tfe > 0 and n > 0 and n < max(5, int(tfe * 0.25)))
+    # Distinguish incomplete retrieval (coverage_gap) from genuinely sparse literature
+    # (e.g. fetching 2 of 2 existing papers on PubMed is complete retrieval, not a gap).
+    sparse_literature = bool(0 < tfe < 5)
+    coverage_gap = bool(tfe > 0 and n > 0 and n < tfe and n < max(5, int(tfe * 0.25)))
     if tr > 0 and n < tr:
-        coverage_gap = coverage_gap or (n < max(1, int(tr * 0.5)))
+        expected_fetch = min(tr, tfe) if tfe > 0 else tr
+        coverage_gap = coverage_gap or (n < expected_fetch and n < max(1, int(expected_fetch * 0.5)))
 
+    # Retrieval/metadata completeness index (0-100); reflects abstract availability and
+    # corpus coverage, NOT clinical certainty.
     confidence_index = 40
     confidence_index += int(35 * abstract_coverage_ratio)
     confidence_index += int(20 * coverage_ratio)
@@ -68,12 +82,14 @@ def compute_pubmed_corpus_metrics(
             "share_high_tier": round(share_high, 4),
             "share_mid_tier": round(share_mid, 4),
             "share_low_tier": round(share_low, 4),
+            "share_other_tier": round(share_other, 4),
             "n_articles": n,
             "n_with_abstract": n_with_abstract,
             "abstract_coverage_ratio": round(abstract_coverage_ratio, 4),
             "total_found_estimate": tfe,
             "total_requested_input": tr,
             "coverage_ratio_vs_pubmed_count": round(coverage_ratio, 4),
+            "sparse_literature": sparse_literature,
         },
         "coverage_gap": coverage_gap,
         "abstract_coverage_ratio": round(abstract_coverage_ratio, 4),
