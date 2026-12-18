@@ -34,6 +34,7 @@ import {
   WORK_TYPE_ORDER,
   type WorkType,
 } from "../utils/doctorLabels";
+import { countryName } from "../utils/countryName";
 import { formatDataDate, newestDataAsOf } from "../utils/dataFreshness";
 import "../styles/doctors.css";
 
@@ -366,7 +367,9 @@ export function DoctorsView({ search, onNav }: DoctorsViewProps) {
                   value={query.country ?? "all"}
                   options={[
                     { value: "all", label: t("filters.anyCountry") },
-                    ...clinical.countries.map((c) => ({ value: c, label: c })),
+                    ...clinical.countries
+                      .map((c) => ({ value: c, label: countryName(c, i18n.language) }))
+                      .sort((a, b) => a.label.localeCompare(b.label, i18n.language)),
                   ]}
                   onPick={(v) => patchQuery({ country: v === "all" ? null : v })}
                 />

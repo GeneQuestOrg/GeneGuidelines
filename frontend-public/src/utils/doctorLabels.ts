@@ -1,10 +1,12 @@
 import type {
   ClinicalSpecialty,
   DoctorTier,
+  Practice,
   PublicDoctor,
   PubmedRole,
   RecencyBand,
 } from "../types/doctor";
+import { countryName, isCountryCode } from "./countryName";
 import { looksLikeCode, ownValue, type Translate } from "./ownValue";
 
 export const VALID_PUBMED_ROLES = new Set<string>([
@@ -260,50 +262,73 @@ const US_STATE_ABBREVS = new Set([
   "VA", "WA", "WV", "WI", "WY", "DC",
 ]);
 
+/** The parts of a place a label is built from: a doctor row, a practice, a trial site. */
+export interface PlaceParts {
+  readonly city?: string | null;
+  /** US state (USPS code), set on registry (NPPES) practices. */
+  readonly state?: string | null;
+  /** ISO 3166-1 alpha-2 code as the finders store it, or a country name as older rows hold it. */
+  readonly country?: string | null;
+}
+
+function placeText(value: string | null | undefined): string {
+  const text = (value ?? "").trim();
+  return text === "—" ? "" : text;
+}
+
 /**
- * Honest, clean "where they practise" label. Prefers a real NPPES practice (City, ST) over the
- * noisy PubMed-affiliation guess, and scrubs the classic artifacts: a US state abbrev parsed as a
- * country ("Washington, MD" → "Washington, DC"), and "City, City" duplication ("MD, MD" → "MD").
+ * "City, Country" with the country named in the reader's language ("Rome, Italy" / "Rome, Włochy"), never as its ISO code. Place data itself (the city) is shown as stored.
  *
- * Unlike the pure label helpers above, this mixes real place data (never translated — city/country
- * names) with ONE translatable fallback phrase ("Location not listed"). Blindly returning a key
- * for every branch and having callers wrap the whole thing in `t()` is unsafe here: calling
- * `t()` on an arbitrary data string (e.g. "Washington, DC") that happens not to be a real key can
- * leak the raw `"common:Washington, DC"` argument back onto the page for i18next's missing-key
- * fallback. So `t` is threaded in as an optional param instead: omitted, this returns the exact
- * historical English fallback text (keeps existing non-i18n callers/tests working); passed, the
- * fallback is localized while the real place-data branches are returned untouched.
+ * - A registry practice with a US state reads "City, ST" ("Washington, DC").
+ * - A country code becomes the country's name (see {@link countryName}); a stored name is shown as written; a code no country has is shown as stored.
+ * - A US state abbreviation in the country field (the finder's geo step stores "MD" for Maryland) reads "City, ST" when the code is not also a country. When it is ("MD" is Moldova, "CA" Canada, "DE" Germany), the code alone cannot say which place is meant, so only the city is shown: a wrong country is worse than none.
+ * - "City, City" duplication collapses ("MD, MD" → "MD"). Returns "" when nothing usable is known.
+ */
+export function placeLabel(place: PlaceParts, lang: string): string {
+  const city = placeText(place.city);
+  const cityUP = city.toUpperCase();
+  const state = placeText(place.state).toUpperCase();
+  if (city && state) {
+    return `${city}, ${state}`;
+  }
+  const country = placeText(place.country);
+  const countryUP = country.toUpperCase();
+  let region = "";
+  if (country && countryUP !== cityUP) {
+    if (!/^[A-Z]{2}$/.test(countryUP)) {
+      region = country;
+    } else if (!US_STATE_ABBREVS.has(countryUP)) {
+      region = countryName(countryUP, lang);
+    } else if (!isCountryCode(countryUP) && !US_STATE_ABBREVS.has(cityUP)) {
+      region = countryUP;
+    }
+  }
+  return [city, region].filter(Boolean).join(", ");
+}
+
+/**
+ * Honest, clean "where they practise" label in the reader's language. Prefers a real NPPES practice (City, ST) over the noisy PubMed-affiliation guess; the rest is {@link placeLabel}.
+ *
+ * Place data (the city) is never translated; the country is named in `lang`, and the one fallback phrase ("Location not listed") is localized when `t` is passed. `t` is never called on the place itself: i18next would print a data string that is not a key ("common:Washington, DC") back onto the page. Omitted, the fallback is the historical English text.
  */
 export function doctorLocation(
   doctor: PublicDoctor,
   t?: (key: string) => string,
+  lang = "en",
 ): string {
   const notListed = t ? t("common:doctorLabels.locationNotListed") : "Location not listed";
   const nppes = (doctor.practices ?? []).find((p) => p.source === "nppes" && p.city);
-  if (nppes) {
-    const st = (nppes.state || "").trim().toUpperCase();
-    if (st) return `${nppes.city}, ${st}`;
-    return nppes.country ? `${nppes.city}, ${nppes.country}` : nppes.city;
-  }
-  const city = (doctor.city || "").trim();
-  const country = (doctor.country || "").trim();
-  const cityUP = city.toUpperCase();
-  const countryUP = country.toUpperCase();
-  const parts: string[] = [];
-  if (city && city !== "—") parts.push(city);
-  if (
-    country &&
-    country !== "—" &&
-    countryUP !== cityUP &&
-    !US_STATE_ABBREVS.has(countryUP)
-  ) {
-    // A real country/ISO token distinct from the city.
-    parts.push(country);
-  } else if (US_STATE_ABBREVS.has(countryUP) && !US_STATE_ABBREVS.has(cityUP)) {
-    // The "country" is actually a US state → render "City, ST".
-    parts.push(countryUP);
-  }
-  return parts.length > 0 ? parts.join(", ") : notListed;
+  const label = placeLabel(nppes ?? doctor, lang);
+  return label || notListed;
+}
+
+/** Where one practice is, for a map popup or a venue row. A practice without its own country (the primary-affiliation fallback, curated practices) takes the doctor's. "" when nothing usable is known. */
+export function practiceLocation(
+  practice: Practice,
+  doctor: { readonly country?: string | null },
+  lang: string,
+): string {
+  return placeLabel({ city: practice.city, state: practice.state, country: practice.country ?? doctor.country }, lang);
 }
 
 /**

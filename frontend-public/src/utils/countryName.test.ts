@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryName } from "./countryName";
+import { countryName, isCountryCode } from "./countryName";
 
 describe("countryName", () => {
   it("turns a two-letter code into the country's name in the reader's language", () => {
@@ -24,5 +24,17 @@ describe("countryName", () => {
   it("falls back to the code when the language or the code is unknown", () => {
     expect(countryName("XY", "en")).toBe("XY");
     expect(countryName("FR", "not a language tag!")).toBe("FR");
+  });
+});
+
+describe("isCountryCode", () => {
+  it("is true only for a two-letter code that names a country or territory", () => {
+    expect(isCountryCode("IT")).toBe(true);
+    expect(isCountryCode("md")).toBe(true);
+    expect(isCountryCode("NY")).toBe(false);
+    expect(isCountryCode("EU")).toBe(false);
+    expect(isCountryCode("XY")).toBe(false);
+    expect(isCountryCode("Italy")).toBe(false);
+    expect(isCountryCode(null)).toBe(false);
   });
 });

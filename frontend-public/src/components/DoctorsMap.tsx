@@ -8,7 +8,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import type { UserLocation } from "../router/types";
 import type { Practice } from "../types/doctor";
 import type { DoctorWithDistance } from "../utils/doctorSort";
-import { practiceTypeLabel, pubmedRoleLabel } from "../utils/doctorLabels";
+import { practiceLocation, practiceTypeLabel, pubmedRoleLabel } from "../utils/doctorLabels";
 import { formatDistanceKm } from "../utils/geo";
 import { practicePins } from "../utils/practices";
 import { cssVar, ROLE_COLOR_TOKENS, USER_MARKER_TOKENS } from "../utils/cssTokens";
@@ -59,6 +59,7 @@ function buildPopupHtml(
   specialtyNotVerifiedLabel: string,
   roleLabel: string,
   practiceType: string,
+  place: string,
 ): string {
   const validatedRole = safeRole(d.pubmedRole);
   const dist = d.km != null ? `<span class="map-popup__dist">${formatDistanceKm(d.km)}</span>` : "";
@@ -68,7 +69,7 @@ function buildPopupHtml(
       <div class="map-popup__name">${esc(d.name)}</div>
       <div class="map-popup__spec">${d.specialty?.trim() ? esc(d.specialty) : esc(specialtyNotVerifiedLabel)}</div>
       <div class="map-popup__practice">${practiceLine}</div>
-      <div class="map-popup__inst">${esc(practice.city)}, ${esc(d.country)}</div>
+      ${place ? `<div class="map-popup__inst">${esc(place)}</div>` : ""}
       <div class="map-popup__foot">
         <span class="tag tag--role tag--${esc(validatedRole)}">${esc(roleLabel)}</span>
         ${d.score != null ? `<span class="tag tag--score">PubMed <b>${esc(String(d.score))}</b></span>` : ""}
@@ -78,7 +79,7 @@ function buildPopupHtml(
 }
 
 export function DoctorsMap({ doctors, userLoc, onNav }: DoctorsMapProps) {
-  const { t } = useTranslation("doctors-page");
+  const { t, i18n } = useTranslation("doctors-page");
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -114,6 +115,7 @@ export function DoctorsMap({ doctors, userLoc, onNav }: DoctorsMapProps) {
           t("map.specialtyNotVerified"),
           t(`common:${pubmedRoleLabel(d.pubmedRole)}`),
           practiceTypeLabel(practice.type, t),
+          practiceLocation(practice, d, i18n.language),
         ),
         { maxWidth: 240 },
       );
@@ -152,7 +154,7 @@ export function DoctorsMap({ doctors, userLoc, onNav }: DoctorsMapProps) {
     return () => {
       map.remove();
     };
-  }, [doctors, onNav, userLoc, t]);
+  }, [doctors, onNav, userLoc, t, i18n.language]);
 
   const pinCount = practicePins(doctors).length;
 

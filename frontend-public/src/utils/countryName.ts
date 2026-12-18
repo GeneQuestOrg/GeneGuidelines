@@ -22,6 +22,23 @@ function regionNames(lang: string): Intl.DisplayNames | null {
   return displayNamesByLang.get(lang) ?? null;
 }
 
+/** True for a two-letter code that names a country or territory ("IT", "US"); false for a grouping ("EU", "UN"), a code no country has ("XY") and anything that is not two letters. */
+export function isCountryCode(value: string | null | undefined): boolean {
+  const raw = (value ?? "").trim();
+  if (!/^[A-Za-z]{2}$/.test(raw)) {
+    return false;
+  }
+  const code = raw.toUpperCase();
+  if (NOT_A_COUNTRY.has(code)) {
+    return false;
+  }
+  try {
+    return regionNames("en")?.of(code) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
 export function countryName(value: string | null | undefined, lang: string): string {
   const raw = (value ?? "").trim();
   if (!raw) {

@@ -20,6 +20,7 @@ import {
   doctorRoleText,
   identityBadgeOf,
   isResearchAuthorEntry,
+  practiceLocation,
   practiceTypeLabel,
   pubmedRoleLabel,
   tierForDisease,
@@ -49,7 +50,7 @@ export interface DoctorProfileViewProps {
 }
 
 export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewProps) {
-  const { t } = useTranslation("doctor-profile");
+  const { t, i18n } = useTranslation("doctor-profile");
   const { doctor, loading, error } = useDoctor(slug);
   const { diseases } = useDiseaseCatalog();
   const { recs: localRecs, addRec } = useLocalParentRecs(slug);
@@ -137,7 +138,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
               )}
             </div>
             <div className="dprofile__inst">
-              {doctor.institution} · {doctorLocation(doctor, t)}
+              {doctor.institution} · {doctorLocation(doctor, t, i18n.language)}
             </div>
             <div className="dprofile__chips">
               {provenanceKey ? (
@@ -316,6 +317,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
         <ul className="venues">
           {venues.map(({ practice, km: venueKm, nearest: isNearest }, index) => {
             const typeLabel = practiceTypeLabel(practice.type, t);
+            const place = practiceLocation(practice, doctor, i18n.language);
             return (
             <li key={`${practice.name}-${index}`} className="venue">
               <div className="venue__head">
@@ -325,7 +327,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
               </div>
               {typeLabel ? <div className="venue__type">{typeLabel}</div> : null}
               {practice.address ? <div className="venue__addr">{practice.address}</div> : null}
-              <div className="venue__city">{practice.city}</div>
+              {place ? <div className="venue__city">{place}</div> : null}
               {practice.website ? (
                 <a
                   className="venue__link"

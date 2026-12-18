@@ -24,7 +24,7 @@ export interface DoctorCardProps {
 }
 
 export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardProps) {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   const roleLabel = t(pubmedRoleLabel(doctor.pubmedRole));
   const safeRoleClass = VALID_PUBMED_ROLES.has(doctor.pubmedRole) ? doctor.pubmedRole : "unknown";
   // Clinical specialty is a SEPARATE axis from the PubMed research role. Prefer verified NUCC
@@ -130,7 +130,7 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
         </div>
       ) : null}
       <div className="doc__inst">
-        {doctor.institution} · {doctorLocation(doctor, t)}
+        {doctor.institution} · {doctorLocation(doctor, t, i18n.language)}
       </div>
       {/* What kind of contact this doctor has had with the disease. Nobody is cut
           from the list for having only co-signed a case report — that person may
