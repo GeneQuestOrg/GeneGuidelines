@@ -59,6 +59,10 @@
     "pending": {
       "label": "Source-backed",
       "text": "AI-drafted from cited peer-reviewed sources — read with a clinician; not an official guideline."
+    },
+    "aiDraft": {
+      "label": "AI draft",
+      "text": "Drafted by AI; nobody has approved it — read with a clinician; not an official guideline."
     }
   },
   "diseaseFacts": {

@@ -19,6 +19,7 @@
   "errorBannerTitle": "Nie udało się zakończyć",
   "overallDoneLabel": "zakończone",
   "runStatusDoneLabel": "Zakończony",
+  "runStatusFailedLabel": "Zatrzymany",
   "runStatusDoneText": "Research zakończony — wyniki są gotowe poniżej.",
   "overallRunningLabel": "w trakcie",
   "overallQueuedLabel": "w kolejce",

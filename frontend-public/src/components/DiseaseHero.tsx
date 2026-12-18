@@ -6,6 +6,7 @@ import type { SubscriptionUiStatus } from "../utils/diseaseSubscriptionStorage";
 import { MY_CASE_ENABLED } from "../config/features";
 import "../styles/disease-page.css";
 import { localizeInheritance, localizePrevalence } from "../utils/diseaseFacts";
+import { diseaseStatusCopy } from "../utils/statusCopy";
 
 export interface DiseaseHeroProps {
   disease: Disease;
@@ -26,13 +27,8 @@ export function DiseaseHero({
 }: DiseaseHeroProps) {
   const { t, i18n } = useTranslation("common");
   const slug = disease.slug;
-  // The "pending" status carries the safety-critical epistemic frame ("AI-drafted…,
-  // not an official guideline"). Localize it so a Polish reader sees Polish framing;
-  // other statuses keep the shared-UI English defaults for now.
-  const statusOverride =
-    disease.status === "pending"
-      ? { label: t("status.pending.label"), text: t("status.pending.text") }
-      : {};
+  // The status carries the safety-critical epistemic frame ("…not an official guideline"); localized for every status a disease can carry, so a Polish reader never gets English framing.
+  const statusOverride = diseaseStatusCopy(disease.status, t);
   const notifyLabel =
     subscriptionStatus === "confirmed"
       ? copy.notifySubscribedCta

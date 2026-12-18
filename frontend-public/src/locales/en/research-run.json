@@ -19,6 +19,7 @@
   "errorBannerTitle": "Could not finish",
   "overallDoneLabel": "done",
   "runStatusDoneLabel": "Complete",
+  "runStatusFailedLabel": "Stopped",
   "runStatusDoneText": "Research run finished — results are ready below.",
   "overallRunningLabel": "running",
   "overallQueuedLabel": "queued",

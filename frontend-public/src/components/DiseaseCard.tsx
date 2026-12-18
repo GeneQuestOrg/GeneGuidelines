@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Status } from "@gene-guidelines/ui";
 import type { Disease } from "../types";
+import { withCurrentLocale } from "../router/locale";
+import { diseaseStatusCopy } from "../utils/statusCopy";
 
 export interface DiseaseCardProps {
   disease: Disease;
@@ -11,7 +13,7 @@ export function DiseaseCard({ disease, onNav }: DiseaseCardProps) {
   const { t } = useTranslation("common");
   return (
     <a
-      href={`/diseases/${disease.slug}`}
+      href={withCurrentLocale(`/diseases/${disease.slug}`)}
       className={`d-card d-card--${disease.accent}`}
       onClick={(e) => {
         e.preventDefault();
@@ -20,7 +22,7 @@ export function DiseaseCard({ disease, onNav }: DiseaseCardProps) {
     >
       <div className="d-card__top">
         <span className="d-card__abbr">{disease.nameShort}</span>
-        <Status status={disease.status} compact />
+        <Status status={disease.status} compact {...diseaseStatusCopy(disease.status, t)} />
       </div>
       <h3 className="d-card__name">{disease.name}</h3>
       <p className="d-card__summary">{disease.summary}</p>

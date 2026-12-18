@@ -521,8 +521,10 @@ export function ResearchRunView({
   // The green "verified" pill is reused here purely as the run-complete indicator —
   // it is NOT a clinician signal, so override the shared label/text (which now speaks
   // to clinician ratings) to describe the run state honestly.
-  const runStatusOverride =
-    everythingDone && !failed
+  // A failed run reuses the neutral "pending" pill, whose default label is "Source-backed": wrong for a run that stopped, so it says what happened.
+  const runStatusOverride = failed
+    ? { label: t("runStatusFailedLabel"), text: t("ledeFailed") }
+    : everythingDone
       ? { label: t("runStatusDoneLabel"), text: t("runStatusDoneText") }
       : {};
 
