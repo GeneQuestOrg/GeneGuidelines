@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
-import { Status, type StatusValue } from "../Status";
+import { Status, StatusCopyProvider, STATUS_VALUES, type StatusValue } from "../Status";
 
 /**
  * Every disease on the homepage showed "Source-backed", including one whose page had no sources: bootstrap writes status "ai-draft", which had no entry, and the fallback for an unknown status was the "Source-backed" pill.
@@ -68,5 +68,54 @@ describe("Status defaults claim nothing", () => {
     rerender(<Status status="consensus" />);
     expect(screen.getByText("Accepted")).toBeInTheDocument();
     expect(screen.queryByText(/Clinician-rated/)).not.toBeInTheDocument();
+  });
+});
+
+/**
+ * A Polish page showed "Live" on a running research run: the pill's copy was English and only some callers passed a translation. The app provides copy for every status once; a caller's own label still wins.
+ */
+describe("StatusCopyProvider", () => {
+  const copy = { live: { label: "W toku", text: "Trwa." }, "ai-draft": { label: "Szkic AI", text: "Szkic napisany przez AI." } };
+
+  it("gives every pill the app's copy", () => {
+    const { container } = render(
+      <StatusCopyProvider copy={copy}>
+        <Status status="live" compact />
+      </StatusCopyProvider>,
+    );
+    expect(screen.getByText("W toku")).toBeInTheDocument();
+    expect(screen.queryByText("Live")).not.toBeInTheDocument();
+    expect(container.querySelector(".status")?.getAttribute("title")).toBe("Trwa.");
+  });
+
+  it("lets a caller's label win over the provided copy", () => {
+    render(
+      <StatusCopyProvider copy={copy}>
+        <Status status="live" label="Zatrzymany" />
+      </StatusCopyProvider>,
+    );
+    expect(screen.getByText("Zatrzymany")).toBeInTheDocument();
+  });
+
+  it("gives an unknown status the provided AI-draft copy", () => {
+    render(
+      <StatusCopyProvider copy={copy}>
+        <Status status={"approved" as StatusValue} />
+      </StatusCopyProvider>,
+    );
+    expect(screen.getByText("Szkic AI")).toBeInTheDocument();
+  });
+
+  it("falls back to the English default for a status the app gave no copy", () => {
+    render(
+      <StatusCopyProvider copy={copy}>
+        <Status status="rejected" />
+      </StatusCopyProvider>,
+    );
+    expect(screen.getByText("Rejected")).toBeInTheDocument();
+  });
+
+  it("lists every status it styles", () => {
+    expect([...STATUS_VALUES].sort()).toEqual(["ai-draft", "consensus", "live", "pending", "rejected", "superseded", "under-review", "verified"]);
   });
 });

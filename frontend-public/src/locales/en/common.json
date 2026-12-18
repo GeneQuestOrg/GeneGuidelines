@@ -65,6 +65,40 @@
       "text": "Drafted by AI; nobody has approved it — read with a clinician; not an official guideline."
     }
   },
+  "uiStatus": {
+    "pending": {
+      "label": "Pending",
+      "text": "Nothing has been decided yet."
+    },
+    "aiDraft": {
+      "label": "AI draft",
+      "text": "Drafted by AI; nobody has approved it — read with a clinician; not an official guideline."
+    },
+    "underReview": {
+      "label": "Under review",
+      "text": "Submitted for review, awaiting decision"
+    },
+    "verified": {
+      "label": "Accepted",
+      "text": "Accepted by an editor — not an official sign-off and not a clinical review."
+    },
+    "consensus": {
+      "label": "Accepted",
+      "text": "Accepted by an editor — not an official sign-off and not a clinical review."
+    },
+    "superseded": {
+      "label": "Superseded",
+      "text": "A newer version exists"
+    },
+    "rejected": {
+      "label": "Rejected",
+      "text": "Rejected by reviewer"
+    },
+    "live": {
+      "label": "Live",
+      "text": "Running"
+    }
+  },
   "diseaseFacts": {
     "gene": "Gene",
     "omim": "OMIM",

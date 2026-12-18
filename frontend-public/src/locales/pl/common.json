@@ -65,6 +65,40 @@
       "text": "Szkic napisany przez AI; nikt go nie zatwierdził — czytaj z lekarzem; nie oficjalna wytyczna."
     }
   },
+  "uiStatus": {
+    "pending": {
+      "label": "Oczekuje",
+      "text": "Nic jeszcze nie postanowiono."
+    },
+    "aiDraft": {
+      "label": "Szkic AI",
+      "text": "Szkic napisany przez AI; nikt go nie zatwierdził — czytaj z lekarzem; nie oficjalna wytyczna."
+    },
+    "underReview": {
+      "label": "W przeglądzie",
+      "text": "Zgłoszone do przeglądu, czeka na decyzję."
+    },
+    "verified": {
+      "label": "Przyjęte",
+      "text": "Przyjęte przez redakcję — to nie jest oficjalne zatwierdzenie ani ocena kliniczna."
+    },
+    "consensus": {
+      "label": "Przyjęte",
+      "text": "Przyjęte przez redakcję — to nie jest oficjalne zatwierdzenie ani ocena kliniczna."
+    },
+    "superseded": {
+      "label": "Zastąpione",
+      "text": "Istnieje nowsza wersja."
+    },
+    "rejected": {
+      "label": "Odrzucone",
+      "text": "Odrzucone przez recenzenta."
+    },
+    "live": {
+      "label": "W toku",
+      "text": "Trwa."
+    }
+  },
   "diseaseFacts": {
     "gene": "Gen",
     "omim": "OMIM",

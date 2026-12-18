@@ -1,20 +1,47 @@
+import { createContext, useContext, type ReactNode } from "react";
 import "./status.css";
 
-export type StatusValue =
-  | "pending"
-  | "ai-draft"
-  | "under-review"
-  | "verified"
-  | "consensus"
-  | "superseded"
-  | "rejected"
-  | "live";
+/** Every status the pill knows, so an app can give each one its own translated copy (and test that it does). */
+export const STATUS_VALUES = [
+  "pending",
+  "ai-draft",
+  "under-review",
+  "verified",
+  "consensus",
+  "superseded",
+  "rejected",
+  "live",
+] as const;
+
+export type StatusValue = (typeof STATUS_VALUES)[number];
 
 interface StatusMeta {
   label: string;
   dot: string;
   text: string;
   pulse?: boolean;
+}
+
+/** Label and hover text for one status, in the app's language. */
+export interface StatusCopy {
+  readonly label: string;
+  readonly text: string;
+}
+
+export type StatusCopyMap = Readonly<Partial<Record<StatusValue, StatusCopy>>>;
+
+const StatusCopyContext = createContext<StatusCopyMap>({});
+
+export interface StatusCopyProviderProps {
+  readonly copy: StatusCopyMap;
+  readonly children: ReactNode;
+}
+
+/**
+ * The pill's copy in the app's language. This package has no i18n of its own: the English text below is the default, an app with translations (the public site) provides its own here once, and a caller's `label`/`text` props still win for a meaning the default does not fit. Without it a Polish page showed "Live" on a running research run.
+ */
+export function StatusCopyProvider({ copy, children }: StatusCopyProviderProps) {
+  return <StatusCopyContext.Provider value={copy}>{children}</StatusCopyContext.Provider>;
 }
 
 // What a disease written by bootstrap carries (status 'ai-draft'). It claims nothing about sources: such a page can have none yet.
@@ -44,23 +71,24 @@ export interface StatusProps {
   date?: string;
   compact?: boolean;
   /**
-   * Optional locale-aware overrides for the pill label and hover text. The shared
-   * `packages/ui` stays i18n-agnostic; consumers (e.g. the public site in Polish)
-   * pass translated strings, while the admin app uses the built-in English defaults.
+   * Optional overrides for the pill label and hover text, for a caller whose meaning the status's own copy does not fit. Translations for every status come from {@link StatusCopyProvider}; the admin app, which has no i18n, uses the built-in English defaults.
    */
   label?: string;
   text?: string;
 }
 
 export function Status({ status, date, compact = false, label, text }: StatusProps) {
+  const copy = useContext(StatusCopyContext);
   // A status this list does not know (the API returns whatever the row holds) gets the AI-draft pill: it is true of every page on the site and claims nothing more, where the old fallback said "Source-backed". Its dot and class are the AI-draft ones too, so an unknown value never borrows a colour.
   const known = Object.prototype.hasOwnProperty.call(STATUS_META, status);
-  const m = known ? STATUS_META[status] : AI_DRAFT;
-  const resolvedLabel = label ?? m.label;
-  const resolvedText = text ?? m.text;
+  const shown: StatusValue = known ? status : "ai-draft";
+  const m = STATUS_META[shown];
+  const provided = Object.prototype.hasOwnProperty.call(copy, shown) ? copy[shown] : undefined;
+  const resolvedLabel = label ?? provided?.label ?? m.label;
+  const resolvedText = text ?? provided?.text ?? m.text;
   return (
     <span
-      className={`status status--${known ? status : "ai-draft"}${compact ? " status--compact" : ""}`}
+      className={`status status--${shown}${compact ? " status--compact" : ""}`}
       title={resolvedText}
     >
       <span className="status__dot" style={{ background: m.dot }} aria-hidden />

@@ -9,6 +9,7 @@ import { PublicHeader } from "./components/PublicHeader";
 import { AppFooter } from "./components/AppFooter";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { TweaksPanel } from "./components/TweaksPanel";
+import { TranslatedStatusCopy } from "./components/TranslatedStatusCopy";
 import { routeContent } from "./views/routeContent";
 import { AccountProvider } from "./auth/AccountProvider";
 import { ViewAsProvider } from "./auth/ViewAsProvider";
@@ -38,7 +39,9 @@ export default function App() {
   return (
     <AccountProvider>
       <ViewAsProvider>
-        <AppShell />
+        <TranslatedStatusCopy>
+          <AppShell />
+        </TranslatedStatusCopy>
       </ViewAsProvider>
     </AccountProvider>
   );

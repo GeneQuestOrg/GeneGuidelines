@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { StatusValue } from "@gene-guidelines/ui";
+import { STATUS_VALUES, type StatusCopyMap, type StatusValue } from "@gene-guidelines/ui";
 import { ownValue } from "./ownValue";
 
 /** Props for the shared Status pill: the value that picks its dot, plus translated label and hover text. */
@@ -39,4 +39,34 @@ export function prStatusCopy(status: string, t: TFunction): StatusPillCopy {
     label: t(`common:prStatus.${key ?? "pending"}.label`),
     text: t(`common:prStatus.${key ?? "pending"}.text`),
   };
+}
+
+// Locale keys of the shared pill's own copy (common:uiStatus.*), one per status the pill knows.
+const UI_STATUS_KEYS: Readonly<Record<StatusValue, string>> = {
+  pending: "pending",
+  "ai-draft": "aiDraft",
+  "under-review": "underReview",
+  verified: "verified",
+  consensus: "consensus",
+  superseded: "superseded",
+  rejected: "rejected",
+  live: "live",
+};
+
+/** The i18n key prefix for a status's default copy, or null for a status the pill does not know. */
+export function uiStatusKey(status: string): string | null {
+  const key = ownValue(UI_STATUS_KEYS, status);
+  return key ? `common:uiStatus.${key}` : null;
+}
+
+/**
+ * The shared pill's copy for every status, in the page's language, for StatusCopyProvider. The pill's built-in text is English, and the callers that did not pass a label (the research run's "Live" pill, the component gallery) showed it on Polish pages. The pill's claims are unchanged: "verified" and "consensus" still read "Accepted", never "Verified".
+ */
+export function uiStatusCopy(t: TFunction): StatusCopyMap {
+  return Object.fromEntries(
+    STATUS_VALUES.map((status) => {
+      const prefix = uiStatusKey(status) as string;
+      return [status, { label: t(`${prefix}.label`), text: t(`${prefix}.text`) }];
+    }),
+  );
 }
