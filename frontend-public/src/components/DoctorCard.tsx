@@ -10,8 +10,10 @@ import {
   verifiedSpecialties,
   VALID_PUBMED_ROLES,
   doctorEvidenceLine,
+  doctorRoleText,
 } from "../utils/doctorLabels";
 import { DistancePill } from "./DistancePill";
+import { withCurrentLocale } from "../router/locale";
 
 export interface DoctorCardProps {
   readonly doctor: PublicDoctor;
@@ -44,7 +46,8 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
   // role vocabulary here is entirely PubMed-derived, so he was being shown as
   // "research leader" — a claim about a man with no papers. Where there is no
   // publication record, the card shows what we can actually stand behind instead:
-  // the official clinical position and who vouches for him.
+  // the official clinical position, from a public source. (It also showed
+  // "endorsements" here; none were real, and no organisation endorses anyone.)
   const ernCentres = doctor.ernCentres ?? [];
   // The hospital's own paediatric capability, from the EU register. Kept to the
   // paediatric list on purpose: "has a maxillofacial ward" and "has one for children"
@@ -52,12 +55,10 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
   const paediatricWards = doctor.facility?.paediatricCapabilities ?? [];
   const clinicalSignals = hasMeasuredPapers
     ? []
-    : [doctor.role, ...(doctor.endorsements ?? [])].filter(
-        (value): value is string => typeof value === "string" && value.trim().length > 0,
-      );
+    : [doctorRoleText(doctor.role, t)].filter((value) => value.length > 0);
   const reachText = reachabilityLabel(doctor.reachability ?? "unknown");
   const recencyBand = recencyBandOf(doctor);
-  const href = `/doctor/${doctor.slug}`;
+  const href = withCurrentLocale(`/doctor/${doctor.slug}`);
 
   return (
     <a
@@ -167,12 +168,15 @@ export function DoctorCard({ doctor, km, compact = false, onNav }: DoctorCardPro
                 {recencyLabel(recencyBand)}
               </span>
             ) : null}
-            <span className="tag tag--score">
-              PubMed <b>{doctor.score}</b>
-              <span className="doc__score-bar">
-                <i style={{ width: `${doctor.score}%` }} />
+            {/* Only a score the doctor finder computed; a curated entry has none. */}
+            {doctor.score != null ? (
+              <span className="tag tag--score">
+                PubMed <b>{doctor.score}</b>
+                <span className="doc__score-bar">
+                  <i style={{ width: `${doctor.score}%` }} />
+                </span>
               </span>
-            </span>
+            ) : null}
             {/* No "Cites guidelines" badge: the pipeline hardcodes that flag to
                 false (flows/doctor_finder/role_classifier.py), so it only ever
                 appeared on the six hand-written fixture doctors. */}

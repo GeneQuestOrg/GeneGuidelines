@@ -184,9 +184,34 @@ def test_review_publish_requires_reviewer(client: TestClient) -> None:
     assert resp.status_code == 422
 
 
+def _own_fd_document() -> None:
+    """A synthetic FD body with the paragraph PR-902's map inserts after. No seed ships one any more (the old one was an invented "living guideline"), so the test writes its own."""
+    from backend.content_db import get_connection
+
+    document = {
+        "slug": "fd",
+        "title": "Synthetic FD document",
+        "version": "test",
+        "lastUpdated": "2026-12-18",
+        "basedOn": "test fixture",
+        "status": "ai-draft",
+        "statusBy": None,
+        "sections": [
+            {"id": "surgery", "title": "Surgery", "paragraphs": [{"id": "sx-no", "text": "Synthetic paragraph.", "citations": []}]},
+        ],
+    }
+    # Only the body: the metadata row (version, section count) belongs to the seed other tests read.
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("UPDATE guideline_documents SET sections_json = %s WHERE disease_slug = 'fd'", (json.dumps(document),))
+    conn.commit()
+    conn.close()
+
+
 def test_review_publish_guideline_pr(client: TestClient) -> None:
     pr_id = "PR-902"
     assert client.get(f"/api/guideline-prs/{pr_id}").json()["status"] == "under-review"
+    _own_fd_document()
 
     resp = client.post(
         f"/api/pipeline/guideline-prs/{pr_id}/review",

@@ -52,7 +52,7 @@ export type DoctorSort = "best" | "distance" | "score" | "name" | "recency";
 export const PAGE_SIZE = 12;
 
 const SORTS: readonly DoctorSort[] = ["best", "distance", "score", "name", "recency"];
-const SOURCES: readonly SourceFilter[] = ["all", "pubmed", "parent", "consortium"];
+const SOURCES: readonly SourceFilter[] = ["all", "pubmed", "parent", "curated"];
 const ROLES: readonly PubmedRole[] = [
   "research_leader",
   "research_participant",
@@ -269,7 +269,10 @@ function byNameAsc(a: DoctorWithDistance, b: DoctorWithDistance): number {
 }
 
 function byScoreDesc(a: DoctorWithDistance, b: DoctorWithDistance): number {
-  if (b.score !== a.score) return b.score - a.score;
+  // An unscored entry (null: no finder run scored it) sorts after every scored one.
+  const scoreA = a.score ?? -1;
+  const scoreB = b.score ?? -1;
+  if (scoreB !== scoreA) return scoreB - scoreA;
   return byNameAsc(a, b);
 }
 

@@ -14,7 +14,7 @@ import { useDiseaseCatalog } from "../hooks/useDiseaseCatalog";
 import { useDoctor } from "../hooks/useDoctor";
 import { useRelatedTrials } from "../hooks/useRelatedTrials";
 import { addedViaOf } from "../utils/doctorFilters";
-import { doctorLocation, pubmedRoleLabel, tierForDisease } from "../utils/doctorLabels";
+import { doctorLocation, doctorRoleText, pubmedRoleLabel, tierForDisease } from "../utils/doctorLabels";
 import { haversineKm } from "../utils/geo";
 import {
   type LocalParentRec,
@@ -31,7 +31,7 @@ import "../styles/doctors.css";
 const PROVENANCE_KEY: Record<AddedVia, string | null> = {
   pubmed: "provenance.pubmed",
   parent: "provenance.parent",
-  consortium: "provenance.consortium",
+  curated: "provenance.curated",
   nil: null,
 };
 
@@ -125,6 +125,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
   const evidence = doctor.evidence;
   const provenanceKey = PROVENANCE_KEY[addedViaOf(doctor)];
   const idBadge = identityBadge(doctor.identityConfidence);
+  const roleText = doctorRoleText(doctor.role, t);
 
   const dataRecs = doctor.parentRecs ?? [];
   const dataRecCount = evidence?.parentRecCount ?? dataRecs.length;
@@ -153,7 +154,7 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
       <div className="dprofile__hero">
         <div className="dprofile__hero-top">
           <div>
-            {doctor.role ? <div className="dprofile__role">{doctor.role}</div> : null}
+            {roleText ? <div className="dprofile__role">{roleText}</div> : null}
             <h1 className="dprofile__name">{doctor.name}</h1>
             <div className="dprofile__spec">
               {doctor.specialty?.trim() ? (
@@ -193,16 +194,21 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
         {doctor.bio ? <p className="dprofile__bio">{doctor.bio}</p> : null}
 
         <div className="dprofile__score-row">
-          <div className="dprofile__score">
-            <div className="dprofile__score-label">{t("score.label")}</div>
-            <div className="dprofile__score-num">
-              {doctor.score}
-              <span>{t("score.outOf")}</span>
+          {/* Only a score the doctor finder computed. A curated entry has none, and a
+              hand-typed number (a surgeon with no PubMed record was shown 78/100) is
+              exactly the kind of invented finding this page must not show. */}
+          {doctor.score != null ? (
+            <div className="dprofile__score">
+              <div className="dprofile__score-label">{t("score.label")}</div>
+              <div className="dprofile__score-num">
+                {doctor.score}
+                <span>{t("score.outOf")}</span>
+              </div>
+              <div className="dprofile__score-meter" aria-hidden>
+                <i style={{ width: `${doctor.score}%` }} />
+              </div>
             </div>
-            <div className="dprofile__score-meter" aria-hidden>
-              <i style={{ width: `${doctor.score}%` }} />
-            </div>
-          </div>
+          ) : null}
           <div className="dprofile__role-tag">
             <div className="dprofile__score-label">{t("classification")}</div>
             <span className={`tag tag--role tag--${doctor.pubmedRole} tag--lg`}>{roleLabel}</span>
@@ -394,20 +400,6 @@ export function DoctorProfileView({ slug, userLoc, onNav }: DoctorProfileViewPro
           </ul>
         )}
         <AddRecForm doctorSlug={slug} account={account} onAdd={addRec} />
-      </Section>
-
-      <Section title={t("endorsements.title")} divider>
-        {doctor.endorsements.length === 0 ? (
-          <p className="d-panel-empty">{t("endorsements.empty")}</p>
-        ) : (
-          <div className="chip-row">
-            {doctor.endorsements.map((label) => (
-              <span key={label} className="chip chip--ok">
-                {label}
-              </span>
-            ))}
-          </div>
-        )}
       </Section>
 
       {evidence?.runsClinicalTrial ? (

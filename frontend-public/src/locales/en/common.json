@@ -205,6 +205,13 @@
       "trial": "Runs a clinical trial",
       "caseReport": "Case reports"
     },
+    "finderRole": {
+      "guidelineAuthor": "Guideline co-author",
+      "seniorInvestigator": "Senior investigator",
+      "activeContributor": "Active contributor",
+      "caseReporter": "Case report author",
+      "peripheral": "Occasional author"
+    },
     "locationNotListed": "Location not listed"
   },
   "doctorsQuery": {

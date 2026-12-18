@@ -8,7 +8,7 @@
   "provenance": {
     "pubmed": "PubMed",
     "parent": "Parent-added",
-    "consortium": "Consortium"
+    "curated": "Added by GeneQuest"
   },
   "identity": {
     "verifiedLabel": "Verified identity",
@@ -61,10 +61,6 @@
     "relationParent": "parent",
     "relationCarer": "carer",
     "localNote": "Saved on this device — will enter moderation once accounts launch."
-  },
-  "endorsements": {
-    "title": "Endorsements",
-    "empty": "No consortium endorsements listed."
   },
   "trials": {
     "title": "Related trials",

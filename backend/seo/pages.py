@@ -250,7 +250,7 @@ def _place(doc: PublicDoctorResponse) -> str:
 
 
 def doctors_for_disease(d: Disease, rows: list[dict[str, Any]], L: Labels, locale: str) -> Page:
-    doctors = sorted((x for x in map(public_doctor, rows) if x is not None), key=lambda x: (-x.score, x.name))
+    doctors = sorted((x for x in map(public_doctor, rows) if x is not None), key=lambda x: (-(x.score or 0), x.name))
     shown = doctors[:MAX_DOCTORS]
     items = "\n".join(
         f'<li><p class="ggp-q">{_a(f"/doctor/{x.slug}", x.name, locale)}</p>{_p(" · ".join(y for y in (x.specialty, _place(x)) if y))}</li>' for x in shown

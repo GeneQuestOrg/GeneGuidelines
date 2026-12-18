@@ -70,7 +70,7 @@ function buildPopupHtml(
       <div class="map-popup__inst">${esc(practice.city)}, ${esc(d.country)}</div>
       <div class="map-popup__foot">
         <span class="tag tag--role tag--${esc(validatedRole)}">${esc(roleLabel)}</span>
-        <span class="tag tag--score">PubMed <b>${esc(String(d.score))}</b></span>
+        ${d.score != null ? `<span class="tag tag--score">PubMed <b>${esc(String(d.score))}</b></span>` : ""}
         ${dist}
       </div>
     </div>`;

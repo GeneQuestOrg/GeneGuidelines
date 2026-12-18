@@ -8,7 +8,7 @@
   "provenance": {
     "pubmed": "PubMed",
     "parent": "Dodane przez rodziców",
-    "consortium": "Konsorcjum"
+    "curated": "Dodane przez GeneQuest"
   },
   "identity": {
     "verifiedLabel": "Zweryfikowana tożsamość",
@@ -65,10 +65,6 @@
     "relationParent": "rodzic",
     "relationCarer": "opiekun",
     "localNote": "Zapisane na tym urządzeniu — trafi do moderacji, gdy uruchomimy konta."
-  },
-  "endorsements": {
-    "title": "Wyróżnienia",
-    "empty": "Brak wyróżnień od konsorcjów."
   },
   "trials": {
     "title": "Powiązane badania kliniczne",

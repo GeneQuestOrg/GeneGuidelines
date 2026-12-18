@@ -132,7 +132,7 @@ def _article_type_from_pub_types(pub_types: list[str]) -> str:
         One of 'guideline', 'review', 'case_report', or 'original'.
     """
     normalised = [t.lower() for t in pub_types]
-    if any("guideline" in t for t in normalised):
+    if any("guideline" in t or "consensus statement" in t or "consensus development conference" in t for t in normalised):
         return "guideline"
     if any("review" in t for t in normalised) or any("meta-analysis" in t for t in normalised):
         return "review"

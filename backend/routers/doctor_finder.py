@@ -171,13 +171,15 @@ def _emit(event_queue: Queue, payload: dict) -> None:
         event_queue.put(payload)
 
 
-def _resolve_disease_gene(disease_name: str) -> str:
+def _resolve_disease_gene(disease_name: str, *, catalog_slug: str = "") -> str:
     """Best-effort causative gene symbol for a disease, read from the content catalog row.
 
     Ultra-rare diseases often have ~0 PubMed hits by name, so the gene is the real handle
     on the expert literature (df-1 OR's it into the esearch query). Returns "" when the
     disease can't be resolved to a catalog slug or the row carries no gene — the search
     then degrades gracefully to disease name + aliases.
+
+    A ``catalog_slug`` the caller already knows (the bootstrap sets it on the run) wins over guessing from the name: the guess once turned FOP into fd and searched the wrong gene.
     """
     name = (disease_name or "").strip()
     if not name:
@@ -189,7 +191,7 @@ def _resolve_disease_gene(disease_name: str) -> str:
         from content_db import get_disease_by_slug  # type: ignore[no-redef]
         from doctor_catalog import catalog_slug_for_finder_input  # type: ignore[no-redef]
     try:
-        slug = catalog_slug_for_finder_input(name)
+        slug = (catalog_slug or "").strip().lower() or catalog_slug_for_finder_input(name)
         if not slug:
             return ""
         disease = get_disease_by_slug(slug)
@@ -253,7 +255,10 @@ async def _execute_doctor_finder(
         # still return the authors who publish on the gene. Empty gene degrades to name+aliases.
         gene_in = str(ctx_dict.get("gene") or "").strip()
         if not gene_in:
-            resolved_gene = _resolve_disease_gene(str(ctx_dict.get("disease_name") or ""))
+            resolved_gene = _resolve_disease_gene(
+                str(ctx_dict.get("disease_name") or ""),
+                catalog_slug=str(store.get("catalog_slug") or ""),
+            )
             if resolved_gene:
                 ctx_dict["gene"] = resolved_gene
                 gene_in = resolved_gene

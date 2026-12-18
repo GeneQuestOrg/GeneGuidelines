@@ -29,8 +29,11 @@ import pathlib
 # PMID -> what PubMed says, checked against esummary on 2026-09-07.
 # Add an entry only after running the validation script and reading the result.
 VERIFIED: dict[str, str] = {
-    # Appelman-Dijkstra N is a listed author of the 2019 best-practice consensus.
-    "31196103": "Best practice management guidelines for fibrous dysplasia/McCune-Albright syndrome",
+    # Appelman-Dijkstra N is the 3rd of 21 authors of the 2019 best-practice consensus (Javaid MK first, Collins MT last; re-checked 2026-12-18).
+    "31196103": (
+        "Best practice management guidelines for fibrous dysplasia/McCune-Albright syndrome: "
+        "a consensus statement from the FD/MAS international consortium."
+    ),
     # Riminucci M (last, 18/18) and Hsiao EC (17/18) both authored this 2025 review;
     # it also sits on the FD shelf, so the citation and the guideline agree.
     "40781626": (
@@ -127,8 +130,8 @@ def test_a_doctor_without_publications_carries_no_research_role() -> None:
     """PubMed roles describe a publication record. Applied to someone with none they
     are simply false — and the person it hit hardest was the surgeon a family most
     needs to find, shown as a "research leader" with zero papers. Their standing is
-    real, it just is not of this kind, so it is carried by the clinical signals
-    (official post, patient-organisation endorsement) instead.
+    real, it just is not of this kind, so it is carried by the clinical signal
+    (the official post, from a public source) instead.
     """
     data = json.loads(_SEED.read_text(encoding="utf-8"))
     rows = data.get("doctors", data) if isinstance(data, dict) else data

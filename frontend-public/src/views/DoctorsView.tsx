@@ -232,7 +232,7 @@ export function DoctorsView({ search, onNav }: DoctorsViewProps) {
     { value: "all", label: t("sourceFilters.all") },
     { value: "pubmed", label: t("sourceFilters.pubmed") },
     { value: "parent", label: t("sourceFilters.parent") },
-    { value: "consortium", label: t("sourceFilters.consortium") },
+    { value: "curated", label: t("sourceFilters.curated") },
   ];
 
   const sortOptions: readonly { value: string; label: string }[] = [

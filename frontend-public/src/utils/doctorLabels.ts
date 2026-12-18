@@ -153,6 +153,25 @@ export function specialtySourceBadge(source: SpecialtySource): string {
   }
 }
 
+// The doctor finder's research-role codes (backend/flows/doctor_finder/role_classifier.py). Shown raw they read as "active_contributor" on the profile, in both languages.
+const FINDER_ROLE_KEYS: Readonly<Record<string, string>> = {
+  guideline_author: "doctorLabels.finderRole.guidelineAuthor",
+  senior_investigator: "doctorLabels.finderRole.seniorInvestigator",
+  active_contributor: "doctorLabels.finderRole.activeContributor",
+  case_reporter: "doctorLabels.finderRole.caseReporter",
+  peripheral: "doctorLabels.finderRole.peripheral",
+};
+
+/**
+ * Display text for `doctor.role`: a finder role code becomes its translated label, a curated role (an official post such as "National Consultant in maxillofacial surgery") is shown as written. `t` must resolve `common:`-prefixed keys.
+ */
+export function doctorRoleText(role: string | null | undefined, t: (key: string) => string): string {
+  const trimmed = (role ?? "").trim();
+  if (!trimmed) return "";
+  const key = FINDER_ROLE_KEYS[trimmed];
+  return key ? t(`common:${key}`) : trimmed;
+}
+
 export function reachabilityLabel(r: Reachability): string {
   switch (r) {
     case "sees_patients":

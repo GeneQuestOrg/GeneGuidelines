@@ -13,10 +13,13 @@ const bySlug = (slug: string): PublicDoctor => {
 
 describe("tierForDisease", () => {
   it("returns the per-disease tier when the experience map has the slug", () => {
-    const dowgierd = bySlug("dowgierd");
-    expect(dowgierd.experienceByDisease).toMatchObject({ mas: "research_participant" });
-    expect(tierForDisease(dowgierd, "mas")).toBe("research_participant");
-    expect(tierForDisease(dowgierd, "fd")).toBe("research_leader");
+    const doctor: PublicDoctor = {
+      ...bySlug("dowgierd"),
+      pubmedRole: "research_leader",
+      experienceByDisease: { mas: "research_participant" },
+    };
+    expect(tierForDisease(doctor, "mas")).toBe("research_participant");
+    expect(tierForDisease(doctor, "fd")).toBe("research_leader");
   });
 
   it("falls back to the global pubmedRole when the slug is absent from the map", () => {

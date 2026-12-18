@@ -116,14 +116,13 @@ def test_guideline_meta_missing_404(client: TestClient) -> None:
     assert client.get("/api/diseases/unknown-slug-xyz/guideline").status_code == 404
 
 
-def test_guideline_document_fd(client: TestClient) -> None:
-    resp = client.get("/api/diseases/fd/guideline/document")
-    assert resp.status_code == 200
-    doc = resp.json()
-    assert doc["slug"] == "fd"
-    assert doc["title"]
-    assert len(doc["sections"]) >= 1
-    assert doc["sections"][0]["paragraphs"][0]["id"]
+def test_no_guideline_body_ships_with_the_code() -> None:
+    """A new database gets no guideline body from the code: the seed that used to fill one described an invented "living guideline" (approved update PRs, a reviewer network, a denosumab schedule from a made-up change request). Bodies come from runs."""
+    from pathlib import Path
+
+    from backend import content_db
+
+    assert not Path(content_db.GUIDELINE_BODIES_PATH).exists()
 
 
 def test_guideline_document_missing_404(client: TestClient) -> None:

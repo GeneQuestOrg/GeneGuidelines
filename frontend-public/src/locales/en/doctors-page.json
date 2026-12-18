@@ -52,7 +52,7 @@
     "all": "All sources",
     "pubmed": "PubMed",
     "parent": "Parent-added",
-    "consortium": "Consortium"
+    "curated": "Added by GeneQuest"
   },
   "recencyFilters": {
     "any": "Any time",

@@ -41,7 +41,8 @@ export function isWorkflowDoctorSource(source: string | undefined): boolean {
 /** Per-disease experience tier — same vocabulary as the global pubmedRole. */
 export type DoctorTier = PubmedRole;
 
-export type AddedVia = "pubmed" | "parent" | "consortium" | "nil";
+/** "curated" = added by hand by the GeneQuest team. No consortium or organisation adds or endorses anyone. */
+export type AddedVia = "pubmed" | "parent" | "curated" | "nil";
 
 /** "Is this person on top of the disease now" band, derived from newest publication year. */
 export type RecencyBand = "active_2y" | "active_5y" | "older" | "unknown";
@@ -139,7 +140,8 @@ export interface PublicDoctor {
   readonly lng: number | null;
   readonly diseases: readonly string[];
   readonly pubmedRole: PubmedRole;
-  readonly score: number;
+  /** The doctor finder's computed PubMed score; null when no run scored this person (render nothing). */
+  readonly score: number | null;
   /**
    * Publication metrics, ONLY when they were actually measured.
    *
@@ -175,6 +177,7 @@ export interface PublicDoctor {
   readonly facility?: DoctorFacility | null;
   readonly bio: string;
   readonly publicSource: string;
+  /** Always empty: nobody endorses doctors here. Kept for API compatibility; not rendered. */
   readonly endorsements: readonly string[];
   readonly contact: string;
   readonly source?: string;

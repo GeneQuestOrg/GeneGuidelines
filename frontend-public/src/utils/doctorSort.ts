@@ -32,6 +32,6 @@ export function sortDoctorsByDistanceThenScore(
     if (b.km != null) {
       return 1;
     }
-    return b.score - a.score;
+    return (b.score ?? -1) - (a.score ?? -1);
   });
 }

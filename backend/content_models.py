@@ -314,7 +314,8 @@ class PublicDoctorResponse(BaseModel):
         "case_study_author",
         "unknown",
     ]
-    score: int = Field(ge=0, le=100)
+    # The doctor-finder's computed PubMed score, or None when no run scored this person. Curated rows used to carry hand-typed scores (one surgeon with no PubMed record at all was shown as "PubMed 78/100"); a number nobody computed is not shown.
+    score: int | None = Field(default=None, ge=0, le=100)
     # Optional because "nobody measured this" is a real state. Seeded records used to
     # carry invented figures — one real scientist was published as having 19
     # first/last-author papers, a number no one counted — and the profile rendered
@@ -335,6 +336,7 @@ class PublicDoctorResponse(BaseModel):
     facility: DoctorFacilityResponse | None = None
     bio: str = ""
     publicSource: str = ""
+    # Kept for API compatibility and always empty: no organisation has endorsed any doctor in this directory, and the curated rows that listed "FDMAS Alliance" or "International FD/MAS Consortium" here were invented. The public site no longer renders the field.
     endorsements: list[str] = Field(default_factory=list)
     contact: str = "form"
     source: str = "content_seed"
@@ -354,7 +356,8 @@ class PublicDoctorResponse(BaseModel):
     # api path never 500s while data catches up).
     practices: list[PracticeResponse] = Field(default_factory=list)
     experienceByDisease: dict[str, DoctorTier] = Field(default_factory=dict)
-    addedVia: Literal["pubmed", "parent", "consortium", "nil"] = "pubmed"
+    # How the entry got here: found by the PubMed doctor finder, sent by a family (moderated), or added by hand by the GeneQuest team ("curated"). There used to be a "consortium" value; no consortium or organisation has added or endorsed anyone.
+    addedVia: Literal["pubmed", "parent", "curated", "nil"] = "pubmed"
     rodo: RodoResponse | None = None
     parentRecs: list[ParentRecResponse] = Field(default_factory=list)
     reviewStatus: Literal["pending"] | None = None

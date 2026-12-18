@@ -14,8 +14,9 @@ log = logging.getLogger(__name__)
 def _classify_article_type(publication_types: list[str]) -> str:
     """Return the highest-priority article type for the given PubMed publication types."""
     lowered = [t.lower() for t in publication_types]
+    # PubMed types the 2019 FD/MAS consensus (PMID 31196103) "Consensus Statement", not "Guideline": without that term its authors were never counted as guideline / consensus co-authors.
     for t in lowered:
-        if "guideline" in t or "consensus development conference" in t:
+        if "guideline" in t or "consensus development conference" in t or "consensus statement" in t:
             return "guideline"
     for t in lowered:
         if "review" in t:

@@ -12,7 +12,7 @@ export function addedViaOf(doctor: { addedVia?: AddedVia }): AddedVia {
   return doctor.addedVia ?? "pubmed";
 }
 
-export type SourceFilter = "all" | "pubmed" | "parent" | "consortium";
+export type SourceFilter = "all" | "pubmed" | "parent" | "curated";
 
 export interface DoctorFilterCriteria {
   /** Disease slug to filter by, or null/undefined to show every doctor. */

@@ -94,12 +94,16 @@ def test_get_doctors_merges_seed_and_finder(monkeypatch) -> None:
     assert "krzysztofdowgierd.pl" in merged["publicSource"] or "WSSD" in merged["publicSource"]
     # draft9 directory fields from the curated seed survive the merge (finder hit omits them).
     assert len(merged["practices"]) == 2
-    assert len(merged["parentRecs"]) == 1
+    # The seed carries no recommendation: the one it had was never submitted by anyone.
+    assert merged["parentRecs"] == []
     assert merged["rodo"]["status"] == "published_optout"
+    assert not merged["rodo"].get("emailSent")
+    # Curated name with an honorific ("Dr hab. …") is kept over the finder's.
+    assert merged["name"] == "Dr hab. Krzysztof Dowgierd"
     # The per-disease tier uses PubMed role words, and this doctor has no PubMed
-    # record at all — he is known from an official consultant post and a patient
-    # organisation, not from papers. "unknown" is the honest tier; his standing is
-    # carried by the clinical signals the card shows instead.
+    # record at all — he is known from an official consultant post, not from
+    # papers. "unknown" is the honest tier; his standing is carried by the
+    # clinical signal the card shows instead.
     assert merged["experienceByDisease"]["mas"] == "unknown"
 
 

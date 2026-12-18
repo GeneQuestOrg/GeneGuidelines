@@ -59,7 +59,7 @@ def _curated_surgeon_row() -> dict:
         **row,
         "specialty": "Oral and maxillofacial surgery",
         "institution": "Children's Hospital",
-        "addedVia": "consortium",
+        "addedVia": "curated",
         "source": "content_seed",
     }
 

@@ -213,6 +213,13 @@
       "trial": "Prowadzi badanie kliniczne",
       "caseReport": "Opisy przypadków"
     },
+    "finderRole": {
+      "guidelineAuthor": "Współautor wytycznych",
+      "seniorInvestigator": "Doświadczony badacz",
+      "activeContributor": "Aktywny autor publikacji",
+      "caseReporter": "Autor opisu przypadku",
+      "peripheral": "Autor pojedynczych prac"
+    },
     "locationNotListed": "Lokalizacja nieznana"
   },
   "doctorsQuery": {

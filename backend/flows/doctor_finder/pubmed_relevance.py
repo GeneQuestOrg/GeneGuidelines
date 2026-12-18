@@ -139,7 +139,7 @@ def _is_review_pub_type(publication_types: list[str]) -> bool:
     many diseases in their abstract lead. Guidelines / consensus statements are
     high-signal and explicitly NOT treated as reviews here (they earn lead-match)."""
     lowered = [str(t).lower() for t in (publication_types or [])]
-    if any("guideline" in t or "consensus development conference" in t for t in lowered):
+    if any("guideline" in t or "consensus development conference" in t or "consensus statement" in t for t in lowered):
         return False
     return any(
         "review" in t or "meta-analysis" in t or "systematic review" in t

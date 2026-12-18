@@ -35,18 +35,34 @@ describe("filterDoctors", () => {
   });
 
   it("filters by source, treating missing addedVia as pubmed", () => {
-    // dowgierd has addedVia: "pubmed" explicitly; allecou has none (fallback → pubmed).
-    const pubmed = filterDoctors(rows, { source: "pubmed" });
-    expect(slugs(pubmed)).toContain("dowgierd");
-    expect(slugs(pubmed)).toContain("allecou");
+    // Every fixture row is curated by hand; none was found by the PubMed finder.
+    const curated = filterDoctors(rows, { source: "curated" });
+    expect(slugs(curated)).toContain("dowgierd");
+    expect(slugs(curated)).toContain("allecou");
+    expect(filterDoctors(rows, { source: "pubmed" })).toHaveLength(0);
+    const legacy: DoctorWithDistance = {
+      ...(PUBLIC_DOCTORS[0] as PublicDoctor),
+      slug: "legacy",
+      km: null,
+      addedVia: undefined,
+    };
+    expect(slugs(filterDoctors([legacy], { source: "pubmed" }))).toEqual(["legacy"]);
     // No fixture is parent-added, so the parent source yields nothing.
     expect(filterDoctors(rows, { source: "parent" })).toHaveLength(0);
   });
 
   it("keeps only doctors with a parent signal when parentOnly is set", () => {
-    const result = filterDoctors(rows, { parentOnly: true });
-    // dowgierd is the only fixture with a parentRec.
-    expect(slugs(result)).toEqual(["dowgierd"]);
+    // No fixture carries a recommendation (the one that did was never submitted by anyone).
+    expect(filterDoctors(rows, { parentOnly: true })).toHaveLength(0);
+    const base = PUBLIC_DOCTORS[0] as PublicDoctor;
+    const recommended: DoctorWithDistance = {
+      ...base,
+      slug: "recommended",
+      km: null,
+      parentRecs: [{ text: "A family's moderated recommendation.", by: "parent", region: "", date: "2026-12-01" }],
+    };
+    const result = filterDoctors([...rows, recommended], { parentOnly: true });
+    expect(slugs(result)).toEqual(["recommended"]);
   });
 
   it("ignores maxKm for rows without a known distance", () => {

@@ -56,6 +56,8 @@ _CONTENT_DOCTORS_CACHE: list[dict[str, Any]] | None = None
 # DOC-5 approved contributions, cached per process alongside the finder index.
 _APPROVED_SUBMISSIONS_CACHE: list[dict[str, Any]] | None = None
 _APPROVED_RECS_BY_SLUG_CACHE: dict[str, list[dict[str, Any]]] | None = None
+# Profile slugs folded into another profile by the cross-disease same-person pass (old slug -> surviving slug), so a shared /doctor/<old-slug> link keeps resolving. Rebuilt with the directory.
+_MERGED_SLUG_ALIASES: dict[str, str] = {}
 _CATALOG_CACHE_LOCK = threading.RLock()
 
 
@@ -285,8 +287,9 @@ _ROLE_PRECEDENCE: dict[str, int] = {
     "unknown": 3,
 }
 
+# Repeated honorifics, including the Polish "dr hab." and the Dutch "Prof. dr.": a curated "Dr hab. Krzysztof Dowgierd" must still match a PubMed "Krzysztof Dowgierd".
 _NAME_PREFIX_RE = re.compile(
-    r"^(prof\.?|professor|dr\.?|doctor|md|phd|msc|mgr)\s+",
+    r"^(?:(?:prof|professor|dr|doctor|md|phd|msc|mgr)\.?\s+(?:hab\.?\s+)?)+",
     re.I,
 )
 
@@ -451,18 +454,23 @@ def _merge_public_doctor_rows(
                 if t and t not in endorsements:
                     endorsements.append(t)
 
+    # Split on the join separator before deduping: the directory self-merges a profile once per disease, and joining whole strings grew "lumc.nl · lumc.nl · PubMed · Doctor Finder · lumc.nl · …" on live profiles.
     ps_parts: list[str] = []
-    for p in (str(seed.get("publicSource") or "").strip(), str(finder.get("publicSource") or "").strip()):
-        if p and p not in ps_parts:
-            ps_parts.append(p)
-    public_source = " · ".join(ps_parts) if ps_parts else str(finder.get("publicSource") or "")
+    for whole in (str(seed.get("publicSource") or ""), str(finder.get("publicSource") or "")):
+        for p in (part.strip() for part in whole.split(" · ")):
+            if p and p not in ps_parts:
+                ps_parts.append(p)
+    public_source = " · ".join(ps_parts)
 
-    score = max(int(seed.get("score") or 0), int(finder.get("score") or 0))
+    # Only a score the finder computed; None when neither side has one (a curated row carries no score — the hand-typed ones were invented).
+    computed_scores = [int(v) for v in (seed.get("score"), finder.get("score")) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    score = max(computed_scores) if computed_scores else None
     # Curated seed specialty WINS: the finder has no verified clinical-specialty source (Phase 0
     # leaves its ``specialty`` empty), so a name-matched finder hit must never overwrite a
     # hand-curated clinical specialty (regression: Riminucci/Appelman-Dijkstra lost theirs).
     specialty = str(seed.get("specialty") or finder.get("specialty") or "")
-    role = str(finder.get("role") or seed.get("role") or "")
+    # A curated role (an official post, checked against a public source) wins over the finder's research-role code ("active_contributor"), which the public site translates when it is all there is.
+    role = str(seed.get("role") or finder.get("role") or "")
 
     # draft9 directory fields: seed (curated) wins, finder fills gaps. parentRecs/rodo only
     # come from the curated seed today; experienceByDisease merges per-disease (seed overrides).
@@ -833,14 +841,9 @@ def _submission_to_public_doctor(submission: Any) -> dict[str, Any]:
         "pubmedRole": "unknown",
         "experienceByDisease": {d: "unknown" for d in diseases},
         "addedVia": "parent",
-        "score": 0,
-        "evidence": {
-            "firstOrLastAuthorPapers": 0,
-            "reviewPapers": 0,
-            "citesRecentGuidelines": False,
-            "activeLast2y": False,
-            "guidelineOrConsensusCoauthor": False,
-        },
+        # Nobody scored or counted anything for a family's submission: no score and no evidence block, rather than zeros the profile would show as findings.
+        "score": None,
+        "evidence": None,
         "publications": [],
         "bio": str(getattr(submission, "note", "") or ""),
         "publicSource": "Family submission",
@@ -894,13 +897,15 @@ def _disease_slug_for_name(disease_name: str) -> str | None:
     lowered = disease_name.strip().lower()
     if not lowered:
         return None
+    # Whole words only, and no bare "dysplasia": substring matching sent "Fibrodysplasia Ossificans Progressiva" to fd, so the FOP doctor search ran on the FD gene (GNAS) and filled the FOP directory with FD/MAS experts and GNAS oncologists. It also sent every other "…dysplasia" to fd and "mastocytosis" to mas.
     aliases = {
-        "fd": ("fibrous dysplasia", "fd", "dysplasia"),
+        "fd": ("fibrous dysplasia", "fd"),
         "mas": ("mccune", "mc cune", "albright", "mas"),
         "noonan": ("noonan",),
     }
+    padded = f" {' '.join(_TOKEN_RE.findall(lowered))} "
     for slug, parts in aliases.items():
-        if any(part in lowered for part in parts):
+        if any(f" {part} " in padded for part in parts):
             return slug
 
     compact = lowered.replace(" ", "-").replace("/", "-")
@@ -1208,9 +1213,86 @@ def _merge_global_doctor_entries(a: dict[str, Any], b: dict[str, Any]) -> dict[s
     return _merge_public_doctor_rows(a, b, disease_slug="")
 
 
+def _pmids_of(row: dict[str, Any]) -> set[str]:
+    return {
+        str(p.get("pmid") or "").strip()
+        for p in (row.get("publications") or [])
+        if isinstance(p, dict) and str(p.get("pmid") or "").strip()
+    }
+
+
+def _survivor_rank(row: dict[str, Any]) -> tuple[int, int, int]:
+    """Which of two same-person profiles keeps its slug (and, in the merge, its name, role and curated fields): a hand-curated one, else an ORCID-keyed one, else the one with the longer publication record."""
+    return (
+        1 if str(row.get("addedVia") or "") == "curated" else 0,
+        1 if str(row.get("slug") or "").startswith("orcid-") else 0,
+        len(_pmids_of(row)),
+    )
+
+
+def _collapse_same_person_across_diseases(
+    rows: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """Fold profiles that are one person found under different diseases under different slugs.
+
+    PubMed splits one author into several clusters (ORCID-keyed, initials-keyed), and which cluster comes first differs per disease, so the per-disease merge can give the same person a different slug under each disease. The directory then listed Alison Boyce twice: ``orcid-0000-0003-2987-3887`` under FD and ``boyce-a-us`` under MAS. The global merge matched identical slugs only.
+
+    Two rows are folded only when all three hold: the same first + last name (``_loose_name_key``), no conflicting known country (``_country_bucket``), and at least one PMID in common. Same name and same paper is the same author; the name alone is not, which is why the shared paper is required.
+
+    Returns the folded rows (input order kept, survivors in place of the first member) and the map of folded-away slug -> surviving slug.
+    """
+    groups: dict[str, list[int]] = {}
+    for i, row in enumerate(rows):
+        loose = _loose_name_key(str(row.get("name") or ""))
+        if loose and _pmids_of(row):
+            groups.setdefault(loose, []).append(i)
+
+    absorbed: dict[int, int] = {}  # row index -> index of the row it was folded into
+    merged_rows: dict[int, dict[str, Any]] = {}
+    aliases: dict[str, str] = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        clusters: list[list[int]] = []
+        for i in members:
+            row = rows[i]
+            country = _country_bucket(str(row.get("country") or ""))
+            pmids = _pmids_of(row)
+            home = None
+            for cluster in clusters:
+                c_countries = {_country_bucket(str(rows[j].get("country") or "")) for j in cluster} - {""}
+                if country and c_countries and country not in c_countries:
+                    continue
+                if any(pmids & _pmids_of(rows[j]) for j in cluster):
+                    home = cluster
+                    break
+            if home is None:
+                clusters.append([i])
+            else:
+                home.append(i)
+        for cluster in clusters:
+            if len(cluster) < 2:
+                continue
+            ordered = sorted(cluster, key=lambda j: _survivor_rank(rows[j]), reverse=True)
+            survivor = rows[ordered[0]]
+            for j in ordered[1:]:
+                survivor = _merge_public_doctor_rows(survivor, rows[j], disease_slug="")
+            first = min(cluster)
+            merged_rows[first] = survivor
+            keep_slug = str(survivor.get("slug") or "")
+            for j in cluster:
+                old = str(rows[j].get("slug") or "")
+                if old and old != keep_slug:
+                    aliases[old] = keep_slug
+                if j != first:
+                    absorbed[j] = first
+    out = [merged_rows.get(i, row) for i, row in enumerate(rows) if i not in absorbed]
+    return out, aliases
+
+
 def list_all_doctors() -> list[dict[str, Any]]:
     """All doctors: seed file + per-disease doctor_finder merge, deduped by slug."""
-    global _ALL_DOCTORS_CACHE, _ALL_DOCTORS_CACHE_VERSION
+    global _ALL_DOCTORS_CACHE, _ALL_DOCTORS_CACHE_VERSION, _MERGED_SLUG_ALIASES
     try:
         from .doctor_finder_store import finder_results_version_key
     except ImportError:
@@ -1263,6 +1345,10 @@ def list_all_doctors() -> list[dict[str, Any]]:
                 else:
                     by_slug[key] = _merge_global_doctor_entries(by_slug[key], doc)
 
+        folded, aliases = _collapse_same_person_across_diseases(list(by_slug.values()))
+        by_slug = {str(doc.get("slug") or "").strip().lower(): doc for doc in folded}
+        _MERGED_SLUG_ALIASES = aliases
+
         # DOC-5: ensure every approved parent-added doctor appears (even one with
         # no disease slug, which no per-disease pass would have surfaced).
         approved_subs, _recs = _load_approved_contributions()
@@ -1297,4 +1383,12 @@ def get_doctor_by_slug(slug: str) -> dict[str, Any] | None:
     trimmed = slug.strip().lower()
     if not trimmed:
         return None
-    return next((doc for doc in list_all_doctors() if doc.get("slug") == trimmed), None)
+    directory = list_all_doctors()
+    found = next((doc for doc in directory if doc.get("slug") == trimmed), None)
+    if found is not None:
+        return found
+    # A profile folded into another one (same person found under another disease) still answers at its old URL.
+    survivor = _MERGED_SLUG_ALIASES.get(trimmed)
+    if survivor:
+        return next((doc for doc in directory if doc.get("slug") == survivor), None)
+    return None

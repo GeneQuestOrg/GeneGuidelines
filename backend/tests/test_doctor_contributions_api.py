@@ -444,4 +444,7 @@ def test_approved_parent_rec_lands_in_parent_recs_with_count(
     from backend.content_models import PublicDoctorResponse
 
     validated = PublicDoctorResponse.model_validate(match)
-    assert validated.evidence.parentRecCount == 1
+    assert len(validated.parentRecs) == 1
+    # Nobody counted papers or computed a score for a family's submission.
+    assert validated.evidence is None
+    assert validated.score is None

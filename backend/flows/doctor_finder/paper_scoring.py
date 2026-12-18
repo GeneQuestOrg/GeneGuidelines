@@ -74,7 +74,7 @@ class PaperEvidence:
 def _classify_pub_type(publication_types: list[str]) -> str:
     """Highest-priority article type (mirrors author_aggregator._classify_article_type)."""
     lowered = [str(t).lower() for t in (publication_types or [])]
-    if any("guideline" in t or "consensus development conference" in t for t in lowered):
+    if any("guideline" in t or "consensus development conference" in t or "consensus statement" in t for t in lowered):
         return "guideline"
     if any("review" in t for t in lowered):
         return "review"
