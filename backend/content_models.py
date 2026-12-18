@@ -381,9 +381,11 @@ class PublicDoctorResponse(BaseModel):
     # NOT a review date — nobody has checked these entries (ADR 008).
     dataAsOf: str | None = None
     # Author-identity disambiguation confidence for doctor_finder rows: "high"
-    # (ORCID, or curated-seed match), "medium" (PubMed author-id / consistent
-    # name cluster), "low" (initials-only / collision-shaped). None for plain
-    # curated seed rows. Drives an honest "ORCID-verified" vs "name-matched" badge.
+    # (an ORCID on the papers, or a row merged with a hand-added seed entry), "medium"
+    # (PubMed author-id / consistent name cluster), "low" (initials-only /
+    # collision-shaped). None for plain curated seed rows. Nobody checks identity: the
+    # public site names what "high" rests on (papers linked by ORCID, or an entry added
+    # by hand from a public source) and never calls it verified.
     identityConfidence: Literal["high", "medium", "low"] | None = None
     # draft9 directory fields (populated for real in later items; safe empty defaults so the
     # api path never 500s while data catches up).

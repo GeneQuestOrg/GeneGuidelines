@@ -15,7 +15,7 @@ try:
     from .content_db import get_disease_by_slug, list_diseases_catalog, normalize_disease_slug
     from .doctor_axis import clinical_entries
     from .doctor_removals import without_removed
-    from .doctor_geo_coords import coords_for_city_country, resolve_location
+    from .doctor_geo_coords import coords_for_city_country, normalize_country_iso2, resolve_location
     from .doctor_scope import derive_scope
     from .ern_membership import memberships_for
     from .facility_lookup import capability_for as facility_capability_for
@@ -24,7 +24,7 @@ except ImportError:
     from content_db import get_disease_by_slug, list_diseases_catalog, normalize_disease_slug
     from doctor_axis import clinical_entries
     from doctor_removals import without_removed
-    from doctor_geo_coords import coords_for_city_country, resolve_location
+    from doctor_geo_coords import coords_for_city_country, normalize_country_iso2, resolve_location
     from doctor_scope import derive_scope
     from ern_membership import memberships_for
     from facility_lookup import capability_for as facility_capability_for
@@ -376,7 +376,10 @@ _IDENTITY_RANK_CONF: dict[int, str] = {0: "low", 1: "medium", 2: "high"}
 
 
 def _identity_conf_rank_of_row(row: dict[str, Any]) -> int:
-    """Rank a public-doctor row's identity confidence (curated seed counts as verified)."""
+    """Rank a public-doctor row's identity confidence.
+
+    A curated seed row (and a family submission, which carries the same ``source``) ranks "high": a person put the entry in by hand, so it is one named person. That is not an identity check, and the papers a name-matched finder row brings along are not checked against it; the public site therefore labels "high" by how the entry was made (frontend-public identityBadgeOf / curatedProvenance), never as "verified".
+    """
     if str(row.get("source") or "") == "content_seed":
         return _IDENTITY_CONF_RANK["high"]
     return _IDENTITY_CONF_RANK.get(str(row.get("identityConfidence") or "low"), 0)
@@ -576,7 +579,32 @@ def _merge_public_doctor_rows(
     }
 
 
+def _identity_country(value: Any) -> str:
+    """ISO-2 country of a row for identity checks, or "" when unknown ("—", empty, unparseable)."""
+    text = str(value or "").strip()
+    if not text or text == "—":
+        return ""
+    return normalize_country_iso2(text) or ""
+
+
+def _seed_and_finder_agree(seed: dict[str, Any], finder: dict[str, Any]) -> bool:
+    """Whether a curated seed and a finder row with the same name are the same person.
+
+    The merge hands the finder row's PubMed papers to the curated profile, so a name alone is not enough: two people can share one. They must not name different countries, and must either name the same country or share a paper (the test the cross-disease fold uses: same name and same paper is the same author). A US state abbreviation in the finder's country field ("MD", the geo step's artifact) counts as the US when the seed is in the US, and as unknown otherwise.
+    """
+    seed_country = _identity_country(seed.get("country"))
+    finder_raw = str(finder.get("country") or "").strip().upper()
+    if finder_raw in _US_STATE_ABBREVS:
+        finder_country = "US" if seed_country == "US" else ""
+    else:
+        finder_country = _identity_country(finder_raw)
+    if seed_country and finder_country:
+        return seed_country == finder_country
+    return bool(_pmids_of(seed) & _pmids_of(finder))
+
+
 def _finder_index_matching_seed(seed: dict[str, Any], finder_docs: list[dict[str, Any]], used: set[int]) -> int | None:
+    """The finder row that is the same person as ``seed``: the same profile slug, else the same name (exact, then without middle initials) when :func:`_seed_and_finder_agree`."""
     sslug = str(seed.get("slug") or "").strip().lower()
     snk = _canonical_name_key(str(seed.get("name") or ""))
     slk = _loose_name_key(str(seed.get("name") or ""))
@@ -588,14 +616,14 @@ def _finder_index_matching_seed(seed: dict[str, Any], finder_docs: list[dict[str
     for i, f in enumerate(finder_docs):
         if i in used:
             continue
-        if snk and _canonical_name_key(str(f.get("name") or "")) == snk:
+        if snk and _canonical_name_key(str(f.get("name") or "")) == snk and _seed_and_finder_agree(seed, f):
             return i
     # Secondary tier: collapse middle-initial variants ("Edward Hsiao" ~ "Edward C Hsiao") so a
     # curated seed expert merges with their finder row instead of appearing twice.
     for i, f in enumerate(finder_docs):
         if i in used:
             continue
-        if slk and _loose_name_key(str(f.get("name") or "")) == slk:
+        if slk and _loose_name_key(str(f.get("name") or "")) == slk and _seed_and_finder_agree(seed, f):
             return i
     return None
 
