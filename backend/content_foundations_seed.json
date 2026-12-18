@@ -10,15 +10,6 @@
       "country": "US"
     },
     {
-      "name": "International FD/MAS Consortium",
-      "scope": "global",
-      "diseases": ["fd", "mas"],
-      "url": "fdmas-consortium.org",
-      "services": ["Case consultations", "Guidelines authoring", "Drug development partnerships"],
-      "city": "Leiden",
-      "country": "NL"
-    },
-    {
       "name": "GeneQuest Foundation",
       "scope": "country",
       "diseases": ["fd", "mas"],

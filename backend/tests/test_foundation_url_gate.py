@@ -62,11 +62,32 @@ def test_dead_domains_errors_and_timeouts_do_not_resolve() -> None:
     assert not url_resolves("https://slow.org", urlopen=_fake_urlopen({("HEAD", "https://slow.org"): TimeoutError(), ("GET", "https://slow.org"): TimeoutError()}, []))
 
 
-def test_empty_or_non_http_urls_never_resolve_and_never_hit_the_network() -> None:
+def test_empty_or_non_web_urls_never_resolve_and_never_hit_the_network() -> None:
     calls: list[tuple[str, str, float]] = []
-    for url in ("", "   ", "ifopa.org", "mailto:info@ifopa.org", "javascript:alert(1)"):
+    for url in ("", "   ", "mailto:info@ifopa.org", "javascript:alert(1)", "not a url"):
         assert not url_resolves(url, urlopen=_fake_urlopen({}, calls))
     assert calls == []
+
+
+def test_a_bare_host_is_checked_as_the_page_links_it() -> None:
+    """FoundationsList.tsx puts https:// in front of a stored "ifopa.org"; the check opens the same address."""
+    calls: list[tuple[str, str, float]] = []
+    assert url_resolves("ifopa.org", urlopen=_fake_urlopen({("HEAD", "https://ifopa.org"): 200}, calls))
+    assert calls == [("HEAD", "https://ifopa.org", 8.0)]
+
+
+def test_a_site_that_refuses_short_agents_is_tried_as_a_browser() -> None:
+    seen: list[str] = []
+
+    def urlopen(request: Any, timeout: float) -> _Resp:
+        agent = request.get_header("User-agent")
+        seen.append(f"{request.get_method()} {agent}")
+        if "Chrome" not in agent:
+            raise urllib.error.HTTPError(request.full_url, 502, "bad gateway", {}, io.BytesIO())  # type: ignore[arg-type]
+        return _Resp(200)
+
+    assert url_resolves("https://picky.org", urlopen=urlopen)
+    assert [s.split(" ")[0] for s in seen] == ["HEAD", "GET", "GET"]
 
 
 def _found(name: str, url: str) -> ff._Foundation:
