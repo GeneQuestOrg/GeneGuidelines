@@ -34,4 +34,13 @@ describe("server-render labels", () => {
       expect(strings[locale].shownOf).toContain("{{total}}");
     }
   });
+
+  it("names countries and specialties in each language, never by code", () => {
+    expect(strings.en.country_IT).toBe("Italy");
+    expect(strings.pl.country_IT).toBe("Włochy");
+    expect(strings.pl.country_US).toBe("Stany Zjednoczone");
+    expect(strings.en.country_EU).toBeUndefined();
+    expect(strings.pl.specialty_nucc_2080P0205X).toBe("Endokrynologia dziecięca");
+    expect(strings.pl["specialty_text_maxillofacial-surgery"]).toBe("Chirurgia szczękowo-twarzowa");
+  });
 });

@@ -234,7 +234,65 @@ def guidelines_page(d: Disease, synthesis: GuidelineSynthesis | None, docs: list
 
 
 # The only doctor fields a server-rendered page reads. Anything else a row carries — contact details, an e-mail — never reaches the model, let alone the page.
-_DOCTOR_FIELDS = ("slug", "name", "specialty", "institution", "city", "country", "diseases", "pubmedRole", "score")
+_DOCTOR_FIELDS = ("slug", "name", "specialty", "clinicalSpecialties", "institution", "city", "country", "diseases", "pubmedRole", "score")
+
+# USPS state codes: the finder's geo step stores one in a doctor's country field ("MD" for Maryland). Mirrors frontend-public/src/utils/doctorLabels.ts.
+_US_STATES = frozenset(
+    "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split()
+)
+_CODE_SHAPED = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)+$")
+
+
+def _as_written(text: str | None) -> str:
+    value = (text or "").strip()
+    return "" if value == "—" or _CODE_SHAPED.match(value) else value
+
+
+def _region(country: str | None, city: str, L: Labels) -> str:
+    """The country part of a place in the page's language ("Italy" / "Włochy" for "IT"), as frontend-public placeLabel names it.
+
+    A stored name is shown as written. A US state code reads as the code when it is not also a country, and is left out when it is ("MD" is Moldova too): a wrong country is worse than none. A code with no label (the bundle is missing) is shown as stored, as before.
+    """
+    value = _as_written(country)
+    code = value.upper()
+    if not value or code == city.upper():
+        return ""
+    if not re.fullmatch(r"[A-Z]{2}", code):
+        return value
+    named = L.get(f"country_{code}", "")
+    if code not in _US_STATES:
+        return named or code
+    return "" if named or city.upper() in _US_STATES else code
+
+
+def _place(doc: PublicDoctorResponse, L: Labels) -> str:
+    city = _as_written(doc.city)
+    return ", ".join(x for x in (doc.institution, city, _region(doc.country, city, L)) if x)
+
+
+def _specialty_slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _specialty(doc: PublicDoctorResponse, L: Labels, locale: str) -> str:
+    """The specialty line in the page's language, as frontend-public specialtyLabels.ts builds it: a verified NUCC specialty first, then the stored text."""
+
+    def named(code: str, label_en: str, label_pl: str | None) -> str:
+        return L.get(f"specialty_nucc_{code.strip()}", "") or (_as_written(label_pl) if locale == "pl" else "") or _as_written(label_en)
+
+    verified = next((s for s in doc.clinicalSpecialties if s.confidence in ("high", "medium")), None)
+    if verified is not None:
+        label = named(verified.canonicalCode, verified.labelEn, verified.labelPl)
+        if label:
+            return label
+    text = (doc.specialty or "").strip()
+    if not text:
+        return ""
+    as_text = L.get(f"specialty_text_{_specialty_slug(text)}", "") or _as_written(text)
+    mirrored = next((s for s in doc.clinicalSpecialties if s.labelEn.strip() == text), None)
+    if mirrored is not None:
+        return named(mirrored.canonicalCode, mirrored.labelEn, mirrored.labelPl) or as_text
+    return as_text
 
 
 def public_doctor(row: Mapping[str, Any]) -> PublicDoctorResponse | None:
@@ -245,15 +303,11 @@ def public_doctor(row: Mapping[str, Any]) -> PublicDoctorResponse | None:
         return None
 
 
-def _place(doc: PublicDoctorResponse) -> str:
-    return ", ".join(x for x in (doc.institution, doc.city, doc.country) if x)
-
-
 def doctors_for_disease(d: Disease, rows: list[dict[str, Any]], L: Labels, locale: str) -> Page:
     doctors = sorted((x for x in map(public_doctor, rows) if x is not None), key=lambda x: (-(x.score or 0), x.name))
     shown = doctors[:MAX_DOCTORS]
     items = "\n".join(
-        f'<li><p class="ggp-q">{_a(f"/doctor/{x.slug}", x.name, locale)}</p>{_p(" · ".join(y for y in (x.specialty, _place(x)) if y))}</li>' for x in shown
+        f'<li><p class="ggp-q">{_a(f"/doctor/{x.slug}", x.name, locale)}</p>{_p(" · ".join(y for y in (_specialty(x, L, locale), _place(x, L)) if y))}</li>' for x in shown
     )
     title = fill(L["doctorsForTitle"], disease=d.name)
     parts = [
@@ -289,16 +343,18 @@ def doctor_profile(row: Mapping[str, Any], L: Labels, locale: str, names: Mappin
     if doc is None:
         return None
     diseases = "".join(f"<li>{_a(f'/diseases/{slug}', (names or {}).get(slug, slug), locale)}</li>" for slug in doc.diseases)
+    specialty = _specialty(doc, L, locale)
+    place = _place(doc, L)
     parts = [
         f"<h1>{esc(doc.name)}</h1>",
-        _p(doc.specialty) if doc.specialty else "",
-        _p(_place(doc)) if _place(doc) else "",
+        _p(specialty) if specialty else "",
+        _p(place) if place else "",
         f"<h2>{esc(L['doctorDiseases'])}</h2><ul>{diseases}</ul>" if diseases else "",
         _note(L["doctorsProvenance"]),
         _note(L["doctorPrivacyNote"]),
         _site_links(L, locale),
     ]
-    description = fill(L["doctorProfileDescription"], name=doc.name, specialty=doc.specialty, place=_place(doc))
+    description = fill(L["doctorProfileDescription"], name=doc.name, specialty=specialty, place=place)
     return Page(path=f"/doctor/{doc.slug}", title=_titled(doc.name, L), description=description, body="\n".join(p for p in parts if p), noindex=True, og_type="profile")
 
 
@@ -319,10 +375,15 @@ def _trial_phase(phase: str, L: Labels) -> str:
     return f"{L['trialsPhase']} " + "/".join(sorted({d for d in match.groups() if d}))
 
 
+def _trial_place(trial: Trial, L: Labels) -> str:
+    city = _as_written(trial.city)
+    return ", ".join(x for x in (city, _region(trial.country, city, L)) if x)
+
+
 def _trial(trial: Trial, L: Labels) -> str:
     status = _trial_status(trial.status, L) if trial.status else ""
     facts = " · ".join(
-        x for x in (_trial_phase(trial.phase, L) if trial.phase else "", f"{L['trialsStatus']}: {status}" if status else "", trial.sponsor, ", ".join(y for y in (trial.city, trial.country) if y)) if x
+        x for x in (_trial_phase(trial.phase, L) if trial.phase else "", f"{L['trialsStatus']}: {status}" if status else "", trial.sponsor, _trial_place(trial, L)) if x
     )
     link = f'<a href="https://clinicaltrials.gov/study/{esc(trial.nct)}">{esc(L["trialsRegistryLink"])}</a>' if trial.nct else ""
     return f'<li><p class="ggp-q">{esc(trial.title)}</p>{_p(facts) if facts else ""}{f"<p>{link}</p>" if link else ""}</li>'

@@ -56,6 +56,40 @@ const SOURCES = {
   trialStatus_withdrawn: ["common", "trialLabels.status.withdrawn"],
 };
 
+// Codes Intl names that are not countries (the same list as src/utils/countryName.ts).
+const NOT_A_COUNTRY = new Set(["EU", "EZ", "UN", "QO", "XA", "XB", "ZZ"]);
+
+function regionName(locale, code) {
+  const name = new Intl.DisplayNames([locale], { type: "region", fallback: "none" }).of(code);
+  return name && name !== code ? name : undefined;
+}
+
+/** Every two-letter code ICU names in all SSR locales (a code named in one language only, such as Sark, is left out so the locales keep the same keys). */
+function countryCodes() {
+  const codes = [];
+  for (let a = 65; a <= 90; a += 1) {
+    for (let b = 65; b <= 90; b += 1) {
+      const code = String.fromCharCode(a, b);
+      if (!NOT_A_COUNTRY.has(code) && SSR_LOCALES.every((locale) => regionName(locale, code))) codes.push(code);
+    }
+  }
+  return codes;
+}
+
+/** `country_IT: "Italy"` for every country code, so a server-rendered page says "Italy" / "Włochy" where the app does, never "IT" (backend/seo/pages.py _region). Node's ICU carries the same CLDR names the browser's Intl.DisplayNames uses. */
+function countryNames(locale, codes) {
+  return Object.fromEntries(codes.map((code) => [`country_${code}`, regionName(locale, code)]));
+}
+
+/** `specialty_nucc_<code>` and `specialty_text_<slug>` from the specialties catalogue, the labels the app's specialtyLabels.ts reads (backend/seo/pages.py _specialty). */
+function specialtyLabels(locale) {
+  const catalogue = load(locale, "specialties");
+  const out = {};
+  for (const [code, label] of Object.entries(catalogue.nucc ?? {})) out[`specialty_nucc_${code}`] = label;
+  for (const [slug, label] of Object.entries(catalogue.text ?? {})) out[`specialty_text_${slug}`] = label;
+  return out;
+}
+
 function load(locale, catalogue) {
   const path = fileURLToPath(
     new URL(`../src/locales/${locale}/${catalogue}.json`, import.meta.url),
@@ -70,6 +104,7 @@ function pick(object, dotted) {
 /** `{ en: { flatKey: label }, pl: { … } }`; throws when a catalogue lost a key, so the build fails instead of the page. */
 export function buildSsrStrings() {
   const out = {};
+  const codes = countryCodes();
   for (const locale of SSR_LOCALES) {
     const cache = {};
     const labels = {};
@@ -85,6 +120,7 @@ export function buildSsrStrings() {
     for (const [key, value] of Object.entries(ssr)) {
       labels[key] = value;
     }
+    Object.assign(labels, countryNames(locale, codes), specialtyLabels(locale));
     out[locale] = labels;
   }
   return out;
