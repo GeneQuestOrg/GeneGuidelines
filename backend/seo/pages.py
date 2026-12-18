@@ -302,9 +302,27 @@ def doctor_profile(row: Mapping[str, Any], L: Labels, locale: str, names: Mappin
     return Page(path=f"/doctor/{doc.slug}", title=_titled(doc.name, L), description=description, body="\n".join(p for p in parts if p), noindex=True, og_type="profile")
 
 
+_PHASE_NUMBERED = re.compile(r"^phase\s*(\d)(?:\s*[/,&-]\s*(?:phase\s*)?(\d))?$")
+
+
+def _trial_status(status: str, L: Labels) -> str:
+    """The translated status, or "" for a value with no label: the stored code ("active_not_recruiting") never reaches the page (frontend-public/src/utils/trialLabels.ts does the same)."""
+    code = re.sub(r"[\s-]+", "_", (status or "").strip().lower().replace(",", ""))
+    return L.get(f"trialStatus_{code}", "")
+
+
+def _trial_phase(phase: str, L: Labels) -> str:
+    """"Phase 1/2" from "PHASE1, PHASE2" or "Phase 2"; "" for "N/A", "Unknown" and anything else."""
+    match = _PHASE_NUMBERED.match(re.sub(r"\s+", " ", (phase or "").strip().lower().replace("_", " ")))
+    if match is None:
+        return ""
+    return f"{L['trialsPhase']} " + "/".join(sorted({d for d in match.groups() if d}))
+
+
 def _trial(trial: Trial, L: Labels) -> str:
+    status = _trial_status(trial.status, L) if trial.status else ""
     facts = " · ".join(
-        x for x in (f"{L['trialsPhase']}: {trial.phase}" if trial.phase else "", f"{L['trialsStatus']}: {trial.status}" if trial.status else "", trial.sponsor, ", ".join(y for y in (trial.city, trial.country) if y)) if x
+        x for x in (_trial_phase(trial.phase, L) if trial.phase else "", f"{L['trialsStatus']}: {status}" if status else "", trial.sponsor, ", ".join(y for y in (trial.city, trial.country) if y)) if x
     )
     link = f'<a href="https://clinicaltrials.gov/study/{esc(trial.nct)}">{esc(L["trialsRegistryLink"])}</a>' if trial.nct else ""
     return f'<li><p class="ggp-q">{esc(trial.title)}</p>{_p(facts) if facts else ""}{f"<p>{link}</p>" if link else ""}</li>'

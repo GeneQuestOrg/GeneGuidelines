@@ -45,6 +45,15 @@ const SOURCES = {
   trialsRegistryLink: ["trials", "openOnClinicalTrials"],
   trialsStatus: ["trials", "filterStatusLabel"],
   trialsPhase: ["trials", "filterPhaseLabel"],
+  // One label per stored trial status, so server-rendered pages never print the code (backend/seo/pages.py _trial).
+  trialStatus_recruiting: ["common", "trialLabels.status.recruiting"],
+  trialStatus_active_not_recruiting: ["common", "trialLabels.status.activeNotRecruiting"],
+  trialStatus_completed: ["common", "trialLabels.status.completed"],
+  trialStatus_not_yet_recruiting: ["common", "trialLabels.status.notYetRecruiting"],
+  trialStatus_enrolling_by_invitation: ["common", "trialLabels.status.enrollingByInvitation"],
+  trialStatus_suspended: ["common", "trialLabels.status.suspended"],
+  trialStatus_terminated: ["common", "trialLabels.status.terminated"],
+  trialStatus_withdrawn: ["common", "trialLabels.status.withdrawn"],
 };
 
 function load(locale, catalogue) {
