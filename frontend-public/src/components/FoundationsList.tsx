@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { Foundation } from "../types/foundation";
+import { countryName } from "../utils/countryName";
 import "./foundations-list.css";
 
 export interface FoundationsListProps {
@@ -12,6 +15,30 @@ function externalUrl(url: string): string {
     return url;
   }
   return `https://${url}`;
+}
+
+/**
+ * The organisation's reach under its name. The finder stores a scope of global, regional, country or city; for "country" the reach is the country itself, so its name is shown, and nothing when no country is recorded. Any other stored value (older seed labels such as "International") shows nothing rather than raw text.
+ */
+function scopeLabel(f: Foundation, t: TFunction, lang: string): string {
+  switch (f.scope.trim().toLowerCase()) {
+    case "country":
+      return countryName(f.country, lang);
+    case "global":
+      return t("foundationScopeGlobal");
+    case "regional":
+      return t("foundationScopeRegional");
+    case "city":
+      return t("foundationScopeCity");
+    default:
+      return "";
+  }
+}
+
+/** City and country below the name; the country is left out when the reach line already names it. */
+function locationLine(f: Foundation, lang: string): string {
+  const isCountryScope = f.scope.trim().toLowerCase() === "country";
+  return [f.city, isCountryScope ? "" : countryName(f.country, lang)].filter(Boolean).join(" · ");
 }
 
 /**
@@ -57,6 +84,7 @@ function SearchElsewhere({ diseaseName }: { diseaseName?: string }) {
 }
 
 export function FoundationsList({ foundations, diseaseName }: FoundationsListProps) {
+  const { t, i18n } = useTranslation("disease-map");
   if (foundations.length === 0) {
     return (
       <>
@@ -70,33 +98,33 @@ export function FoundationsList({ foundations, diseaseName }: FoundationsListPro
   return (
     <>
       <ul className="foundations-list">
-        {foundations.map((f) => (
-          <li key={f.name} className="foundation-card">
-            <div className="foundation-card__head">
-              <a
-                className="foundation-card__name"
-                href={externalUrl(f.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {f.name}
-              </a>
-              <span className="foundation-card__scope">{f.scope}</span>
-            </div>
-            {f.city || f.country ? (
-              <p className="foundation-card__loc">
-                {[f.city, f.country].filter(Boolean).join(" · ")}
-              </p>
-            ) : null}
-            {f.services.length > 0 ? (
-              <ul className="foundation-card__services">
-                {f.services.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            ) : null}
-          </li>
-        ))}
+        {foundations.map((f) => {
+          const scope = scopeLabel(f, t, i18n.language);
+          const location = locationLine(f, i18n.language);
+          return (
+            <li key={f.name} className="foundation-card">
+              <div className="foundation-card__head">
+                <a
+                  className="foundation-card__name"
+                  href={externalUrl(f.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {f.name}
+                </a>
+                {scope ? <span className="foundation-card__scope">{scope}</span> : null}
+              </div>
+              {location ? <p className="foundation-card__loc">{location}</p> : null}
+              {f.services.length > 0 ? (
+                <ul className="foundation-card__services">
+                  {f.services.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
       <SearchElsewhere diseaseName={diseaseName} />
     </>

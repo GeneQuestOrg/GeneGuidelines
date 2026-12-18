@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Badge } from "@gene-guidelines/ui";
 import type { Trial } from "../types/trial";
+import { countryName } from "../utils/countryName";
 import "./trials-list.css";
 
 export interface TrialsListProps {
@@ -44,7 +45,7 @@ function clinicalTrialsUrl(nct: string): string {
 }
 
 export function TrialsList({ trials }: TrialsListProps) {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   if (trials.length === 0) {
     return <p className="trials-list__empty">{t("trialsList.empty")}</p>;
   }
@@ -53,6 +54,9 @@ export function TrialsList({ trials }: TrialsListProps) {
     <div className="trials-list">
       {trials.map((trial) => {
         const enrollment = enrollmentLabel(trial.enrolled, trial.enrollmentTarget, t);
+        const place = [trial.city, countryName(trial.country, i18n.language)]
+          .filter(Boolean)
+          .join(", ");
         return (
           <article key={trial.nct} className="trial-card">
             <div className="trial-card__top">
@@ -74,12 +78,10 @@ export function TrialsList({ trials }: TrialsListProps) {
                   <dd>{trial.principalInvestigator}</dd>
                 </div>
               ) : null}
-              {trial.city || trial.country ? (
+              {place ? (
                 <div>
                   <dt>{t("trialsList.location")}</dt>
-                  <dd>
-                    {[trial.city, trial.country].filter(Boolean).join(", ")}
-                  </dd>
+                  <dd>{place}</dd>
                 </div>
               ) : null}
               {trial.ageRange ? (

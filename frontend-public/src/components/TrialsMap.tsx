@@ -9,6 +9,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import type { UserLocation } from "../router/types";
 import { clinicalTrialsUrl, trialHasCoords, type TrialWithDistance } from "../api/trials";
 import { formatDistanceKm } from "../utils/geo";
+import { countryName } from "../utils/countryName";
 import { cssVar, USER_MARKER_TOKENS } from "../utils/cssTokens";
 import "../styles/doctors.css";
 
@@ -54,10 +55,13 @@ function statusMarkerIcon(status: string): L.DivIcon {
   });
 }
 
-function buildPopupHtml(trial: TrialWithDistance, t: TFunction): string {
+function buildPopupHtml(trial: TrialWithDistance, t: TFunction, lang: string): string {
   const dist =
     trial.km != null ? `<span class="map-popup__dist">${formatDistanceKm(trial.km)}</span>` : "";
-  const place = [trial.city, trial.country].filter(Boolean).map((s) => esc(String(s))).join(", ");
+  const place = [trial.city, countryName(trial.country, lang)]
+    .filter(Boolean)
+    .map((s) => esc(String(s)))
+    .join(", ");
   const href = clinicalTrialsUrl(trial.nct);
   return `
     <div class="map-popup">
@@ -74,7 +78,7 @@ function buildPopupHtml(trial: TrialWithDistance, t: TFunction): string {
 }
 
 export function TrialsMap({ trials, userLoc }: TrialsMapProps) {
-  const { t } = useTranslation("trials");
+  const { t, i18n } = useTranslation("trials");
   const hostRef = useRef<HTMLDivElement | null>(null);
   const pinned = trials.filter(trialHasCoords);
 
@@ -103,7 +107,7 @@ export function TrialsMap({ trials, userLoc }: TrialsMapProps) {
       if (!trialHasCoords(trial)) continue;
       const latlng: L.LatLngExpression = [trial.lat as number, trial.lng as number];
       const marker = L.marker(latlng, { icon: statusMarkerIcon(trial.status) });
-      marker.bindPopup(buildPopupHtml(trial, t), { maxWidth: 260 });
+      marker.bindPopup(buildPopupHtml(trial, t, i18n.language), { maxWidth: 260 });
       cluster.addLayer(marker);
       bounds.extend(latlng);
       extended = true;
@@ -132,7 +136,7 @@ export function TrialsMap({ trials, userLoc }: TrialsMapProps) {
     return () => {
       map.remove();
     };
-  }, [trials, userLoc, t]);
+  }, [trials, userLoc, t, i18n.language]);
 
   return (
     <aside className="doctors-map" aria-label={t("mapAriaLabel")}>

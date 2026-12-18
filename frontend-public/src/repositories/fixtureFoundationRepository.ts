@@ -4,16 +4,16 @@ import type { FoundationRepository } from "./types";
 const FIXTURE: readonly Foundation[] = [
   {
     name: "FDMAS Alliance",
-    scope: "International",
+    scope: "global",
     url: "fibrousdysplasia.org",
-    city: "USA / Online",
+    city: null,
     country: "US",
     services: ["Doctor Finder", "Patient Registry", "Workshops"],
     diseases: ["fd", "mas"],
   },
   {
     name: "GeneQuest Foundation",
-    scope: "Poland",
+    scope: "country",
     url: "genequest.org",
     city: "Zielona Góra",
     country: "PL",
@@ -22,9 +22,9 @@ const FIXTURE: readonly Foundation[] = [
   },
   {
     name: "Noonan Syndrome Foundation",
-    scope: "International",
+    scope: "global",
     url: "teamnoonan.org",
-    city: "USA",
+    city: null,
     country: "US",
     services: ["Community", "Annual conference"],
     diseases: ["noonan"],
