@@ -107,8 +107,6 @@ function gate(props: Partial<GuidelineParentViewProps> = {}): string {
       hasOfficial: false,
       role: "parent",
       docs: [],
-      signInAvailable: false,
-      onSignIn: () => {},
       onNav: () => {},
       ...props,
     }),

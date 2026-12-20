@@ -52,7 +52,7 @@ export function GuidelinesView({
 }: GuidelinesViewProps) {
   const { t } = useTranslation("guidelines");
   const { t: tSeo } = useTranslation("seo");
-  const { signInAvailable, login, account } = useAccountContext();
+  const { account } = useAccountContext();
   const { disease, loading: diseaseLoading, error: diseaseError } = useDisease(slug);
   const { synthesis, loading: synthLoading } = useGuidelineSynthesis(slug);
   // Pass the account id so the rail refetches once auth resolves and each
@@ -214,8 +214,6 @@ export function GuidelinesView({
           hasOfficial={hasOfficial}
           role={role}
           docs={docs}
-          signInAvailable={signInAvailable}
-          onSignIn={login}
           onNav={onNav}
         />
       )}

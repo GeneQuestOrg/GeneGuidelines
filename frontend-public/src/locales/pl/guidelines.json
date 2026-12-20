@@ -9,9 +9,6 @@
   "titleWhatGuidelinesSay": "{{disease}} — co mówią wytyczne",
   "titleGuidelines": "{{disease}} — wytyczne",
 
-  "signIn": "Zaloguj się",
-  "anonSigninTitle": "Jesteś lekarzem?",
-  "anonSigninBody": "Zaloguj się, aby zobaczyć sugestie AI przy tych wytycznych, ocenić ich przydatność i śledzić pełną ścieżkę do literatury (PMID, siła dowodów).",
   "gateTitle": "Przygotowaliśmy wczesny szkic — pokaż go swojemu lekarzowi.",
   "gateBody": "Nie ma jeszcze uzgodnionych wytycznych klinicznych dla {{disease}}. Zebraliśmy wczesny szkic z literatury, ale to nie są wytyczne — więc nie pokazujemy go jako porady. Najbezpieczniej jest przekazać go lekarzowi, który może przejrzeć go w naszym systemie i powiedzieć, co dotyczy Twojego dziecka.",
   "gateReadReviewed": "Lekarz przejrzał ten szkic — to wciąż propozycja, nie zatwierdzone wytyczne.",

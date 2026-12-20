@@ -9,9 +9,6 @@
   "titleWhatGuidelinesSay": "{{disease}} — what the guidelines say",
   "titleGuidelines": "{{disease}} — guidelines",
 
-  "signIn": "Sign in",
-  "anonSigninTitle": "Are you a clinician?",
-  "anonSigninBody": "Sign in to see AI suggestions hanging beside this guideline, rate their usefulness, and follow the full literature trail (PMID, evidence strength).",
   "gateTitle": "We've prepared an early draft — show it to your doctor.",
   "gateBody": "There is no agreed clinical guideline for {{disease}} yet. We assembled an early draft from the literature, but it is not a guideline — so we don't show it as advice. The safest path is to hand it to a doctor, who can review it in our system and tell you what applies to your child.",
   "gateReadReviewed": "A clinician has reviewed this draft — still a suggestion, not an approved guideline.",

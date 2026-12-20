@@ -25,40 +25,7 @@ export interface GuidelineParentViewProps {
   hasOfficial: boolean;
   role: ViewRole;
   docs: readonly SourceDoc[];
-  signInAvailable: boolean;
-  onSignIn: () => void;
   onNav: (path: string) => void;
-}
-
-/** Anonymous "are you a clinician?" sign-in nudge (ported from draft10 .gx-signin). */
-function AnonSignin({ onSignIn }: { onSignIn: () => void }) {
-  const { t } = useTranslation("guidelines");
-  return (
-    <div className="gx-signin">
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M7 3v6a5 5 0 0 0 10 0V3" />
-        <path d="M12 14v3a4 4 0 0 0 4 4 4 4 0 0 0 4-4v-1" />
-        <circle cx="20" cy="13" r="2" />
-      </svg>
-      <div className="gx-signin__b">
-        <b>{t("anonSigninTitle")}</b>
-        <p>{t("anonSigninBody")}</p>
-      </div>
-      <Button variant="primary" size="sm" type="button" onClick={onSignIn}>
-        {t("signIn")}
-      </Button>
-    </div>
-  );
 }
 
 export function GuidelineParentView({
@@ -67,14 +34,10 @@ export function GuidelineParentView({
   suggestions,
   baseline,
   hasOfficial,
-  role,
   docs,
-  signInAvailable,
-  onSignIn,
   onNav,
 }: GuidelineParentViewProps) {
   const { t } = useTranslation("guidelines");
-  const showSignin = role === "anon" && signInAvailable;
   // Every paragraph is anchored in a shelf document (ADR 005), so a family can be
   // shown where each statement came from — the same trail a clinician gets, at the
   // density a parent can use. Keyed on the shelf document rather than the PMID so a
@@ -102,7 +65,6 @@ export function GuidelineParentView({
   if (!hasOfficial) {
     return (
       <>
-        {showSignin ? <AnonSignin onSignIn={onSignIn} /> : null}
         <div className="gx-gate">
           <div className="gx-gate__icon" aria-hidden="true">
             <svg
@@ -162,8 +124,6 @@ export function GuidelineParentView({
   const promoted = suggestions.filter((s) => s.gate === "promoted");
   return (
     <>
-      {showSignin ? <AnonSignin onSignIn={onSignIn} /> : null}
-
       <SynthDisclaimer text={doc.synthDisclaimer} />
 
       <div className="gx-send">

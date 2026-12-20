@@ -80,35 +80,6 @@
   background: currentColor;
 }
 
-/* ── sign-in CTA for anon (gate + acquisition channel in one) ── */
-.gx-signin {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 15px 18px;
-  margin: 16px 0;
-  border-radius: var(--r-md);
-  background: color-mix(in oklch, var(--st-blue) 6%, var(--bg-elev));
-  border: 1px solid color-mix(in oklch, var(--st-blue) 24%, var(--line));
-}
-.gx-signin svg {
-  color: var(--st-blue);
-  flex-shrink: 0;
-}
-.gx-signin__b {
-  flex: 1;
-  min-width: 0;
-}
-.gx-signin b {
-  color: var(--ink);
-}
-.gx-signin p {
-  margin: 2px 0 0;
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-  line-height: 1.5;
-}
-
 /* ── send-to-doctor — parent primary action ── */
 .gx-send {
   display: flex;
@@ -618,7 +589,6 @@
   }
 
   .gx-send,
-  .gx-signin,
   .gx-gate,
   .srcdoc,
   .gx-synthnote,
@@ -633,7 +603,6 @@
   }
 
   .gx-send,
-  .gx-signin,
   .gx-gate {
     border-color: #ddd !important;
   }
@@ -643,7 +612,6 @@
   .jb,
   .gx-bar,
   .gx-role,
-  .gx-signin,
   .gx-send,
   .gx-gate__actions,
   .gx-modetabs,
