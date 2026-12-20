@@ -13,9 +13,16 @@ function readLocation(): RouterLocation {
   return { pathname: window.location.pathname, search: window.location.search };
 }
 
-/** Rewrite legacy ``/add-disease`` bookmarks to ``/start-research`` (path form). */
-function canonicalizePath(pathname: string): string {
-  return pathname === "/add-disease" ? "/start-research" : pathname;
+// The decision-tree page (``/diseases/{slug}/flowchart``) is switched off: its FD tree contradicted the guideline on DNA testing. Old links land on the disease page; the view and its route stay in the code.
+const FLOWCHART_PATH = /^((?:\/[a-z]{2})?\/diseases\/[^/]+)\/flowchart\/?$/;
+
+/** Rewrite legacy ``/add-disease`` bookmarks to ``/start-research`` and switched-off flowchart pages to their disease page (path form, locale prefix kept). */
+export function canonicalizePath(pathname: string): string {
+  if (pathname === "/add-disease") {
+    return "/start-research";
+  }
+  const flowchart = FLOWCHART_PATH.exec(pathname);
+  return flowchart ? flowchart[1] : pathname;
 }
 
 /**
