@@ -97,7 +97,7 @@
       "bullet1Lead": "If you are seeing a patient with a disease rarely present in your practice",
       "bullet1Body": " — open the guideline document for that entity. Current state of clinical knowledge, citations to the original publications, and for any claim a \"Where we know this from\" view: which source it rests on and what that passage says.",
       "bullet2Lead": "If you are a specialist in a given disease",
-      "bullet2Body1": " — the AI Watcher reads new publications and proposes updates on a rolling basis, each one a cited diff against a specific paragraph. You rate each one ",
+      "bullet2Body1": " — the AI proposes updates, each one a cited diff against a specific paragraph. You rate each one ",
       "bullet2Em": "useful / not useful",
       "bullet2Body2": " and can leave a note — a few minutes of reading. Your rating, weighted by your verified experience, ranks that suggestion for the next clinician who opens the page: it ranks it, it does not merge it into the guideline text. Clinician accounts are still opened by hand — write to us and we will set one up."
     }
@@ -107,7 +107,7 @@
     "intro": "Each disease in the catalogue surfaces in a single layout:",
     "item1Pre": "A ",
     "item1Bold": "Living guideline (AI-drafted summary with citations)",
-    "item1Body": " — paragraph-anchored to named sources (with a PMID where indexed in PubMed). Open \"Where we know this from\" to view our plain-language paraphrase alongside the PubMed abstract — a citation link does not replace checking the original source. Every change is kept as a dated diff.",
+    "item1Body": " — paragraph-anchored to named sources (with a PMID where indexed in PubMed). Open \"Where we know this from\" to view our plain-language paraphrase alongside the PubMed abstract — a citation link does not replace checking the original source.",
     "item2Pre": "A ",
     "item2Bold": "decision pathway",
     "item2Body": " for the family — symptom → test → specialist → next step, as a flowchart rather than a wall of text. Still being built: no disease page shows a pathway yet.",
@@ -127,7 +127,7 @@
   },
   "how": {
     "heading": "How it works",
-    "p1": "This is not another medical chatbot. The platform runs on reproducible, reviewable workflows: paragraphs are anchored to named sources (with PMIDs for PubMed papers), and every change is kept as a dated diff against a named paragraph — so you can see what changed, when, and based on which source. Clinicians can rate any of those changes.",
+    "p1": "This is not another medical chatbot. The platform runs on reproducible, reviewable workflows: paragraphs are anchored to named sources (with PMIDs for PubMed papers).",
     "p2Text1": "Every AI step runs on ",
     "p2Bold": "Claude (Anthropic)",
     "p2Text2": ", and different jobs get different Claude models, chosen by measuring them on fibrous dysplasia: the disease search and the guideline summaries run on Claude Sonnet; appraising the PubMed evidence runs on Claude Opus, the larger model, because in our test only it kept the findings that change a clinical decision. The strength is not any one model — it is prompt engineering grounded in real diagnostic journeys (like the one above), every paragraph anchored in a named source, and a system that sharpens with every clinician rating it sees.",
@@ -136,8 +136,6 @@
     "p3Text2": " — where one exists (e.g. Javaid et al. 2019 for FD/MAS) — is the ground truth. Alongside it, a ",
     "p3Bold2": "living layer",
     "p3Text3": " evolves with new publications, proposing targeted updates that specialists rate, so the most useful ones rise to the top.",
-    "step1Title": "Watcher.",
-    "step1Body": "Scans PubMed routinely, per disease. Categorises publication type — case report, original research, review, consensus.",
     "step2Title": "Evaluator.",
     "step2Body": "Decides whether the new evidence is strong enough to modify an existing recommendation. Most publications do not warrant an update, and the system is allowed to say so.",
     "step3Title": "Proposal.",

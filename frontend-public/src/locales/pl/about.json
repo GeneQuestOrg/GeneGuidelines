@@ -97,7 +97,7 @@
       "bullet1Lead": "Jeśli przyjmujesz pacjenta z chorobą rzadko obecną w Twojej praktyce",
       "bullet1Body": " — otwórz dokument wytycznych dla tej jednostki. Aktualny stan wiedzy klinicznej, odnośniki do oryginalnych publikacji, a przy każdym twierdzeniu widok „Skąd to wiemy”: na jakim źródle się opiera i co dokładnie mówi ten fragment.",
       "bullet2Lead": "Jeśli jesteś specjalistą w danej chorobie",
-      "bullet2Body1": " — Obserwator AI czyta nowe publikacje i na bieżąco proponuje aktualizacje, każdą jako ocytowaną różnicę względem konkretnego akapitu. Każdą oceniasz jako ",
+      "bullet2Body1": " — AI proponuje aktualizacje, każdą jako ocytowaną różnicę względem konkretnego akapitu. Każdą oceniasz jako ",
       "bullet2Em": "przydatna / nieprzydatna",
       "bullet2Body2": " i możesz zostawić notatkę — kilka minut czytania. Twoja ocena, ważona Twoim zweryfikowanym doświadczeniem, ustala pozycję tej sugestii dla kolejnego klinicysty, który otworzy stronę: ustala jej pozycję, a nie wprowadza jej do tekstu wytycznych. Konta klinicystów wciąż zakładamy ręcznie — napisz do nas, a je utworzymy."
     }
@@ -107,7 +107,7 @@
     "intro": "Każda choroba w katalogu prezentowana jest w jednym układzie:",
     "item1Pre": "",
     "item1Bold": "Żywe wytyczne (opracowanie AI ze źródłami)",
-    "item1Body": " — zakotwiczone w akapitach, z odnośnikami do nazwanych źródeł (i PMID tam, gdzie publikacja jest w PubMed). Otwórz widok „Skąd to wiemy”, aby zobaczyć parafrazę fragmentu źródłowego oraz abstrakt w PubMed — obecność odsyłacza nie zastępuje jednak sprawdzenia oryginalnego tekstu. Każda zmiana zostaje zachowana jako datowana różnica.",
+    "item1Body": " — zakotwiczone w akapitach, z odnośnikami do nazwanych źródeł (i PMID tam, gdzie publikacja jest w PubMed). Otwórz widok „Skąd to wiemy”, aby zobaczyć parafrazę fragmentu źródłowego oraz abstrakt w PubMed — obecność odsyłacza nie zastępuje jednak sprawdzenia oryginalnego tekstu.",
     "item2Pre": "",
     "item2Bold": "Ścieżka decyzyjna",
     "item2Body": " dla rodziny — objaw → badanie → specjalista → kolejny krok, jako schemat blokowy zamiast ściany tekstu. Wciąż w budowie: żadna strona choroby nie pokazuje jeszcze takiej ścieżki.",
@@ -127,7 +127,7 @@
   },
   "how": {
     "heading": "Jak to działa",
-    "p1": "To nie kolejny medyczny chatbot. Platforma opiera się na powtarzalnych, weryfikowalnych procesach: akapity są zakotwiczone w nazwanych źródłach (z PMID tam, gdzie źródło znajduje się w PubMed), a każda zmiana zostaje zachowana jako datowana różnica względem wskazanego akapitu — widać więc, co się zmieniło, kiedy i na podstawie jakiej pracy. Klinicyści mogą oceniać te zmiany.",
+    "p1": "To nie kolejny medyczny chatbot. Platforma opiera się na powtarzalnych, weryfikowalnych procesach: akapity są zakotwiczone w nazwanych źródłach (z PMID tam, gdzie źródło znajduje się w PubMed).",
     "p2Text1": "Każdy krok AI działa na modelu ",
     "p2Bold": "Claude (Anthropic)",
     "p2Text2": ", a różne zadania dostają różne modele Claude, dobrane pomiarem na dysplazji włóknistej: wyszukiwarka chorób i streszczenia wytycznych działają na Claude Sonnet, a ocena dowodów z PubMed na Claude Opus, większym modelu, bo w naszym teście tylko on zachowywał ustalenia, które zmieniają decyzję kliniczną. Siła nie leży w żadnym pojedynczym modelu — leży w promptach opartych na prawdziwych ścieżkach diagnostycznych (takich jak ta powyżej), w tym, że każdy akapit jest zakotwiczony w nazwanym źródle, i w systemie, który wyostrza się z każdą oceną klinicysty.",
@@ -136,8 +136,6 @@
     "p3Text2": " — tam, gdzie istnieje (np. Javaid i wsp. 2019 dla FD/MAS) — jest prawdą podstawową. Obok niego ",
     "p3Bold2": "żywa warstwa",
     "p3Text3": " ewoluuje wraz z nowymi publikacjami, proponując ukierunkowane aktualizacje, które specjaliści oceniają, tak by najbardziej przydatne trafiały na wierzch.",
-    "step1Title": "Obserwator.",
-    "step1Body": "Rutynowo przeszukuje PubMed, osobno dla każdej choroby. Klasyfikuje typ publikacji — opis przypadku, praca oryginalna, przegląd, konsensus.",
     "step2Title": "Ewaluator.",
     "step2Body": "Ocenia, czy nowe dowody są wystarczająco mocne, by zmienić istniejące zalecenie. Większość publikacji nie uzasadnia aktualizacji i system ma prawo to stwierdzić.",
     "step3Title": "Propozycja.",

@@ -315,23 +315,17 @@ export function AboutView({ onNav }: AboutViewProps) {
               <li>
                 <span className="about__pipeline-num">01</span>
                 <div>
-                  <b>{t("how.step1Title")}</b> {t("how.step1Body")}
+                  <b>{t("how.step2Title")}</b> {t("how.step2Body")}
                 </div>
               </li>
               <li>
                 <span className="about__pipeline-num">02</span>
                 <div>
-                  <b>{t("how.step2Title")}</b> {t("how.step2Body")}
-                </div>
-              </li>
-              <li>
-                <span className="about__pipeline-num">03</span>
-                <div>
                   <b>{t("how.step3Title")}</b> {t("how.step3Body")}
                 </div>
               </li>
               <li>
-                <span className="about__pipeline-num">04</span>
+                <span className="about__pipeline-num">03</span>
                 <div>
                   <b>{t("how.step4Title")}</b> {t("how.step4Body1")}
                   <em>{t("how.step4Em")}</em>
@@ -339,7 +333,7 @@ export function AboutView({ onNav }: AboutViewProps) {
                 </div>
               </li>
               <li>
-                <span className="about__pipeline-num">05</span>
+                <span className="about__pipeline-num">04</span>
                 <div>
                   <b>{t("how.step5Title")}</b> {t("how.step5Body")}
                 </div>
