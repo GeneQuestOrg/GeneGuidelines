@@ -21,6 +21,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
+from ..account.deps import require_superadmin
 from ..auth import require_api_key_if_set
 from ..doctor_removals import strip_removed_authors
 from ..agents.simple_runner import current_model_profile, resolve_model_spec_for_node
@@ -305,7 +306,8 @@ async def _execute_doctor_finder(
         _persist_doctor_finder_run_to_sqlite(execution_id, store)
 
 
-@router.post("/run")
+# Starts a model-backed flow: superadmin-only (2026-12-20), on top of the router-level key check.
+@router.post("/run", dependencies=[Depends(require_superadmin)])
 async def run_doctor_finder(input_data: DoctorFinderInput):
     """Start a doctor_finder execution. Returns execution_id."""
     _prune_finished_runs()
@@ -348,7 +350,8 @@ async def run_doctor_finder(input_data: DoctorFinderInput):
     return {"execution_id": execution_id, "status": "started"}
 
 
-@router.post("/suggest-aliases")
+# Calls a model: superadmin-only (2026-12-20), on top of the router-level key check.
+@router.post("/suggest-aliases", dependencies=[Depends(require_superadmin)])
 async def suggest_disease_aliases(body: DoctorFinderAliasSuggestInput):
     """Generate PubMed-oriented disease aliases via LLM (does not run the full flow)."""
     empty_store: dict = {}

@@ -162,14 +162,15 @@ _PROTECTED = [
         {"persona": "", "scope": "", "constraints": "", "style": ""},
     ),
     ("post", "/api/pipeline/guideline-prs/PR-001/review", {"action": "reject"}),
+    # Superadmin-only since 2026-12-20 (they start model runs; the public pages no longer link to them).
+    ("post", "/api/pipeline/guideline-run", {"disease_slug": "fop"}),
+    ("post", "/api/pipeline/bootstrap-disease", {"slug": "x", "name": "X disease"}),
 ]
 
 # Routes the patient site calls — must NOT be locked behind superadmin.
 # We only assert the guard does not reject (i.e. not 401/403); they may still
 # 4xx/5xx deeper for unrelated reasons (missing disease, model not configured).
 _PUBLIC = [
-    ("post", "/api/pipeline/guideline-run", {"disease_slug": "fop"}),
-    ("post", "/api/pipeline/bootstrap-disease", {"slug": "x", "name": "X disease"}),
     ("get", "/api/agent/run/does-not-exist", None),
     ("get", "/api/guideline-prs", None),
     ("get", "/api/diseases", None),
@@ -239,9 +240,8 @@ def test_protected_endpoint_passes_guard_for_api_key(
 ) -> None:
     monkeypatch.setenv("GENEGUIDELINES_API_KEY", "machine-secret")
     client = make_client()
-    r = _call(
-        client, method, path, body, headers={"Authorization": "Bearer machine-secret"}
-    )
+    # X-API-Key, not "Bearer <key>": bootstrap-disease also reads an optional Auth0 user to rank its queue, and that dependency rejects a bearer value that is not a JWT. require_superadmin accepts the key in either header.
+    r = _call(client, method, path, body, headers={"X-API-Key": "machine-secret"})
     assert r.status_code not in (401, 403), (method, path, r.status_code, r.text)
 
 

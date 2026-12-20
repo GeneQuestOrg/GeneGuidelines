@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .. import database as db
 from ..account.deps import OptionalUser, require_superadmin
-from ..auth import require_api_key_if_set
 from ..config import DEFAULT_MODEL_PROFILE, MODEL_PROFILES
 from ..content_db import (
     get_disease_by_slug,
@@ -37,12 +36,7 @@ from ..shared.rate_limit import check_rate_limit
 from . import agent as agent_router
 from . import doctor_finder as doctor_finder_router
 
-# No router-level guard: this router mixes the PUBLIC demo entrypoints the
-# patient site calls (guideline-run, bootstrap-disease —
-# IP-rate-limited in-handler) with admin-only operator routes. Each route below
-# declares its own guard: require_api_key_if_set for the public demo endpoints
-# (unchanged behaviour), require_superadmin for operator routes. See the PR body
-# for the verified public-vs-admin split.
+# No router-level guard: each route below declares its own. Every route that starts a model call or a pipeline run is superadmin-only (require_superadmin also accepts the GENEGUIDELINES_API_KEY machine key); since 2026-12-20 that includes guideline-run and bootstrap-disease, which used to be open to visitors.
 router = APIRouter()
 
 
@@ -321,7 +315,7 @@ def list_pipeline_runs():
     return {"runs": items}
 
 
-@router.post("/guideline-run", dependencies=[Depends(require_api_key_if_set)])
+@router.post("/guideline-run", dependencies=[Depends(require_superadmin)])
 async def start_guideline_run(body: GuidelineRunBody):
     """Start PubMed guideline pipeline for a catalog disease or a custom disease name."""
     slug = (body.disease_slug or "").strip()
@@ -389,7 +383,7 @@ async def start_guideline_run(body: GuidelineRunBody):
 
 @router.post(
     "/diseases/{slug}/guideline-synthesis/run",
-    dependencies=[Depends(require_api_key_if_set)],
+    dependencies=[Depends(require_superadmin)],
 )
 async def start_guideline_synthesis_run(slug: str):
     """Run the synthesis-over-the-shelf engine (level a) for a catalog disease.
@@ -441,7 +435,7 @@ async def start_guideline_synthesis_run(slug: str):
 
 @router.post(
     "/diseases/{slug}/guideline-shelf/run",
-    dependencies=[Depends(require_api_key_if_set)],
+    dependencies=[Depends(require_superadmin)],
 )
 async def start_guideline_shelf_run(slug: str):
     """Build the source shelf (step 1) for a catalog disease.
@@ -489,7 +483,7 @@ async def start_guideline_shelf_run(slug: str):
 
 @router.post(
     "/diseases/{slug}/guideline-suggestions/run",
-    dependencies=[Depends(require_api_key_if_set)],
+    dependencies=[Depends(require_superadmin)],
 )
 async def start_guideline_suggestions_run(slug: str):
     """Run the level-b monitor (step 3) for a catalog disease.
@@ -536,7 +530,7 @@ async def start_guideline_suggestions_run(slug: str):
 
 @router.post(
     "/diseases/{slug}/guideline-factcheck/run",
-    dependencies=[Depends(require_api_key_if_set)],
+    dependencies=[Depends(require_superadmin)],
 )
 async def start_guideline_factcheck_run(slug: str):
     """Run the fact-check pass (step 4) over a disease's synthesis.
@@ -668,17 +662,8 @@ class BootstrapDiseaseBody(BaseModel):
         return out
 
 
-# Deliberately NOT behind ``require_api_key_if_set``. This is the one pipeline
-# entry point a visitor is meant to reach: "your disease isn't here yet? run the
-# pipeline" is the public promise, and the production bundle never ships the API
-# key (ADR-001 — it would be readable in the JS). Gating this endpoint would take
-# the feature offline for everyone while protecting nothing an attacker could not
-# already reach. What bounds abuse here instead: the fair-share queue's anonymous
-# session cap, the monthly token budget (a drained budget queues rather than
-# spends), and unlisted-until-approve on the created disease. If this endpoint
-# starts getting hammered, add a per-IP limiter like the one in routers/feedback.py
-# — do not re-add the key gate without shipping a key to the public bundle first.
-@router.post("/bootstrap-disease")
+# Superadmin-only since 2026-12-20. It used to be open to every visitor ("your disease isn't here yet? run the pipeline"), bounded only by a per-IP limit, the queue's anonymous cap and the token budget; an anonymous call could also rewrite the catalog fields of a disease that already exists (update_disease_catalog_from_bootstrap below). The public pages no longer link to /start-research; the route and the form stay for a signed-in superadmin.
+@router.post("/bootstrap-disease", dependencies=[Depends(require_superadmin)])
 async def bootstrap_disease(
     request: Request,
     body: BootstrapDiseaseBody,

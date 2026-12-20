@@ -42,12 +42,6 @@ _MUTATING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 # Open by design. Each entry is a deliberate product decision, not an oversight.
 PUBLIC_MUTATIONS: dict[str, str] = {
-    "POST /api/pipeline/bootstrap-disease": (
-        "The public 'your disease isn't here yet' promise. The production bundle "
-        "ships no API key (ADR-001), so gating it would take the feature offline "
-        "for everyone. Bounded by the queue's anonymous-session cap, the monthly "
-        "token budget and unlisted-until-approve. See test_bootstrap_stays_public."
-    ),
     "POST /api/disease-index/wider-search": (
         "The search box itself — a visitor with no account types a symptom or a "
         "misspelling and needs an answer. Costs one LLM call, so it is rate limited."
@@ -109,7 +103,7 @@ def _assert_route_table_loaded(routes: list[tuple[str, object]]) -> None:
     On the CI runner ``backend.main.app`` comes back carrying only the routes main.py
     declares itself — /health, /api-info, the SPA fallback — and none of the ~45 from
     ``include_router``, even though a TestClient in the same run reaches
-    /api/pipeline/bootstrap-disease and gets its 422 (see test_bootstrap_stays_public).
+    /api/pipeline/bootstrap-disease and gets its 401 (see test_bootstrap_is_superadmin_only).
     Locally, including under CI's exact pytest invocation, the full table loads. I have
     not tracked down what differs; until I do, this check must not report success it
     cannot back up, and must not fail a build over an environment quirk. Skipping keeps

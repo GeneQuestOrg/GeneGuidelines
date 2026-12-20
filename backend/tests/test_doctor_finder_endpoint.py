@@ -9,8 +9,13 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client():
+    from backend.account.deps import require_superadmin
     from backend.main import app
-    return TestClient(app)
+
+    # /run and /suggest-aliases are superadmin-only (test_security_api_auth.py checks the gate); these tests are about what happens behind it.
+    app.dependency_overrides[require_superadmin] = lambda: None
+    yield TestClient(app)
+    app.dependency_overrides.pop(require_superadmin, None)
 
 
 def _mock_run_flow(flow_key, ticket_id, title, description, comments, store, event_queue, **kwargs):

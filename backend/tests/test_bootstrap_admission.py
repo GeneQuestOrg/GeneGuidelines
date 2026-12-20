@@ -78,6 +78,10 @@ def app_and_gate(monkeypatch: pytest.MonkeyPatch):
     account_service = AccountService(repo=user_repo, superadmin_emails=frozenset())
     app.dependency_overrides[provide_user_repo] = lambda: user_repo
     app.dependency_overrides[provide_account_service] = lambda: account_service
+    # bootstrap-disease is superadmin-only (test_bootstrap_is_superadmin_only.py); this file tests the queue admission behind that gate, so the gate is lifted here.
+    from backend.account.deps import require_superadmin
+
+    app.dependency_overrides[require_superadmin] = lambda: None
 
     monkeypatch.setenv("RESEARCH_QUEUE_MAX_CONCURRENT", "1")
     monkeypatch.setenv("RESEARCH_QUEUE_ANON_MAX_PENDING", "3")
@@ -97,6 +101,7 @@ def app_and_gate(monkeypatch: pytest.MonkeyPatch):
 
     app.dependency_overrides.pop(provide_user_repo, None)
     app.dependency_overrides.pop(provide_account_service, None)
+    app.dependency_overrides.pop(require_superadmin, None)
     reset_scheduler_for_tests()
 
 
