@@ -18,6 +18,8 @@ export interface PublicHeaderProps {
   onSetLocale: (locale: Locale) => void;
   authOpen?: boolean;
   onAuthOpenChange?: (open: boolean) => void;
+  /** The "Public beta" pill. Off for anonymous visitors and parents (2026-12-20); a signed-in clinician still sees it. */
+  showBetaPill?: boolean;
 }
 
 function routeMatchesNav(route: Route, href: string): boolean {
@@ -59,6 +61,7 @@ export function PublicHeader({
   onSetLocale,
   authOpen: authOpenProp,
   onAuthOpenChange,
+  showBetaPill = false,
 }: PublicHeaderProps) {
   const { t } = useTranslation("common");
   const { signInAvailable } = useAccountContext();
@@ -130,7 +133,7 @@ export function PublicHeader({
         variant="public"
         navLinks={buildNavLinks(route, t)}
         mobileMenuContent={mobileMenuActions}
-        brandBadge={<BetaNotice />}
+        brandBadge={showBetaPill ? <BetaNotice /> : undefined}
       >
         <div className="hdr-actions hdr-actions--desktop" ref={menuRef}>
           <LocaleSwitcher locale={locale} onChange={onSetLocale} />

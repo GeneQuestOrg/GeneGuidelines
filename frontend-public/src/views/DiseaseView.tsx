@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UserLocation } from "../router/types";
 import { useAudienceCopy } from "../copy";
-import { useAccountContext } from "../auth/accountContext";
 import { audienceForRole, isClinicianView, type ViewRole } from "../auth/resolveRole";
-import { Section, Button } from "@gene-guidelines/ui";
+import { Section } from "@gene-guidelines/ui";
 import { DiseaseHero } from "../components/DiseaseHero";
 import { DiseaseSubscribeModal } from "../components/DiseaseSubscribeModal";
 import { MachineTranslationNote } from "../components/MachineTranslationNote";
@@ -52,7 +51,6 @@ export function DiseaseView({ slug, role, userLoc, onNav, alert, layout = "auto"
   const { related, loading: relatedLoading } = useRelatedDiseases(disease?.related ?? []);
   const { pointer: officialPointer } = useOfficialGuideline(slug);
   const { docs: sourceDocs } = useSourceShelf(slug);
-  const { signInAvailable, login } = useAccountContext();
   // Surface "this disease is being re-processed now" from the live research feed
   // (the worker refreshes a disease's content/specialists). 50 = the endpoint cap,
   // so this disease's run is not missed even when several diseases process at once.
@@ -125,14 +123,6 @@ export function DiseaseView({ slug, role, userLoc, onNav, alert, layout = "auto"
 
   return (
     <section className="page page--disease">
-      {role === "anon" && signInAvailable ? (
-        <aside className="viewer-cta" role="note">
-          <span className="viewer-cta__text">{t("clinicianCta")}</span>
-          <Button variant="primary" size="sm" type="button" onClick={login}>
-            {t("signIn")}
-          </Button>
-        </aside>
-      ) : null}
       {role === "doctor-unverified" ? (
         <p className="viewer-pending" role="status">
           <span className="viewer-pending__dot" aria-hidden="true" />

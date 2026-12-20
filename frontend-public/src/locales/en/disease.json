@@ -5,8 +5,6 @@
   "notFoundTitle": "Disease not found",
   "notFoundDesc": "No guideline catalog entry for “{{slug}}”. Try browsing the disease list.",
   "notFoundAction": "Browse diseases",
-  "clinicianCta": "Are you a clinician? Sign in to see AI suggestions and the literature trail.",
-  "signIn": "Sign in",
   "clinicianPending": "Clinician account pending verification — you can read AI suggestions; rating unlocks once verified.",
   "notListedBadge": "Not yet in the public catalog — pending curation.",
   "refreshing": "Refreshing now — {{label}}{{elapsed}}. Showing the latest saved results; they may change shortly.",

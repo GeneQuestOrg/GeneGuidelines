@@ -15,7 +15,7 @@ import { AccountProvider } from "./auth/AccountProvider";
 import { ViewAsProvider } from "./auth/ViewAsProvider";
 import { useViewAsContext } from "./auth/viewAsContext";
 import { useAccountContext } from "./auth/accountContext";
-import { audienceForRole, resolveRole } from "./auth/resolveRole";
+import { audienceForRole, isClinicianView, resolveRole } from "./auth/resolveRole";
 import { RolePickerModal } from "./auth/RolePickerModal";
 import { getPendingInviteToken } from "./auth/pendingInvite";
 import "./app.css";
@@ -109,6 +109,7 @@ function AppShell() {
         onSetLocale={setLocale}
         authOpen={authOpen}
         onAuthOpenChange={setAuthOpen}
+        showBetaPill={isClinicianView(role)}
       />
       <main className="app-main">
         <ErrorBoundary>{main}</ErrorBoundary>
