@@ -11,7 +11,7 @@
   "metaTrials": "active trials",
 
   "findsTitle": "What you'll find here",
-  "findsSub": "In one place, for any rare disease — and if yours isn't here yet, you can commission a research run.",
+  "findsSub": "In one place, for any rare disease.",
   "finds": [
     {
       "title": "Guidelines in plain language — and the full versions to print",
@@ -33,7 +33,7 @@
   "honestFootnote": "This is a structured summary of published clinical guidelines and literature, written by AI, with direct links to the original sources. No clinician has approved it, and it does not replace individual clinical evaluation. Clinicians are encouraged to verify the sources and flag concerns.",
 
   "diseasesSectionTitle": "Recently added",
-  "diseasesSectionSub": "This isn't the whole catalog — the newest diseases that have been through our research. You can commission any other in a minute.",
+  "diseasesSectionSub": "This isn't the whole catalog — the newest diseases that have been through our research.",
 
   "newDiseaseEyebrow": "For any rare disease",
   "newDiseaseTitle": "Your disease isn't here?",

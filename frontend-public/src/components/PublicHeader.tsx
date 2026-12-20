@@ -30,9 +30,6 @@ function routeMatchesNav(route: Route, href: string): boolean {
   if (path === "/doctors") {
     return route.name === "doctors" || route.name === "doctor";
   }
-  if (path === "/start-research") {
-    return route.name === "startResearch" || route.name === "researchRun";
-  }
   if (path === "/about") {
     return route.name === "about";
   }
@@ -40,12 +37,11 @@ function routeMatchesNav(route: Route, href: string): boolean {
 }
 
 function buildNavLinks(route: Route, t: TFunction): NavLink[] {
-  // Mirrors the original draft2 layout: three primary links plus the brand
-  // logo as the implicit "home" target. Trials live inside individual
-  // disease detail views, not as a top-level destination.
+  // The brand logo is the implicit "home" target. Trials live inside individual
+  // disease detail views, not as a top-level destination. /start-research has no
+  // public link (2026-12-20): starting a research run is superadmin-only.
   const base = [
     { href: "/doctors", label: t("nav.doctors") },
-    { href: "/start-research", label: t("nav.startResearch") },
     { href: "/about", label: t("nav.about") },
   ];
   return base.map((link) => ({

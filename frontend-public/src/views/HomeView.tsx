@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, Section } from "@gene-guidelines/ui";
+import { Section } from "@gene-guidelines/ui";
 import type { AudienceView } from "../router/types";
 import { useAudienceCopy } from "../copy";
 import type { DiseaseSuggestion } from "../api/diseaseIndex";
@@ -8,7 +8,6 @@ import { slugifyDisease } from "../utils/slugifyDisease";
 import { ActiveResearchSection } from "../components/ActiveResearchSection";
 import { DiseaseAutocomplete } from "../components/DiseaseAutocomplete";
 import { DiseaseCard } from "../components/DiseaseCard";
-import { NewDiseaseCard } from "../components/NewDiseaseCard";
 import { useActiveResearchRuns } from "../hooks/useActiveResearchRuns";
 import { useDiseaseCatalog } from "../hooks/useDiseaseCatalog";
 import "../components/disease-grid.css";
@@ -40,12 +39,6 @@ const findIcons: ReactNode[] = [
     <path d="M20.8 6.6a5 5 0 0 0-7-.2L12 8 10.2 6.4a5 5 0 1 0-6.8 7.3L12 21l8.6-7.3a5 5 0 0 0 .2-7.1z" strokeLinejoin="round" />
   </svg>,
 ];
-const iconChat: ReactNode = (
-  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <path d="M21 11.5a8.4 8.4 0 0 1-9 8.3L4 21l1.2-3.8A8.4 8.4 0 1 1 21 11.5z" strokeLinejoin="round" />
-  </svg>
-);
-
 export function HomeView({ view, onNav }: HomeViewProps) {
   const { diseases, stats, loading, error } = useDiseaseCatalog();
   const { runs: activeRuns } = useActiveResearchRuns(3);
@@ -66,9 +59,7 @@ export function HomeView({ view, onNav }: HomeViewProps) {
     onNav(`/diseases/${encodeURIComponent(slug)}`);
   };
 
-  // Feedback bar — commission an AI research run for any disease.
-  const goResearch = () => onNav("/start-research");
-
+  // No public door to /start-research (2026-12-20): starting a research run is superadmin-only, so the field offers no "not on the list?" action, and the "new disease" card and the "add your disease" bar are gone.
 
   return (
     <div className="page page--home">
@@ -100,26 +91,12 @@ export function HomeView({ view, onNav }: HomeViewProps) {
 
       {/* ── SEARCH BAR ──
           A bare bar, not a card. Ported from drafty-ui/draft11 (.intro__bar +
-          .intro__meta): the field, one action beside it, and the counters that say
+          .intro__meta): the field and the counters that say
           how much is actually in here. The card wrapper around this used to carry a
           kicker, a heading and a paragraph explaining the field — visual noise in
           front of the one control the page exists for. */}
       <div className="intro__bar">
-        <DiseaseAutocomplete
-          placeholder={copy.searchPlaceholder}
-          onPick={goPickedDisease}
-          onMissingClick={goResearch}
-        />
-        <a
-          href="/start-research"
-          className="intro__startbtn"
-          onClick={(e) => {
-            e.preventDefault();
-            goResearch();
-          }}
-        >
-          {copy.newDiseaseAction}
-        </a>
+        <DiseaseAutocomplete placeholder={copy.searchPlaceholder} onPick={goPickedDisease} />
       </div>
       {stats != null ? (
         <div className="intro__meta">
@@ -177,29 +154,9 @@ export function HomeView({ view, onNav }: HomeViewProps) {
             {diseases.map((d) => (
               <DiseaseCard key={d.slug} disease={d} onNav={onNav} />
             ))}
-            <NewDiseaseCard copy={copy} onNav={onNav} />
           </div>
         )}
       </Section>
-
-      {/* ── FEEDBACK BAR — add your disease ── */}
-      <div className="fb">
-        <span className="fb__ic" aria-hidden>
-          {iconChat}
-        </span>
-        <div className="fb__b">
-          <div className="fb__t">{copy.addTitle}</div>
-          <div className="fb__s">{copy.addSub}</div>
-        </div>
-        {/* A button, not a second field. The input here discarded what was typed
-            (goResearch() ignored its value), so anyone who filled it in landed on
-            an empty form on /start-research — where the real field lives. */}
-        <div className="fb__form">
-          <Button type="button" variant="primary" onClick={goResearch}>
-            {copy.addCta}
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 {
   "nav": {
     "doctors": "Doctors",
-    "startResearch": "Start Research",
     "about": "About"
   },
   "account": {
@@ -34,7 +33,6 @@
     "poweredByTail": ": literature triage, the disease search and the guideline summaries. Every paragraph is anchored in a named source.",
     "navLabel": "Footer",
     "home": "Home",
-    "startResearch": "Start research",
     "about": "About the project",
     "privacy": "Privacy policy",
     "account": "Your account",

@@ -11,7 +11,7 @@
   "metaTrials": "aktywnych badań",
 
   "findsTitle": "Co tu znajdziesz",
-  "findsSub": "W jednym miejscu, dla dowolnej rzadkiej choroby — a jeśli Twojej jeszcze u nas nie ma, możesz ją zlecić do researchu.",
+  "findsSub": "W jednym miejscu, dla dowolnej rzadkiej choroby.",
   "finds": [
     {
       "title": "Wytyczne prostym językiem — i pełne do druku",
@@ -33,7 +33,7 @@
   "honestFootnote": "To uporządkowane streszczenie opublikowanych wytycznych klinicznych i literatury, napisane przez AI, z bezpośrednimi odnośnikami do oryginalnych źródeł. Żaden lekarz go nie zatwierdził i nie zastępuje ono indywidualnej oceny klinicznej. Zachęcamy lekarzy do sprawdzania źródeł i zgłaszania uwag.",
 
   "diseasesSectionTitle": "Ostatnio dodane",
-  "diseasesSectionSub": "To nie cały katalog — najnowsze choroby, które przeszły przez nasz research. Każdą inną zlecisz w minutę.",
+  "diseasesSectionSub": "To nie cały katalog — najnowsze choroby, które przeszły przez nasz research.",
 
   "newDiseaseEyebrow": "Dla dowolnej rzadkiej choroby",
   "newDiseaseTitle": "Twojej choroby tu nie ma?",

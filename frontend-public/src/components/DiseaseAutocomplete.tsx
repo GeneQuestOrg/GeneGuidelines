@@ -41,7 +41,8 @@ export interface DiseaseAutocompleteProps {
   readonly disabled?: boolean;
   readonly placeholder?: string;
   readonly onPick: (suggestion: DiseaseSuggestion) => void;
-  readonly onMissingClick: (currentQuery: string) => void;
+  /** "Not on the list?" action. Without it the dropdown offers none (the home page, since 2026-12-20). */
+  readonly onMissingClick?: (currentQuery: string) => void;
   readonly autoFocus?: boolean;
 }
 
@@ -179,7 +180,7 @@ export function DiseaseAutocomplete({
           setQuery("");
           setOpen(false);
           setResults([]);
-        } else if (trimmedQuery.length >= 2 && displayResults.length === 0) {
+        } else if (onMissingClick && trimmedQuery.length >= 2 && displayResults.length === 0) {
           event.preventDefault();
           onMissingClick(trimmedQuery);
         }
@@ -279,21 +280,25 @@ export function DiseaseAutocomplete({
               <div className="ac__empty-head">
                 {t("diseaseAutocomplete.notFound", { query: trimmedQuery })}
               </div>
-              <p>{t("diseaseAutocomplete.notFoundHelp")}</p>
-              <button
-                type="button"
-                className="ac__missing-btn"
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  onMissingClick(trimmedQuery);
-                }}
-              >
-                {t("diseaseAutocomplete.helpFindCta")}
-              </button>
+              {onMissingClick ? (
+                <>
+                  <p>{t("diseaseAutocomplete.notFoundHelp")}</p>
+                  <button
+                    type="button"
+                    className="ac__missing-btn"
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      onMissingClick(trimmedQuery);
+                    }}
+                  >
+                    {t("diseaseAutocomplete.helpFindCta")}
+                  </button>
+                </>
+              ) : null}
             </div>
           ) : null}
 
-          {displayResults.length > 0 ? (
+          {onMissingClick && displayResults.length > 0 ? (
             <button
               type="button"
               className="ac__missing"
