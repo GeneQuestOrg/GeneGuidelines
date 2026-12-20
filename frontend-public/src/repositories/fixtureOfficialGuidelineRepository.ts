@@ -21,7 +21,7 @@ const FIXTURE: Readonly<Record<string, OfficialGuideline>> = {
     year: 2019,
     journal: "Orphanet Journal of Rare Diseases",
     pmid: "31196103",
-    url: "https://link.springer.com/article/10.1186/s13023-019-1102-9",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6567644/",
     summary:
       "International consensus for FD/MAS — diagnosis, imaging, medical and surgical management, surveillance.",
     confirmedBy: "fixture (entered by hand)",
@@ -36,7 +36,7 @@ const FIXTURE: Readonly<Record<string, OfficialGuideline>> = {
     year: 2019,
     journal: "Orphanet Journal of Rare Diseases",
     pmid: "31196103",
-    url: "https://link.springer.com/article/10.1186/s13023-019-1102-9",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6567644/",
     summary:
       "Same international consensus — endocrine sections specific to MAS.",
     confirmedBy: "fixture (entered by hand)",
