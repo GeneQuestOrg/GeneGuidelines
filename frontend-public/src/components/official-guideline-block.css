@@ -93,9 +93,3 @@
   color: var(--ink-2);
 }
 
-.ogb__foot {
-  margin: 6px 0 0;
-  font-size: var(--fs-xs);
-  font-style: italic;
-  color: var(--ink-3);
-}

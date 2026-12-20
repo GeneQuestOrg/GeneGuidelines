@@ -231,14 +231,9 @@
     "consensusDocumentFor": "Dokument konsensusu dla {{name}} — pełny tekst w czytniku wytycznych."
   },
   "officialGuidelineBlock": {
-    "eyebrow": "OFICJALNE WYTYCZNE · PUNKT ODNIESIENIA",
-    "sourceReviewer": "Potwierdzone przez recenzenta",
-    "sourceWorkflow": "Znalezione automatycznie (czeka na weryfikację)",
-    "sourceSeeded": "Wprowadzone wstępnie",
+    "eyebrow": "OFICJALNE WYTYCZNE",
     "readConsensusPaper": "Przeczytaj dokument konsensusu →",
-    "openOnPubmed": "Otwórz na PubMed",
-    "footBase": "Poniższy, aktualizowany przez AI żywy dokument jest odczytywany względem tej publikacji. Potwierdzono {{date}}",
-    "footBySuffix": " przez {{name}}"
+    "openOnPubmed": "Otwórz na PubMed"
   },
   "doctorLabels": {
     "pubmedRole": {

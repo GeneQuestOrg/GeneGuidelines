@@ -223,14 +223,9 @@
     "consensusDocumentFor": "Consensus document for {{name}} — full text in the guideline reader."
   },
   "officialGuidelineBlock": {
-    "eyebrow": "OFFICIAL GUIDELINES · GROUND TRUTH",
-    "sourceReviewer": "Reviewer-confirmed",
-    "sourceWorkflow": "Auto-discovered (pending review)",
-    "sourceSeeded": "Seeded",
+    "eyebrow": "OFFICIAL GUIDELINES",
     "readConsensusPaper": "Read the consensus paper →",
-    "openOnPubmed": "Open on PubMed",
-    "footBase": "The AI-maintained living document below is read against this paper. Confirmed {{date}}",
-    "footBySuffix": " by {{name}}"
+    "openOnPubmed": "Open on PubMed"
   },
   "doctorLabels": {
     "pubmedRole": {

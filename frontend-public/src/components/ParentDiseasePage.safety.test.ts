@@ -18,3 +18,16 @@ describe("ParentDiseasePage does not show therapies to parents and guests", () =
     expect(source).not.toMatch(/therap/i);
   });
 });
+
+/**
+ * FD's AI guideline summary is not shown to families and guests (decided 2026-12-20): the page shows the official guideline instead. Both pages a parent reaches the summary from must go through the same switch.
+ */
+describe("FD's AI summary stays off the family and guest pages", () => {
+  const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+
+  it("the disease page and the guideline page both check summaryHiddenFromParents", () => {
+    expect(read("./ParentDiseasePage.tsx")).toMatch(/summaryHiddenFromParents\(slug\)/);
+    expect(read("../views/GuidelinesView.tsx")).toMatch(/parentSide && summaryHiddenFromParents\(slug\)/);
+    expect(read("./DiseaseHeader.tsx")).toMatch(/isParentSide\(role\) && summaryHiddenFromParents\(slug\)/);
+  });
+});

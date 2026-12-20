@@ -16,7 +16,12 @@ import { printOnly } from "../utils/printOnly";
 import { DiseaseHeader } from "./DiseaseHeader";
 import { ParentDiseaseMap } from "./ParentDiseaseMap";
 import { PARENT_PAGE_ANCHORS } from "./parentPageAnchors";
-import { diseaseSectionPath, hasGuidelineSummary, hasTestsSheet } from "./diseaseSections";
+import {
+  diseaseSectionPath,
+  hasGuidelineSummary,
+  hasTestsSheet,
+  summaryHiddenFromParents,
+} from "./diseaseSections";
 import { FdTestsSheet, PRINT_FD_TESTS_CLASS } from "./FdTestsSheet";
 import { UnusualCaseContact } from "./UnusualCaseContact";
 import { MyCaseCta } from "./MyCaseCta";
@@ -78,7 +83,11 @@ export function ParentDiseasePage({
   const slug = disease.slug;
   const isFd = slug === "fd";
   const withTests = hasTestsSheet(slug);
-  const { synthesis, loading: synthesisLoading } = useGuidelineSynthesis(slug);
+  const fetchedSynthesis = useGuidelineSynthesis(slug);
+  // Where families do not see the AI summary, the page is drawn as if there were none: no summary tab or link, and the official guideline shown here, where the map's step 3 points.
+  const hideSummary = summaryHiddenFromParents(slug);
+  const synthesis = hideSummary ? null : fetchedSynthesis.synthesis;
+  const synthesisLoading = hideSummary ? false : fetchedSynthesis.loading;
   // FD's questions are written into the page; every other disease's come from the guideline-points loop.
   const { points: pointsBlock, loading: pointsLoading } = useGuidelinePoints(slug, !isFd);
   const { foundations, loading: foundationsLoading } = useDiseaseFoundations(slug);

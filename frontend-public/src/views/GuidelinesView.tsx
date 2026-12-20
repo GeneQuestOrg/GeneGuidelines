@@ -12,7 +12,10 @@ import { useSourceShelf } from "../hooks/useSourceShelf";
 import { useOfficialGuideline } from "../hooks/useOfficialGuideline";
 import { useScrollToHash } from "../hooks/useScrollToHash";
 import { DiseaseHeader } from "../components/DiseaseHeader";
-import { hasGuidelineSummary } from "../components/diseaseSections";
+import { hasGuidelineSummary, summaryHiddenFromParents } from "../components/diseaseSections";
+import { OfficialGuidelineBlock } from "../components/OfficialGuidelineBlock";
+import { SourceShelf } from "../components/guidelines/SourceShelf";
+import { GUIDELINE_PAGE_ANCHORS } from "../components/parentPageAnchors";
 import { localizedDiseaseName } from "../utils/diseaseName";
 import { RolePill } from "../components/guidelines/RolePill";
 import { MachineTranslationNote } from "../components/MachineTranslationNote";
@@ -111,6 +114,42 @@ export function GuidelinesView({
         primaryAction={{ label: t("notFoundAction"), path: "/diseases" }}
         onNav={onNav}
       />
+    );
+  }
+
+  // Families and guests do not see this disease's AI summary (components/diseaseSections.ts), nor a paragraph of it through a provenance link: the page shows the official guideline, linked in full, and the documents on the shelf. Signed-in clinicians keep the reader below.
+  if (parentSide && summaryHiddenFromParents(slug)) {
+    const name = localizedDiseaseName(slug, tSeo) ?? disease.name;
+    return (
+      <section className="page page--gl2">
+        <DiseaseHeader
+          disease={disease}
+          pointer={pointer}
+          shelfCount={docs.length}
+          synthesis={null}
+          active={null}
+          variant="compact"
+        />
+        <header className="gx-bar">
+          <div className="gx-bar__left">
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              onClick={() => onNav(`/diseases/${slug}`)}
+            >
+              ← {disease.nameShort}
+            </Button>
+            <div>
+              <h1 className="gx-bar__title">{t("titleGuidelines", { disease: name })}</h1>
+            </div>
+          </div>
+          <RolePill role={role} />
+        </header>
+        <MachineTranslationNote />
+        {pointer != null ? <OfficialGuidelineBlock pointer={pointer} /> : null}
+        <SourceShelf docs={docs} parent unsummarised id={GUIDELINE_PAGE_ANCHORS.sourceShelf} />
+      </section>
     );
   }
 

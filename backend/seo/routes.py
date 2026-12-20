@@ -23,6 +23,9 @@ log = logging.getLogger(__name__)
 
 SHELL_FILES = ("_shell.html", "index.html")
 
+# Diseases whose AI guideline summary families and guests do not see (frontend-public/src/components/diseaseSections.ts keeps the same list). The server renders no guideline page for them, since it cannot tell a signed-in clinician from a guest, and the sitemap does not list one.
+SUMMARY_HIDDEN_SLUGS = frozenset({"fd"})
+
 
 def provide_seo_data() -> SeoData:
     """The production reads. Tests replace this function."""
@@ -51,6 +54,8 @@ def _build(parts: list[str], query: Mapping[str, str], data: SeoData, locale: st
     if head == "diseases" and len(parts) in (2, 3):
         slug = normalize_slug(parts[1])
         if slug is None or (len(parts) == 3 and parts[2] != "guidelines"):
+            return None
+        if len(parts) == 3 and slug in SUMMARY_HIDDEN_SLUGS:
             return None
         disease = data.get_disease(slug, locale)
         if disease is None:
@@ -93,7 +98,7 @@ def render_for_path(full_path: str, query: Mapping[str, str], static_dir: Path) 
     return render_document(shell, page, locale) if page is not None else None
 
 
-# Listed whatever the database says: built at build time, or an index page that always renders. A guideline page is not here — it is listed only when its synthesis is published (FD's included).
+# Listed whatever the database says: built at build time, or an index page that always renders. A guideline page is not here — it is listed only when its synthesis is published and shown to everyone (not FD's).
 STATIC_PATHS = (
     "/",
     "/about",
@@ -111,6 +116,8 @@ def sitemap_paths(data: SeoData) -> list[str]:
     paths = list(STATIC_PATHS)
     for disease in data.list_diseases(DEFAULT_LOCALE):
         paths.append(f"/diseases/{disease.slug}")
+        if disease.slug in SUMMARY_HIDDEN_SLUGS:
+            continue
         try:
             if data.get_synthesis(disease.slug, DEFAULT_LOCALE) is not None:
                 paths.append(f"/diseases/{disease.slug}/guidelines")

@@ -13,11 +13,14 @@ import { formatDataDate } from "../utils/dataFreshness";
 import { pubmedArticleUrl } from "../utils/pubmedUrl";
 import { hasOfficialGuideline } from "../utils/officialGuideline";
 import { localizedDiseaseName } from "../utils/diseaseName";
+import type { ViewRole } from "../auth/resolveRole";
+import { isParentSide } from "../auth/resolveRole";
 import {
   FD_TEST_ROW_COUNT,
   diseaseSectionPath,
   diseaseSectionTabs,
   hasGuidelineSummary,
+  summaryHiddenFromParents,
   type DiseaseSectionId,
 } from "./diseaseSections";
 import { GUIDELINE_PAGE_ANCHORS } from "./parentPageAnchors";
@@ -234,14 +237,19 @@ export function DiseaseHeader({
 export interface DiseaseHeaderForSlugProps {
   readonly slug: string;
   readonly active: DiseaseSectionId;
+  /** Families and guests get no summary tab or link where the summary is hidden from them ({@link summaryHiddenFromParents}). */
+  readonly role: ViewRole;
 }
 
 /** The compact header for a page that loads none of the disease's data itself (the printable list of tests). Renders nothing until the disease is known. */
-export function DiseaseHeaderForSlug({ slug, active }: DiseaseHeaderForSlugProps) {
+export function DiseaseHeaderForSlug({ slug, active, role }: DiseaseHeaderForSlugProps) {
   const { disease } = useDisease(slug);
   const { pointer } = useOfficialGuideline(slug);
   const { docs } = useSourceShelf(slug);
-  const { synthesis, loading: synthesisLoading } = useGuidelineSynthesis(slug);
+  const fetchedSynthesis = useGuidelineSynthesis(slug);
+  const hideSummary = isParentSide(role) && summaryHiddenFromParents(slug);
+  const synthesis = hideSummary ? null : fetchedSynthesis.synthesis;
+  const synthesisLoading = hideSummary ? false : fetchedSynthesis.loading;
   if (disease == null) {
     return null;
   }

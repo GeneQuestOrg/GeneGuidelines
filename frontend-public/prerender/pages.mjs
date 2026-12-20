@@ -79,7 +79,6 @@ function links(locale, seo, current) {
     ["/diseases/fd", seo.fd.title],
     ["/diseases/fd/map", seo.linkMap],
     ["/diseases/fd/tests", seo.linkTests],
-    ["/diseases/fd/guidelines", seo.linkGuidelines],
     ["/doctors?disease=fd", seo.linkDoctors],
   ].filter(([path]) => path !== current);
   return `<nav class="ggp-links">${all
@@ -210,7 +209,6 @@ function fdCard(locale, { seo, map }, { heading, current }) {
   const tabs = [
     ["/diseases/fd", map.tabStart],
     ["/diseases/fd/tests", map.tabTests],
-    ["/diseases/fd/guidelines", map.tabGuidelines],
   ]
     .map(([path, label]) => {
       const here = path === current ? ' aria-current="page"' : "";
@@ -223,7 +221,7 @@ function fdCard(locale, { seo, map }, { heading, current }) {
     `<dl class="ggp-facts">`,
     `<dt>${esc(map.factGene)}</dt><dd>GNAS</dd>`,
     `<dt>${esc(map.factOmim)}</dt><dd>174800</dd>`,
-    `<dt>${esc(map.factGuideline)}</dt><dd>${esc(seo.citation)} <a href="${esc(withLocale("/diseases/fd/guidelines", locale))}">${esc(map.linkSummary)} →</a></dd>`,
+    `<dt>${esc(map.factGuideline)}</dt><dd>${esc(seo.citation)}</dd>`,
     `</dl>`,
     `<nav class="ggp-links" aria-label="${esc(map.tabsAriaLabel)}">${tabs}</nav>`,
   ].filter((line) => line.length > 0);
@@ -232,16 +230,19 @@ function fdCard(locale, { seo, map }, { heading, current }) {
 /**
  * The Start tab's content as text: the orientation map (each step's lead-in, statement and the one link its button follows) and the questions for the doctor. Each question is written out in full with what its row holds when opened in the app — the summary, then the guideline sentence — because a reader without JavaScript cannot open a row. The FD list of tests is a tab of its own and is not repeated here.
  */
+// FD's AI guideline summary is not shown to families and guests (src/components/diseaseSections.ts); step 3 leads to the full text of the official guideline instead.
+const FD_GUIDELINE_FULL_TEXT = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6567644/";
+
 function startSection(locale, map) {
   const steps = [
     [map.step1Hook, map.step1Title, "/diseases/fd/tests", map.tabTests],
     [map.step2Hook, map.step2Title, "/doctors?disease=fd", map.step2CtaFind],
-    [map.step3HookExists, map.step3TitleExists, "/diseases/fd/guidelines", map.tabGuidelines],
+    [map.step3HookExists, map.step3TitleExists, FD_GUIDELINE_FULL_TEXT, map.step3CtaOfficial],
     [map.step4Hook, map.step4Title, "#disease-foundations", map.step4Cta],
     [map.step5Hook, map.step5Title, "/trials?disease=fd", map.step5CtaTrials],
   ]
     .map(([hook, title, path, label]) => {
-      const href = path.startsWith("#") ? path : withLocale(path, locale);
+      const href = path.startsWith("#") || path.startsWith("https://") ? path : withLocale(path, locale);
       return `<li><p class="ggp-note">${esc(hook)}</p><p class="ggp-q">${esc(title.replace("{{name}}", "FD"))}</p><p><a href="${esc(href)}">${esc(label.replace("{{name}}", "FD"))} →</a></p></li>`;
     })
     .join("\n");
@@ -340,7 +341,7 @@ function fdTestsBody(locale, bundle) {
   ].join("\n");
 }
 
-// /diseases/fd/guidelines is not built here: the synthesis lives in the database, and the server renders that page from it at request time (backend/seo), sources and all.
+// /diseases/fd/guidelines is not built here and no page links to it: families and guests do not see FD's AI summary, and the server does not render that page (backend/seo/routes.py).
 
 const PAGES = [
   { path: "/", key: "home", body: homeBody, kind: "site" },

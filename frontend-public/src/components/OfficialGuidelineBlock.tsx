@@ -1,6 +1,4 @@
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
-import { Badge } from "@gene-guidelines/ui";
 import type { OfficialGuideline } from "../types/officialGuideline";
 import "./official-guideline-block.css";
 
@@ -8,21 +6,11 @@ export interface OfficialGuidelineBlockProps {
   pointer: OfficialGuideline;
 }
 
-function sourceLabel(source: OfficialGuideline["source"], t: TFunction): string {
-  switch (source) {
-    case "reviewer":
-      return t("officialGuidelineBlock.sourceReviewer");
-    case "workflow":
-      return t("officialGuidelineBlock.sourceWorkflow");
-    default:
-      return t("officialGuidelineBlock.sourceSeeded");
-  }
-}
-
 function pubmedUrl(pmid: string): string {
   return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
 }
 
+/** The official guideline as a plain card: what it is, where it was published and a link to its full text. It says nothing about who entered or checked the pointer, and promises no AI document read against it: nobody signs either off. */
 export function OfficialGuidelineBlock({ pointer }: OfficialGuidelineBlockProps) {
   const { t } = useTranslation("common");
   return (
@@ -32,7 +20,6 @@ export function OfficialGuidelineBlock({ pointer }: OfficialGuidelineBlockProps)
           <span className="ogb__dot" aria-hidden />
           {t("officialGuidelineBlock.eyebrow")}
         </div>
-        <Badge variant="ok">{sourceLabel(pointer.source, t)}</Badge>
       </header>
       <h2 className="ogb__title">{pointer.title}</h2>
       <p className="ogb__meta">
@@ -62,13 +49,6 @@ export function OfficialGuidelineBlock({ pointer }: OfficialGuidelineBlockProps)
           {t("officialGuidelineBlock.openOnPubmed")}
         </a>
       </div>
-      <p className="ogb__foot">
-        {t("officialGuidelineBlock.footBase", { date: pointer.confirmedAt })}
-        {pointer.confirmedBy
-          ? t("officialGuidelineBlock.footBySuffix", { name: pointer.confirmedBy })
-          : ""}
-        .
-      </p>
     </article>
   );
 }

@@ -173,7 +173,7 @@ describe("prerendered pages", () => {
       for (const href of [
         `${prefix}/diseases/fd/tests`,
         `${prefix}/doctors?disease=fd`,
-        `${prefix}/diseases/fd/guidelines`,
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6567644/",
         "#disease-foundations",
         `${prefix}/trials?disease=fd`,
       ]) {
@@ -205,10 +205,13 @@ describe("prerendered pages", () => {
     expect(body).toContain(`<a href="${prefix}/diseases/fd">`);
   });
 
-  it("leaves the guideline page to the server, which has the synthesis", () => {
-    // The build has no database; backend/seo renders /diseases/fd/guidelines from the real synthesis.
+  it("builds no FD guideline page and links to none", () => {
+    // FD's AI summary is not shown to families and guests: its page is not built, and no built page links to it.
     expect(byPath["/diseases/fd/guidelines"]).toBeUndefined();
     expect(byPath["/pl/diseases/fd/guidelines"]).toBeUndefined();
+    for (const page of Object.values(byPath)) {
+      expect(page.body).not.toContain("/diseases/fd/guidelines");
+    }
   });
 
   it("keeps the withdrawn phrasings out of every page", () => {

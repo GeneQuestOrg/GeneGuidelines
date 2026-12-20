@@ -33,6 +33,13 @@ export function hasGuidelineSummary(
   return synthesis != null && synthesis.status !== "pending";
 }
 
+/** Diseases whose AI guideline summary families and guests do not see. On FD the page's guideline is the official one (Javaid et al. 2019), linked in full; the summary stays for signed-in clinicians. The server keeps the same list (backend/seo/routes.py). */
+const SUMMARY_HIDDEN_FROM_PARENTS: ReadonlySet<string> = new Set(["fd"]);
+
+export function summaryHiddenFromParents(slug: string): boolean {
+  return SUMMARY_HIDDEN_FROM_PARENTS.has(slug);
+}
+
 export function diseaseSectionPath(slug: string, id: DiseaseSectionId): string {
   switch (id) {
     case "tests":

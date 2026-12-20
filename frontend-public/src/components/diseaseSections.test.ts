@@ -6,6 +6,7 @@ import {
   diseaseSectionTabs,
   hasGuidelineSummary,
   hasTestsSheet,
+  summaryHiddenFromParents,
 } from "./diseaseSections";
 
 /**
@@ -38,6 +39,12 @@ describe("disease section tabs", () => {
     expect(hasGuidelineSummary({ status: "pending" })).toBe(false);
     expect(hasGuidelineSummary({ status: "draft" })).toBe(true);
     expect(hasGuidelineSummary({ status: "consensus" })).toBe(true);
+  });
+
+  it("hides FD's AI summary from families and guests, and no other disease's", () => {
+    expect(summaryHiddenFromParents("fd")).toBe(true);
+    expect(summaryHiddenFromParents("mas")).toBe(false);
+    expect(summaryHiddenFromParents("noonan")).toBe(false);
   });
 
   it("promises as many tests as the printable list renders", () => {

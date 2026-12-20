@@ -94,7 +94,7 @@ export function routeContent({
         />
       );
     case "diseaseTests":
-      return <FdTestsView slug={route.slug} onNav={onNav} />;
+      return <FdTestsView slug={route.slug} role={role} onNav={onNav} />;
     case "diseaseIndex":
       return <DiseaseIndexView initialQuery={route.query} onNav={onNav} />;
     case "account":

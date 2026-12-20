@@ -5,6 +5,7 @@ The failure these guard against is the one that was live: every page other than 
 
 from __future__ import annotations
 
+import dataclasses
 import json
 
 import pytest
@@ -233,6 +234,30 @@ def test_live_sitemap_lists_listed_diseases_and_published_guidelines_only(client
     assert "/diseases/evil/guidelines" not in xml  # no synthesis
     assert "/diseases/hidden" not in xml and "/doctor/" not in xml
     assert 'hreflang="pl"' in xml
+
+
+def test_fd_guideline_page_is_neither_rendered_nor_listed(client, monkeypatch) -> None:
+    """Families and guests do not see FD's AI summary; the server cannot tell them from a signed-in clinician, so it renders no FD guideline page at all and the sitemap leaves it out, even with a synthesis on record."""
+    import backend.seo.routes as routes
+
+    fd = _disease("fd", "Fibrous dysplasia")
+    with_fd = _fake_data()
+    monkeypatch.setattr(
+        routes,
+        "provide_seo_data",
+        lambda: dataclasses.replace(
+            with_fd,
+            list_diseases=lambda _locale: [fd],
+            get_disease=lambda slug, _locale: fd if slug == "fd" else None,
+            get_synthesis=lambda _slug, _locale: SYNTHESIS,
+            list_source_documents=lambda _slug: SHELF,
+        ),
+    )
+    for path in ("/diseases/fd/guidelines", "/pl/diseases/fd/guidelines"):
+        html = client.get(path).text
+        assert "Diagnosis rests on clinical features." not in html
+        assert "MAS synthesis" not in html
+    assert "/diseases/fd/guidelines" not in client.get("/sitemap.xml").text
 
 
 def test_live_sitemap_lists_the_privacy_policy_in_both_languages(client) -> None:

@@ -3,10 +3,12 @@ import { PlaceholderView } from "./PlaceholderView";
 import { FdTestsSheet } from "../components/FdTestsSheet";
 import { DiseaseHeaderForSlug } from "../components/DiseaseHeader";
 import { hasTestsSheet } from "../components/diseaseSections";
+import type { ViewRole } from "../auth/resolveRole";
 import "../styles/fd-tests.css";
 
 export interface FdTestsViewProps {
   readonly slug: string;
+  readonly role: ViewRole;
   readonly onNav: (path: string) => void;
 }
 
@@ -15,7 +17,7 @@ export interface FdTestsViewProps {
  *
  * FD only: the sentences are about fibrous dysplasia, so another slug gets a not-found page rather than a list implying the quotes transfer.
  */
-export function FdTestsView({ slug, onNav }: FdTestsViewProps) {
+export function FdTestsView({ slug, role, onNav }: FdTestsViewProps) {
   const { t } = useTranslation("fd-tests");
 
   if (!hasTestsSheet(slug)) {
@@ -34,7 +36,7 @@ export function FdTestsView({ slug, onNav }: FdTestsViewProps) {
       <FdTestsSheet
         headingLevel="h1"
         place="tests-page"
-        before={<DiseaseHeaderForSlug slug={slug} active="tests" />}
+        before={<DiseaseHeaderForSlug slug={slug} active="tests" role={role} />}
       />
     </section>
   );
