@@ -26,8 +26,6 @@ env:
   VITE_AUTH0_AUDIENCE: ${{ vars.VITE_AUTH0_AUDIENCE || 'https://api.geneguidelines.genequest.org' }}
   # Umami website id for geneguidelines.genequest.org (its own property, not the foundation site's). Set the repository variable VITE_UMAMI_WEBSITE_ID; empty = no tracker in the bundle.
   VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID || '' }}
-  # Waiting-list mode (frontend-public/src/config/waitingList.json): "on" makes the live site the waiting-list page. Only this deploy sets it; delete the line (or set "off") to bring the full site back.
-  VITE_WAITING_LIST: "on"
 
 jobs:
   verify:
@@ -87,6 +85,9 @@ jobs:
     name: Build image and update Container App
     needs: verify
     runs-on: ubuntu-latest
+    env:
+      # Waiting-list mode (frontend-public/src/config/waitingList.json): "on" makes the live site the waiting-list page. Set on this job only: at workflow level the verify job's tests saw it too and failed, because they check the full site a local run builds. Delete the line (or set "off") to bring the full site back.
+      VITE_WAITING_LIST: "on"
     steps:
       - uses: actions/checkout@v4
 
