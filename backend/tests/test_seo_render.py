@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -119,6 +120,23 @@ def client(tmp_path, monkeypatch):
     test_client = TestClient(main.app)
     test_client.state = state  # type: ignore[attr-defined]
     return test_client
+
+
+# The three lines that keep the readable copy out of sight while the app loads, and bring it back without scripts or without the app.
+HIDE_WHILE_APP_LOADS = (
+    "#gg-prerender { visibility: hidden; animation: gg-prerender-late 0s linear 5s forwards; }",
+    "@keyframes gg-prerender-late { to { visibility: visible; } }",
+    "<noscript><style>#gg-prerender { visibility: visible; animation: none; }</style></noscript>",
+)
+
+
+def test_readable_copy_is_out_of_sight_while_the_app_loads(client) -> None:
+    """Live on 2026-12-21: the browser painted the copy, centred, before the app's script ran, and the page then jumped into the app's layout. Both writers of the block carry the same three lines."""
+    head = client.get("/diseases/mas").text.split("</head>")[0]
+    twin = (Path(__file__).resolve().parents[2] / "frontend-public" / "prerender" / "build.mjs").read_text(encoding="utf-8")
+    for line in HIDE_WHILE_APP_LOADS:
+        assert line in head, line
+        assert line in twin, line
 
 
 def test_hub_renders_the_disease_with_its_own_head(client) -> None:

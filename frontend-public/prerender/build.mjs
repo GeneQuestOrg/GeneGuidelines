@@ -4,8 +4,7 @@
  * Each page reuses the built `index.html` verbatim — same hashed bundle, same
  * fonts, same analytics snippet — and only swaps the head tags that describe the
  * page and inserts the static body. The app then boots exactly as before: the
- * first thing `main.tsx` does is drop the static block, so a visitor with
- * JavaScript sees the real app and never a stale copy of it.
+ * first thing `main.tsx` does is drop the static block.
  *
  * The backend serves `<dir>/index.html` for a directory path (backend/main.py,
  * `spa_fallback`); without that these files would be written and never served.
@@ -43,8 +42,9 @@ function stripTemplateMeta(html) {
 /**
  * Minimal styling for the static block. It is scoped to `#gg-prerender` and
  * inlined, because the app's stylesheet is written for the React markup and this
- * is a plain document. It stays readable, never hidden: text a crawler is shown
- * and a reader is not is the oldest bad idea in search.
+ * is a plain document.
+ *
+ * The last two rules and the `<noscript>` line keep the block out of sight while the app loads: the browser paints before the app's script runs, so a visitor with JavaScript used to see this copy for a moment, centred, and then the app's page jump into place. The block shows when scripts are off, and after five seconds if the app has not taken over. The reader gets the same text from the app, so this is never text for crawlers alone. backend/seo/document.py carries the same three lines (backend/tests/test_seo_render.py checks both).
  */
 const STATIC_STYLE = `<style>
       #gg-prerender {
@@ -70,7 +70,10 @@ const STATIC_STYLE = `<style>
       #gg-prerender .ggp-facts dd { display: inline; margin: 0 1rem 0 0.3rem; }
       #gg-prerender ul, #gg-prerender ol { padding-left: 1.2rem; }
       #gg-prerender li { margin-bottom: 0.9rem; }
-    </style>`;
+      #gg-prerender { visibility: hidden; animation: gg-prerender-late 0s linear 5s forwards; }
+      @keyframes gg-prerender-late { to { visibility: visible; } }
+    </style>
+    <noscript><style>#gg-prerender { visibility: visible; animation: none; }</style></noscript>`;
 
 function head(page) {
   const alternates = page.alternates

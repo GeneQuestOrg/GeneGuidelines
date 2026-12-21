@@ -1,8 +1,10 @@
 """Turn a rendered page into a full HTML document by filling the app's shell.
 
-This is the request-time twin of frontend-public/prerender/build.mjs: the same shell, the same `#gg-prerender` block before `#root`, the same scoped style. The app removes the block before it mounts (src/main.tsx), so a visitor with JavaScript sees the app and never this copy; everything without JavaScript — a crawler, a link preview in a parent group, a language model — reads this.
+This is the request-time twin of frontend-public/prerender/build.mjs: the same shell, the same `#gg-prerender` block before `#root`, the same scoped style. The app removes the block before it mounts (src/main.tsx); everything without JavaScript — a crawler, a link preview in a parent group, a language model — reads this.
 
-Only what the React view also shows goes in. Text shown to a crawler and not to a reader is cloaking, and the block is never hidden.
+The browser paints the page before the app's script runs, so a visitor with JavaScript used to see this copy for a moment, in its own centred layout, and then the app's page jump into place. The style therefore keeps the block out of sight while the app loads. It shows when scripts are off (the `<noscript>` rule) and after five seconds if the app has not taken over, so a reader whose app never starts is not left with an empty page.
+
+Only what the React view also shows goes in: the reader gets the same text from the app, so this is never text for crawlers alone, which would be cloaking.
 """
 
 from __future__ import annotations
@@ -69,7 +71,10 @@ STATIC_STYLE = """<style>
       #gg-prerender .ggp-facts dd { display: inline; margin: 0 1rem 0 0.3rem; }
       #gg-prerender ul, #gg-prerender ol { padding-left: 1.2rem; }
       #gg-prerender li { margin-bottom: 0.9rem; }
-    </style>"""
+      #gg-prerender { visibility: hidden; animation: gg-prerender-late 0s linear 5s forwards; }
+      @keyframes gg-prerender-late { to { visibility: visible; } }
+    </style>
+    <noscript><style>#gg-prerender { visibility: visible; animation: none; }</style></noscript>"""
 
 # Tags in the shell that describe "the site" and would contradict the page's own.
 _TEMPLATE_TAGS = (
