@@ -63,7 +63,7 @@ def _prefs_to_json(prefs: AlertPrefs, client_ref_hash: str | None = None) -> str
 def subscription_from_row(row: Mapping[str, object]) -> DiseaseAlertSubscription:
     return DiseaseAlertSubscription(
         id=str(row["id"]),
-        disease_slug=str(row["disease_slug"]),
+        disease_slug=str(row["disease_slug"]) if row.get("disease_slug") is not None else None,
         email=str(row["email"]),
         confirm_token=str(row["confirm_token"]),
         status=str(row["status"]),  # type: ignore[arg-type]
@@ -80,7 +80,7 @@ class SubscriptionRepo(Protocol):
     def upsert_pending(
         self,
         *,
-        disease_slug: str,
+        disease_slug: str | None,
         email: str,
         confirm_token: str,
         prefs: AlertPrefs,
@@ -109,7 +109,7 @@ class SqlaSubscriptionRepo(BaseSqlalchemyRepo):
     def upsert_pending(
         self,
         *,
-        disease_slug: str,
+        disease_slug: str | None,
         email: str,
         confirm_token: str,
         prefs: AlertPrefs,
@@ -244,12 +244,12 @@ class InMemorySubscriptionRepo:
     def __init__(self) -> None:
         self._rows: dict[str, DiseaseAlertSubscription] = {}
         self._by_token: dict[str, str] = {}
-        self._by_slug_email: dict[tuple[str, str], str] = {}
+        self._by_slug_email: dict[tuple[str | None, str], str] = {}
 
     def upsert_pending(
         self,
         *,
-        disease_slug: str,
+        disease_slug: str | None,
         email: str,
         confirm_token: str,
         prefs: AlertPrefs,

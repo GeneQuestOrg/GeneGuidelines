@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FeedbackModal } from "./FeedbackModal";
+import { WAITING_LIST_ON } from "../config/waitingList";
 import "./app-footer.css";
 
 export interface AppFooterProps {
@@ -35,9 +36,10 @@ export function AppFooter({ onNav }: AppFooterProps) {
       </div>
       <nav className="site-footer__links" aria-label={t("footer.navLabel")}>
         {link("/", t("footer.home"))}
-        {link("/about", t("footer.about"))}
+        {/* In waiting-list mode the about and account pages send the visitor to the waiting list. */}
+        {WAITING_LIST_ON ? null : link("/about", t("footer.about"))}
         {link("/privacy", t("footer.privacy"))}
-        {link("/account", t("footer.account"))}
+        {WAITING_LIST_ON ? null : link("/account", t("footer.account"))}
         <button
           type="button"
           className="site-footer__feedback-btn"

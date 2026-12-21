@@ -11,6 +11,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { TweaksPanel } from "./components/TweaksPanel";
 import { TranslatedStatusCopy } from "./components/TranslatedStatusCopy";
 import { routeContent } from "./views/routeContent";
+import { WaitingListView } from "./views/WaitingListView";
+import { WAITING_LIST_ON } from "./config/waitingList";
 import { AccountProvider } from "./auth/AccountProvider";
 import { ViewAsProvider } from "./auth/ViewAsProvider";
 import { useViewAsContext } from "./auth/viewAsContext";
@@ -99,6 +101,11 @@ function AppShell() {
         t,
       })
     );
+
+  // Waiting-list mode: the home address is the waiting-list page, a page of its own without the site's header and footer.
+  if (WAITING_LIST_ON && route.name === "home") {
+    return <WaitingListView locale={locale} search={search} onSetLocale={setLocale} />;
+  }
 
   return (
     <div className="app-shell">

@@ -60,5 +60,9 @@
     "unknownTitle": "Choroba, która nie ma jeszcze strony",
     "unknownBody": "Nie mamy jeszcze opracowanej strony dla tej choroby. Katalog rośnie, gdy ktoś zleci research dla danej choroby.",
     "doctorPrivacyNote": "To Pan/Pani? Napisz na kontakt@genequest.org — poprawimy ten wpis albo go usuniemy i nie pojawi się przy kolejnych aktualizacjach katalogu."
+  },
+  "waitingList": {
+    "title": "Mapa dla rodzica dziecka z chorobą rzadką",
+    "description": "Po diagnozie choroby rzadkiej najtrudniej dowiedzieć się, co na świecie już o niej ustalono: czy są wytyczne, kto się nią zajmuje i o co warto zapytać w gabinecie. Budujemy bezpłatne narzędzie, które to pokaże, zawsze z odnośnikiem do źródła."
   }
 }

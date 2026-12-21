@@ -9,6 +9,7 @@ import { useAccountContext } from "../auth/accountContext";
 import { AccountMenu } from "../auth/AccountMenu";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { BetaNotice } from "./BetaNotice";
+import { WAITING_LIST_ON } from "../config/waitingList";
 import "./public-header.css";
 
 export interface PublicHeaderProps {
@@ -39,7 +40,10 @@ function routeMatchesNav(route: Route, href: string): boolean {
 function buildNavLinks(route: Route, t: TFunction): NavLink[] {
   // The brand logo is the implicit "home" target. Trials live inside individual
   // disease detail views, not as a top-level destination. /start-research has no
-  // public link (2026-12-20): starting a research run is superadmin-only.
+  // public link (2026-12-20): starting a research run is superadmin-only. In waiting-list mode both pages send the visitor to the waiting list, so there is nothing to link.
+  if (WAITING_LIST_ON) {
+    return [];
+  }
   const base = [
     { href: "/doctors", label: t("nav.doctors") },
     { href: "/about", label: t("nav.about") },

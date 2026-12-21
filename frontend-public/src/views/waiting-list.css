@@ -1,0 +1,80 @@
+/* The waiting-list page (draft16, variant A). Scoped to .wl; nothing else on the site uses these rules. */
+
+/* Newsreader, the files the site already ships (public/fonts), under its own name: they are variable fonts, and this page uses weights the site-wide declaration (400 and 500 only) does not offer. */
+@font-face {
+  font-family: "Newsreader WL";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/fonts/newsreader-normal-latin-ext-ad7ab21c.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader WL";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/fonts/newsreader-normal-latin-fc2eb10d.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.wl {
+  --wl-ink: #1F2421;
+  --wl-forest: #0F3D2E;
+  --wl-trail: #1E8A5A;
+  --wl-chalk: #D9E2DC;
+  --wl-note: #55605A;
+  min-height: 100vh;
+  background: #FFFFFF;
+  color: var(--wl-ink);
+  font-family: "Newsreader WL", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.wl a { color: var(--wl-forest); text-underline-offset: 0.18em; }
+.wl :focus-visible { outline: 3px solid var(--wl-trail); outline-offset: 3px; }
+
+/* One left-aligned column, shared by the hero and the rest. */
+.wl-col { max-width: 37rem; margin-left: max(1.25rem, 13vw); margin-right: 1.25rem; }
+
+.wl-hero { padding: 1.5rem 0 3.5rem; }
+.wl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(3rem, 12vh, 7rem); font-size: 1rem; }
+.wl .wl-brand { font-weight: 650; color: var(--wl-forest); text-decoration: none; }
+
+.wl h1 { margin: 0 0 1.25rem; max-width: 12.5em; font-size: clamp(2.3rem, 7.2vw, 3.75rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.012em; color: var(--wl-forest); }
+.wl-intro { margin: 0 0 2.25rem; font-size: 1.3rem; line-height: 1.5; }
+
+.wl-form label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
+.wl-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.wl-form input { flex: 1 1 15rem; min-width: 0; padding: 0.7rem 0.85rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #8FA398; border-radius: 6px; }
+.wl-form button { flex: 0 0 auto; padding: 0.7rem 1.25rem; font: inherit; font-weight: 600; color: #fff; background: var(--wl-forest); border: 1.5px solid var(--wl-forest); border-radius: 6px; cursor: pointer; }
+.wl-form button:hover { background: #14503C; }
+.wl-form button:disabled { cursor: progress; opacity: 0.7; }
+.wl-note { margin: 0.9rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--wl-note); }
+.wl-error { margin: 0.9rem 0 0; font-size: 1rem; }
+.wl-status { margin: 0; padding: 0.9rem 1rem; border-left: 4px solid var(--wl-trail); background: #F1F7F3; font-weight: 600; }
+
+.wl-main { padding-bottom: 4rem; }
+.wl h2 { margin: 3.25rem 0 0.6rem; font-size: 1.65rem; line-height: 1.2; font-weight: 600; color: var(--wl-forest); }
+.wl-main p { margin: 0 0 1rem; }
+
+/* The trail: one line, and a waymark at each place on it. The mark is the Polish hiking blaze, white, colour, white. */
+.wl-trail { list-style: none; margin: 1.75rem 0 0; padding: 0 0 0 2.6rem; border-left: 2px solid var(--wl-chalk); }
+.wl-trail li { position: relative; padding-bottom: 1.6rem; }
+.wl-trail li:last-child { padding-bottom: 0.2rem; }
+.wl-trail li::before { content: ""; position: absolute; left: calc(-2.6rem - 1px - 0.8rem); top: 0.42rem; width: 1.6rem; height: 1.1rem; border: 1px solid #AFBDB4; border-radius: 2px; background: linear-gradient(#fff 0 33%, var(--wl-trail) 33% 67%, #fff 67% 100%); }
+.wl-trail h3 { margin: 0 0 0.2rem; font-size: 1.3rem; line-height: 1.3; font-weight: 600; }
+.wl-trail p { margin: 0; }
+
+.wl-footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--wl-chalk); font-size: 1rem; color: var(--wl-note); }
+.wl-footer p { margin: 0 0 0.4rem; }
+.wl-footer a { margin-right: 1.1rem; white-space: nowrap; }
+.wl-footer .wl-foundation { display: inline-block; margin: 0 0 0.9rem; }
+.wl-footer .wl-foundation img { display: block; height: 2.5rem; width: auto; }
+
+@media (max-width: 34rem) {
+  .wl { font-size: 1.125rem; }
+  .wl-col { margin-left: 1.25rem; }
+  .wl-form button { flex: 1 1 100%; }
+}

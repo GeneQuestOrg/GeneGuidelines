@@ -54,3 +54,8 @@ export async function fetchSubscriptionStatus(
     `/api/diseases/${encodeURIComponent(slug)}/subscriptions/status?${params}`,
   );
 }
+
+/** The waiting list: the address and the language to write in, nothing else. */
+export async function joinWaitingList(email: string, lang: "pl" | "en"): Promise<SubscribeResponse> {
+  return apiPostJson<SubscribeResponse>("/api/waiting-list", { email, lang });
+}

@@ -60,5 +60,9 @@
     "unknownTitle": "A disease without a page yet",
     "unknownBody": "We have no researched page for this disease yet. The catalogue grows when someone runs research for a disease.",
     "doctorPrivacyNote": "Is this you? Write to kontakt@genequest.org and we will correct this entry or remove it and keep it out of future updates of the directory."
+  },
+  "waitingList": {
+    "title": "A map for parents of a child with a rare disease",
+    "description": "After a rare disease diagnosis, the hardest part is finding out what the world already knows about it: whether there are guidelines, who works on it, and what to ask at the appointment. We are building a free tool that will show this, always with a link to the source."
   }
 }

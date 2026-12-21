@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildPages, LOCALES, ORIGIN } from "./pages.mjs";
+import { buildPages, LOCALES, ORIGIN, WAITING_LIST } from "./pages.mjs";
 
 const privacyCatalogue = (locale) =>
   JSON.parse(
@@ -52,8 +52,8 @@ describe("prerendered pages", () => {
   });
 
   it.each([
-    ["/pl/privacy", "pl", "22 listopada 2026", "/privacy"],
-    ["/privacy", "en", "22 November 2026", "/pl/privacy"],
+    ["/pl/privacy", "pl", "21 grudnia 2026", "/privacy"],
+    ["/privacy", "en", "21 December 2026", "/pl/privacy"],
   ])("%s carries the whole policy, dated, without JavaScript", (path, locale, date, otherPath) => {
     const page = byPath[path];
     const { policy } = privacyCatalogue(locale);
@@ -61,7 +61,7 @@ describe("prerendered pages", () => {
 
     expect(page.body).toContain(`<h1>${policy.title}</h1>`);
     // The date comes from one constant; the draft's placeholder never reaches a reader.
-    expect(page.body).toContain(`<time datetime="2026-11-22">${date}</time>`);
+    expect(page.body).toContain(`<time datetime="2026-12-21">${date}</time>`);
     expect(text).not.toMatch(/\[data publikacji\]|\[publication date\]|\{\{date\}\}/);
     expect(page.body).toContain(`href="${otherPath}"`);
 
@@ -93,10 +93,17 @@ describe("prerendered pages", () => {
 
   it.each(["/", "/pl"])("%s says what the site is, that AI writes it and that no clinician approved it", (path) => {
     const page = byPath[path];
-    expect(page.title).not.toContain(" · GeneGuidelines");
     expect(page.body).toContain("<h1>");
-    expect(page.body.toLowerCase()).toMatch(/written by ai|napisane przez ai/);
-    expect(page.body.toLowerCase()).toMatch(/no clinician has approved it|żaden lekarz go nie zatwierdził/);
+    if (WAITING_LIST.on) {
+      // The waiting-list page says it in its own words, and does not lead to the FD page (that one is for direct links).
+      expect(page.body.toLowerCase()).toMatch(/done by ai|wykonuje ai/);
+      expect(page.body.toLowerCase()).toMatch(/nobody officially approves|nikt tych treści oficjalnie nie zatwierdza/);
+      expect(page.body).not.toContain("/diseases/");
+    } else {
+      expect(page.title).not.toContain(" · GeneGuidelines");
+      expect(page.body.toLowerCase()).toMatch(/written by ai|napisane przez ai/);
+      expect(page.body.toLowerCase()).toMatch(/no clinician has approved it|żaden lekarz go nie zatwierdził/);
+    }
     // The home page is about the site, not about FD.
     expect(page.jsonLd.about).toBeUndefined();
   });

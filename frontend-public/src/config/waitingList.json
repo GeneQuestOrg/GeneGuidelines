@@ -1,0 +1,6 @@
+{
+  "_comment": "Waiting-list mode. \"on\": true shows the waiting-list page at every public address except the ones below; false restores the full site. The build copies this file into the bundle, where the server reads it too (backend/seo/waiting_list.py). \"indexed\" stay open and are in the sitemap; \"unlisted\" stay open for a direct link only (noindex, not in the sitemap). An entry is an exact path, a path with one required query value, or a prefix ending in /*.",
+  "on": true,
+  "indexed": ["/", "/privacy"],
+  "unlisted": ["/diseases/fd", "/diseases/fd/tests", "/diseases/fd/map", "/doctors?disease=fd", "/trials?disease=fd", "/doctor/*"]
+}

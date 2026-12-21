@@ -248,7 +248,7 @@ def health():
 # /health) so those win the match; only genuinely unknown paths reach here.
 from pathlib import Path as _Path  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles as _StaticFiles  # noqa: E402
 
 _static_dir = _Path("/app/static")
@@ -291,6 +291,18 @@ def spa_fallback(full_path: str, request: Request) -> Response:
         and candidate.is_relative_to(_static_root)
     ):
         return FileResponse(candidate)
+    # Waiting-list mode (backend/seo/waiting_list.py): a closed page address goes to the waiting-list page; an open one that is not to be indexed says so in a header.
+    gate = _seo.waiting_list_gate(full_path, request.query_params, _static_dir)
+    if gate is not None and gate.redirect is not None:
+        return RedirectResponse(gate.redirect, status_code=302)
+    response = _page(full_path, candidate, request)
+    if gate is not None and gate.noindex:
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+def _page(full_path: str, candidate: _Path, request: Request) -> Response:
+    """The document for an app route: a prerendered page, a server-rendered one, or the shell."""
     # A prerendered page is written to `<path>/index.html`
     # (frontend-public/prerender/build.mjs), so the path resolves to a directory
     # and misses the branch above. Without this the static page would be built

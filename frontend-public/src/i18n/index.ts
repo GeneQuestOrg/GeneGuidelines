@@ -23,6 +23,7 @@ import enDiseaseStub from "../locales/en/disease-stub.json";
 import enFdTests from "../locales/en/fd-tests.json";
 import enSeo from "../locales/en/seo.json";
 import enSpecialties from "../locales/en/specialties.json";
+import enWaitingList from "../locales/en/waiting-list.json";
 import plCommon from "../locales/pl/common.json";
 import plHome from "../locales/pl/home.json";
 import plParent from "../locales/pl/parent.json";
@@ -44,6 +45,7 @@ import plDiseaseStub from "../locales/pl/disease-stub.json";
 import plFdTests from "../locales/pl/fd-tests.json";
 import plSeo from "../locales/pl/seo.json";
 import plSpecialties from "../locales/pl/specialties.json";
+import plWaitingList from "../locales/pl/waiting-list.json";
 
 /**
  * i18next bootstrap. Design constraints (see plan-i18n-pl-2026-07-16.md):
@@ -80,6 +82,7 @@ export const I18N_NAMESPACES = [
   "fd-tests",
   "seo",
   "specialties",
+  "waiting-list",
 ] as const;
 
 void i18n.use(initReactI18next).init({
@@ -106,6 +109,7 @@ void i18n.use(initReactI18next).init({
       "fd-tests": enFdTests,
       seo: enSeo,
       specialties: enSpecialties,
+      "waiting-list": enWaitingList,
     },
     pl: {
       common: plCommon,
@@ -129,6 +133,7 @@ void i18n.use(initReactI18next).init({
       "fd-tests": plFdTests,
       seo: plSeo,
       specialties: plSpecialties,
+      "waiting-list": plWaitingList,
     },
   },
   lng: readLocaleFromLocation(),

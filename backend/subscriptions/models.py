@@ -21,7 +21,8 @@ class AlertPrefs:
 @dataclass(frozen=True, slots=True)
 class DiseaseAlertSubscription:
     id: str
-    disease_slug: str
+    # None: a waiting-list sign-up, which belongs to no disease and so can never receive a disease alert.
+    disease_slug: str | None
     email: str
     confirm_token: str
     status: SubscriptionStatus

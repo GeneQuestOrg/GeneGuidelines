@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { Route } from "../router/types";
 import { withLocalePrefix, type Locale } from "../router/locale";
+import { WAITING_LIST_ON } from "../config/waitingList";
 
 const ORIGIN = "https://geneguidelines.genequest.org";
 
@@ -11,6 +12,9 @@ const ORIGIN = "https://geneguidelines.genequest.org";
  * Only the pages prerendered at build time (frontend-public/prerender): the about and privacy pages and the four FD pages. This keeps what the browser shows after an in-app navigation identical to what the server already served. The home page and every other route keep the site-level title rather than inheriting a stale one.
  */
 function seoKeyFor(route: Route): string | null {
+  if (route.name === "home" && WAITING_LIST_ON) {
+    return "waitingList";
+  }
   if (route.name === "about") {
     return "about";
   }

@@ -4,6 +4,7 @@ import type { Disease } from "../types";
 import type { OfficialGuideline } from "../types/officialGuideline";
 import type { GuidelineSynthesis } from "../types/guidelineSynthesis";
 import { withCurrentLocale } from "../router/locale";
+import { WAITING_LIST_ON } from "../config/waitingList";
 import { useDisease } from "../hooks/useDisease";
 import { useOfficialGuideline } from "../hooks/useOfficialGuideline";
 import { useSourceShelf } from "../hooks/useSourceShelf";
@@ -132,10 +133,15 @@ export function DiseaseHeader({
   return (
     <div className={`dmap dmap--embedded dmap-head${compact ? " dmap-head--sub" : ""}`}>
       <nav className="dmap-crumb" aria-label={t("crumbAriaLabel")}>
-        <a href={withCurrentLocale("/diseases")}>{t("crumbDiseases")}</a>
-        <span className="dmap-crumb__sep" aria-hidden="true">
-          /
-        </span>
+        {/* In waiting-list mode the disease index sends the visitor to the waiting list, so the crumb keeps only the disease. */}
+        {WAITING_LIST_ON ? null : (
+          <>
+            <a href={withCurrentLocale("/diseases")}>{t("crumbDiseases")}</a>
+            <span className="dmap-crumb__sep" aria-hidden="true">
+              /
+            </span>
+          </>
+        )}
         <span>{localName ?? (nameShort || disease.name)}</span>
       </nav>
 

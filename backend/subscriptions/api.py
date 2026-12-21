@@ -1,15 +1,18 @@
-"""FastAPI routes for disease alert subscriptions (double opt-in)."""
+"""FastAPI routes for disease alert subscriptions and the waiting list (double opt-in)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 
+from .. import config
+from ..shared.rate_limit import check_rate_limit
 from .contracts import (
     ConfirmResponse,
     SubscribeRequest,
     SubscribeResponse,
     SubscriptionStatusResponse,
+    WaitingListRequest,
 )
 from .deps import provide_subscription_service
 from .email import redirect_after_confirm, redirect_after_unsubscribe
@@ -64,6 +67,26 @@ def subscribe_to_disease(
     )
 
 
+@router.post("/waiting-list", response_model=SubscribeResponse, status_code=201)
+def join_waiting_list(
+    body: WaitingListRequest,
+    request: Request,
+    service: SubscriptionService = Depends(provide_subscription_service),
+) -> SubscribeResponse:
+    """Put an address on the waiting list. Sends a confirmation link (double opt-in); the address is all we take."""
+    # Each call sends an email to an address the caller chooses, so a caller gets a few per hour.
+    check_rate_limit(request, bucket="waiting-list", max_calls=5, window_sec=3600)
+    result = service.join_waiting_list(email=body.email, lang=body.lang)
+    if not result.email_sent and config.RESEND_API_KEY:
+        # Mail is configured but this send failed: say so, and never hand the confirm link to a caller who may not own the address.
+        raise HTTPException(status_code=502, detail="We could not send the confirmation email. Please try again later.")
+    return SubscribeResponse(
+        status="pending",
+        message="Check your inbox: we sent a confirmation link.",
+        dev_confirm_url=result.dev_confirm_url,
+    )
+
+
 @router.get(
     "/diseases/{slug}/subscriptions/status",
     response_model=SubscriptionStatusResponse,
@@ -86,25 +109,27 @@ def subscription_status(
 @router.get("/subscriptions/confirm")
 def confirm_subscription(
     token: str = Query(..., min_length=16, max_length=128),
+    lang: str | None = Query(None, pattern="^(pl|en)$"),
     service: SubscriptionService = Depends(provide_subscription_service),
 ):
-    """Confirm a pending subscription via email link; redirect back to the disease page."""
+    """Confirm a pending subscription via email link; redirect back to the disease page, or to the waiting-list page in the sign-up's language."""
     sub = service.confirm(token.strip())
     if sub is None:
         raise HTTPException(status_code=404, detail="Invalid or expired confirmation link")
-    return RedirectResponse(url=redirect_after_confirm(sub.disease_slug), status_code=302)
+    return RedirectResponse(url=redirect_after_confirm(sub.disease_slug, lang), status_code=302)
 
 
 @router.get("/subscriptions/unsubscribe")
 def unsubscribe(
     token: str = Query(..., min_length=16, max_length=128),
+    lang: str | None = Query(None, pattern="^(pl|en)$"),
     service: SubscriptionService = Depends(provide_subscription_service),
 ):
     """One-click unsubscribe: the subscription and its address are deleted."""
     sub = service.unsubscribe(token.strip())
     if sub is None:
         raise HTTPException(status_code=404, detail="Invalid unsubscribe link")
-    return RedirectResponse(url=redirect_after_unsubscribe(sub.disease_slug), status_code=302)
+    return RedirectResponse(url=redirect_after_unsubscribe(sub.disease_slug, lang), status_code=302)
 
 
 @router.get("/subscriptions/confirm.json", response_model=ConfirmResponse)

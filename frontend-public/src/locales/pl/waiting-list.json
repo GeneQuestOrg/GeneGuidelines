@@ -1,0 +1,48 @@
+{
+  "otherLanguage": "English",
+  "title": "Mapa dla rodzica dziecka z chorobą rzadką",
+  "intro": "Po diagnozie choroby rzadkiej najtrudniej dowiedzieć się, co na świecie już o niej ustalono: czy są wytyczne, kto się nią zajmuje i o co warto zapytać w gabinecie. Budujemy bezpłatne narzędzie, które to pokaże, zawsze z odnośnikiem do źródła.",
+  "emailLabel": "Adres e-mail",
+  "submit": "Zapisz mnie na listę",
+  "note": "Zbieramy tylko adres e-mail. Nie pytamy o chorobę ani o zdrowie. Najpierw wyślemy prośbę o potwierdzenie adresu, potem wiadomość, że mapa jest gotowa, i najwyżej jedno pytanie o to, czego najbardziej Ci brakuje. Wypisać się można jednym kliknięciem.",
+  "privacy": "Polityka prywatności",
+  "done": "Zapisano. Sprawdź skrzynkę i kliknij link z potwierdzeniem.",
+  "confirmed": "Adres potwierdzony. Jesteś na liście oczekujących i napiszemy, gdy mapa będzie gotowa.",
+  "unsubscribed": "Adres usunięty z listy oczekujących.",
+  "error": "Nie udało się zapisać. Spróbuj ponownie za chwilę albo napisz na kontakt@genequest.org.",
+  "mapTitle": "Co będzie na mapie",
+  "mapLead": "Tę drogę przeszliśmy sami z naszym synem. Teraz znakujemy ją dla następnych rodzin.",
+  "trail": [
+    {
+      "title": "Wytyczne",
+      "body": "Czy lekarze z różnych krajów spisali wspólnie, jak tę chorobę rozpoznawać i jak prowadzić pacjenta, i gdzie ten dokument przeczytać w całości. Jeśli takiego dokumentu nie ma, powiemy to wprost."
+    },
+    {
+      "title": "Lekarze i badacze, którzy znają tę chorobę",
+      "body": "Kto o niej publikował, z odnośnikami do tych prac i miejscem, w którym pracuje. Tego zwykła wyszukiwarka lekarzy nie pokaże."
+    },
+    {
+      "title": "Kartka na 15-minutową wizytę",
+      "body": "Pytania do lekarza i lista badań na początek, na jednej stronie do wydrukowania. Przy każdej pozycji cytat z wytycznych, który lekarz może od razu sprawdzić."
+    },
+    {
+      "title": "Badania kliniczne",
+      "body": "Które badania nowych terapii właśnie przyjmują uczestników, prosto z oficjalnego rejestru, z datą ostatniego sprawdzenia."
+    },
+    {
+      "title": "Inne rodziny i fundacje",
+      "body": "Gdzie szukać ludzi, którzy przechodzą przez to samo."
+    }
+  ],
+  "startTitle": "Od czego zaczynamy",
+  "startBody": "Od dysplazji włóknistej kości i zespołu McCune’a-Albrighta, bo to choroba naszego syna. Na niej sprawdzimy z rodzicami i lekarzami, czy mapa naprawdę pomaga. Kolejne choroby dodamy dopiero wtedy, gdy będziemy umieli opracować je równie starannie.",
+  "notTitle": "Czego tu nie będzie",
+  "not": [
+    "Porad medycznych. Nie stawiamy diagnoz, nie zalecamy leczenia i nie zastępujemy lekarza.",
+    "Treści bez źródła. Pokażemy tylko to, do czego umiemy podać źródło. Jeśli czegoś nie wiadomo, napiszemy, że nie wiadomo.",
+    "Pieczątki eksperta. Część pracy wykonuje AI i nikt tych treści oficjalnie nie zatwierdza. Dlatego przy każdej rzeczy jest odnośnik, żeby lekarz mógł ją sprawdzić sam."
+  ],
+  "footer": "GeneGuidelines tworzy Fundacja GeneQuest z Zielonej Góry (KRS 0001211461), założona przez rodziców.",
+  "logoAlt": "Fundacja GeneQuest",
+  "contact": "Kontakt"
+}

@@ -11,7 +11,12 @@ import secrets
 from dataclasses import dataclass
 
 from ..content.service import DiseaseService
-from .email import build_confirm_url, send_confirmation_email, send_summary_changed_email
+from .email import (
+    build_confirm_url,
+    send_confirmation_email,
+    send_summary_changed_email,
+    send_waiting_list_confirmation_email,
+)
 from .models import AlertPrefs, DiseaseAlertSubscription, SubscriptionStatus
 from .repository import SubscriptionRepo
 
@@ -73,6 +78,23 @@ class SubscriptionService:
             subscription=sub,
             email_sent=sent,
             dev_confirm_url=dev_url,
+        )
+
+    def join_waiting_list(self, *, email: str, lang: str) -> SubscribeResult:
+        """Put an address on the waiting list: the address alone, no disease and no alert preferences. Same double opt-in and one-click removal as a disease subscription."""
+        token = secrets.token_urlsafe(32)
+        sub = self._repo.upsert_pending(
+            disease_slug=None,
+            email=email,
+            confirm_token=token,
+            prefs=AlertPrefs(guidelines=False, trials=False, therapies=False, doctors=False),
+            radius_km=None,
+        )
+        sent = send_waiting_list_confirmation_email(to_email=email, confirm_token=token, lang=lang)
+        return SubscribeResult(
+            subscription=sub,
+            email_sent=sent,
+            dev_confirm_url=build_confirm_url(token, lang) if not sent else None,
         )
 
     def status(self, *, disease_slug: str, client_ref: str) -> SubscriptionStatus | None:

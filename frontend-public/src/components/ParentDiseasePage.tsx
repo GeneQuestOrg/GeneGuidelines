@@ -6,6 +6,7 @@ import type { OfficialGuideline } from "../types/officialGuideline";
 import type { SourceDoc } from "../types/sourceDoc";
 import type { SubscriptionUiStatus } from "../utils/diseaseSubscriptionStorage";
 import { withCurrentLocale } from "../router/locale";
+import { WAITING_LIST_ON } from "../config/waitingList";
 import { useGuidelineSynthesis } from "../hooks/useGuidelineSynthesis";
 import { useDiseaseFoundations } from "../hooks/useDiseaseFoundations";
 import { useGuidelinePoints } from "../hooks/useGuidelinePoints";
@@ -201,7 +202,8 @@ export function ParentDiseasePage({
             />
           </MoreSection>
         ) : null}
-        {related.length > 0 ? (
+        {/* In waiting-list mode a related disease's page sends the visitor to the waiting list. */}
+        {related.length > 0 && !WAITING_LIST_ON ? (
           <p className="dmap-related">
             <span className="dmap-related__k">{copy.relatedTitle}:</span>{" "}
             {related.map((d, index) => (

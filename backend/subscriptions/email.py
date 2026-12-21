@@ -1,4 +1,4 @@
-"""Transactional email for disease subscriptions: the double opt-in confirmation and the one alert we actually send — the guideline summary for this disease changed.
+"""Transactional email for disease subscriptions: the double opt-in confirmation and the one alert we actually send — the guideline summary for this disease changed. The waiting list (an address with no disease) shares the confirm and unsubscribe links and has its own confirmation text.
 
 Every email carries a one-click unsubscribe link, and no log line carries the subscriber's address.
 """
@@ -13,12 +13,16 @@ from ..shared.outbound_email import send_email
 logger = logging.getLogger(__name__)
 
 
-def build_confirm_url(token: str) -> str:
-    return f"{API_PUBLIC_URL}/api/subscriptions/confirm?token={token}"
+def _lang_param(lang: str | None) -> str:
+    return f"&lang={lang}" if lang else ""
 
 
-def build_unsubscribe_url(token: str) -> str:
-    return f"{API_PUBLIC_URL}/api/subscriptions/unsubscribe?token={token}"
+def build_confirm_url(token: str, lang: str | None = None) -> str:
+    return f"{API_PUBLIC_URL}/api/subscriptions/confirm?token={token}{_lang_param(lang)}"
+
+
+def build_unsubscribe_url(token: str, lang: str | None = None) -> str:
+    return f"{API_PUBLIC_URL}/api/subscriptions/unsubscribe?token={token}{_lang_param(lang)}"
 
 
 def build_disease_url(disease_slug: str) -> str:
@@ -53,6 +57,40 @@ def send_confirmation_email(
     return send_email(to=to_email, subject=subject, text=text, html=html, purpose=f"subscription confirmation ({disease_slug})")
 
 
+# The waiting-list confirmation, in the language the visitor signed up in. It says what the list is and the two messages it will bring, as the sign-up form does.
+WAITING_LIST_EMAIL = {
+    "pl": {
+        "subject": "Potwierdź zapis na listę oczekujących GeneGuidelines",
+        "lead": "Ten adres zapisano na listę oczekujących GeneGuidelines, bezpłatnej mapy dla rodziców dziecka z chorobą rzadką. Napiszemy, gdy mapa będzie gotowa, i najwyżej raz zapytamy, czego najbardziej Ci brakuje.",
+        "confirm": "Potwierdź zapis (jedno kliknięcie):",
+        "remove": "To nie Ty albo zmiana zdania? Usuń adres z listy:",
+        "sign": "Fundacja GeneQuest",
+    },
+    "en": {
+        "subject": "Confirm your place on the GeneGuidelines waiting list",
+        "lead": "This address was put on the GeneGuidelines waiting list, a free map for parents of a child with a rare disease. We will write when the map is ready, and at most once to ask what you miss most.",
+        "confirm": "Confirm (one click):",
+        "remove": "Not you, or changed your mind? Remove your address from the list:",
+        "sign": "GeneQuest Foundation",
+    },
+}
+
+
+def send_waiting_list_confirmation_email(*, to_email: str, confirm_token: str, lang: str) -> bool:
+    """Double opt-in for the waiting list. Returns True if an email was dispatched."""
+    copy = WAITING_LIST_EMAIL["pl" if lang == "pl" else "en"]
+    confirm_url = build_confirm_url(confirm_token, lang)
+    unsubscribe_url = build_unsubscribe_url(confirm_token, lang)
+    text = f"{copy['lead']}\n\n{copy['confirm']}\n{confirm_url}\n\n{copy['remove']}\n{unsubscribe_url}\n\n{copy['sign']}"
+    html = (
+        f"<p>{copy['lead']}</p>"
+        f'<p>{copy["confirm"]} <a href="{confirm_url}">{confirm_url}</a></p>'
+        f'<p>{copy["remove"]} <a href="{unsubscribe_url}">{unsubscribe_url}</a></p>'
+        f"<p>{copy['sign']}</p>"
+    )
+    return send_email(to=to_email, subject=copy["subject"], text=text, html=html, purpose="waiting-list confirmation")
+
+
 def send_summary_changed_email(
     *,
     to_email: str,
@@ -80,11 +118,19 @@ def send_summary_changed_email(
     return send_email(to=to_email, subject=subject, text=text, html=html, purpose=f"summary changed ({disease_slug})")
 
 
-def redirect_after_confirm(disease_slug: str) -> str:
+def _waiting_list_page(lang: str | None, outcome: str) -> str:
+    return f"{PUBLIC_APP_URL}{'/pl' if lang == 'pl' else '/'}?waitlist={outcome}"
+
+
+def redirect_after_confirm(disease_slug: str | None, lang: str | None = None) -> str:
+    if disease_slug is None:
+        return _waiting_list_page(lang, "confirmed")
     return f"{PUBLIC_APP_URL}/diseases/{disease_slug}?alert=confirmed"
 
 
-def redirect_after_unsubscribe(disease_slug: str) -> str:
+def redirect_after_unsubscribe(disease_slug: str | None, lang: str | None = None) -> str:
+    if disease_slug is None:
+        return _waiting_list_page(lang, "unsubscribed")
     return f"{PUBLIC_APP_URL}/diseases/{disease_slug}?alert=unsubscribed"
 
 
@@ -96,4 +142,5 @@ __all__ = [
     "redirect_after_unsubscribe",
     "send_confirmation_email",
     "send_summary_changed_email",
+    "send_waiting_list_confirmation_email",
 ]

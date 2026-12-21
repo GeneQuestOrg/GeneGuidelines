@@ -91,7 +91,7 @@
               "**Microsoft Azure** — hosting of the Site and the database, Poland Central region (EU).",
               "**Auth0 (Okta)** — sign-in; data stored in the EU region.",
               "**Anthropic** (USA) — Claude AI models: process text typed into the wider search, the name of a requested disease, the content of scientific publications (including author names) and clinicians' affiliations. The provider does not use these data to train models.",
-              "**Resend** (USA) — sending email (subscription confirmations and alerts, feedback, clinicians' requests).",
+              "**Resend** (USA) — sending email (subscription confirmations and alerts, waiting-list confirmations, feedback, clinicians' requests).",
               "**LocationIQ (Unwired Labs)** — geocoding of a typed place, EU endpoint.",
               "**Brave Search** (USA) — locating institutions; receives institution names only, no personal data.",
               "**OpenStreetMap Foundation** — map tiles (United Kingdom; adequacy decision)."
@@ -127,10 +127,13 @@
       },
       {
         "id": "subscriptions",
-        "heading": "VIII. Disease alert subscriptions",
+        "heading": "VIII. Disease alert subscriptions and the waiting list",
         "blocks": [
           {
             "p": "If you subscribe to alerts about a disease, we store: your email, the disease, the kinds of alerts you chose, a radius in km, the dates of subscribing and confirming, and a hash of a random identifier from your browser. Legal basis: consent (Art. 6(1)(a) GDPR), confirmed by a link in an email. We write only when that disease's guideline summary changes. Every email has an unsubscribe link; when you unsubscribe we delete your address at once. Separately, only if you tick that box (unticked by default), you can agree to be contacted about testing GeneGuidelines and about the families' community — you withdraw it by unsubscribing or by writing to kontakt@genequest.org."
+          },
+          {
+            "p": "**Waiting list.** If you join the waiting list, we store only your email and the dates you joined and confirmed; we do not ask about any disease or about health. Legal basis: consent (Art. 6(1)(a) GDPR), confirmed by a link in an email. We will write when the tool is ready, and ask at most once what you miss most. Every email has an unsubscribe link; when you unsubscribe we delete your address at once."
           }
         ]
       },

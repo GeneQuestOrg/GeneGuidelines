@@ -3,6 +3,7 @@ import { parsePath } from "./parsePath";
 import { splitLocale, withLocalePrefix, type Locale } from "./locale";
 import { emitLocationChanged } from "./locationEvent";
 import type { Route } from "./types";
+import { waitingListRedirect } from "../config/waitingList";
 
 interface RouterLocation {
   pathname: string;
@@ -23,6 +24,12 @@ export function canonicalizePath(pathname: string): string {
   }
   const flowchart = FLOWCHART_PATH.exec(pathname);
   return flowchart ? flowchart[1] : pathname;
+}
+
+/** The location to show for an address: in waiting-list mode a closed address becomes its language's waiting-list page (query dropped); otherwise the canonical path. */
+function canonicalLocation(pathname: string, search: string): RouterLocation {
+  const closed = waitingListRedirect(pathname, search);
+  return closed != null ? { pathname: closed, search: "" } : { pathname: canonicalizePath(pathname), search };
 }
 
 /**
@@ -104,7 +111,7 @@ export function useHistoryRouter(): HistoryRouter {
     // Pure: canonicalize only the value used for the initial parse. The effect
     // below rewrites the actual URL bar (replaceState) once mounted.
     const initial = readLocation();
-    return { pathname: canonicalizePath(initial.pathname), search: initial.search };
+    return canonicalLocation(initial.pathname, initial.search);
   });
   // The stored pathname carries the locale prefix; strip it for route parsing and
   // expose the parsed locale separately. English is the canonical, unprefixed space.
@@ -131,9 +138,10 @@ export function useHistoryRouter(): HistoryRouter {
       // Drop any locale prefix the caller may have included, then re-apply the
       // locale currently in the address bar (the source of truth) so in-app links
       // stay in the visitor's chosen language.
-      const { pathname: bare } = splitLocale(canonicalizePath(url.pathname));
+      const next = canonicalLocation(url.pathname, url.search);
+      const { pathname: bare } = splitLocale(next.pathname);
       const activeLocale = splitLocale(window.location.pathname).locale;
-      applyLocation(withLocalePrefix(bare, activeLocale), url.search, url.hash);
+      applyLocation(withLocalePrefix(bare, activeLocale), next.search, url.hash);
     },
     [applyLocation],
   );
@@ -149,10 +157,10 @@ export function useHistoryRouter(): HistoryRouter {
   useEffect(() => {
     const syncFromLocation = () => {
       const current = readLocation();
-      const canonical = canonicalizePath(current.pathname);
-      if (canonical !== current.pathname) {
-        window.history.replaceState(null, "", canonical + current.search);
-        setLoc({ pathname: canonical, search: current.search });
+      const canonical = canonicalLocation(current.pathname, current.search);
+      if (canonical.pathname !== current.pathname || canonical.search !== current.search) {
+        window.history.replaceState(null, "", canonical.pathname + canonical.search);
+        setLoc(canonical);
         return;
       }
       setLoc(current);

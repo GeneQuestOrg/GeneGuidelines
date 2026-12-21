@@ -15,7 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildPages } from "./pages.mjs";
+import { WAITING_LIST, buildPages } from "./pages.mjs";
 import { buildSsrStrings } from "./ssr-strings.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -139,6 +139,10 @@ function main() {
   // The labels the backend renders every other page with (backend/seo/strings.py).
   writeFileSync(join(dist, "_ssr-strings.json"), JSON.stringify(buildSsrStrings()), "utf8");
   console.log("prerender: server-render labels → /dist/_ssr-strings.json");
+
+  // The waiting-list switch, for the server's redirects, sitemap and noindex header (backend/seo/waiting_list.py).
+  writeFileSync(join(dist, "_waiting-list.json"), JSON.stringify(WAITING_LIST), "utf8");
+  console.log(`prerender: waiting-list mode ${WAITING_LIST.on ? "on" : "off"} → /dist/_waiting-list.json`);
 
   const pages = buildPages();
   for (const page of pages) {

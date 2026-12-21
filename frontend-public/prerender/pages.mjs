@@ -30,6 +30,8 @@ const read = (relative) =>
 const loadJson = (relative) => JSON.parse(read(relative));
 
 export const ORIGIN = "https://geneguidelines.genequest.org";
+/** Waiting-list mode, the same file the app and the server read (src/config/waitingList.ts, backend/seo/waiting_list.py). */
+export const WAITING_LIST = loadJson("../src/config/waitingList.json");
 export const LOCALES = ["en", "pl"];
 
 /** English is the canonical, unprefixed URL space; Polish lives under /pl. */
@@ -53,6 +55,7 @@ function catalogues(locale) {
     home: loadJson(`../src/locales/${locale}/home.json`),
     about: loadJson(`../src/locales/${locale}/about.json`),
     privacy: loadJson(`../src/locales/${locale}/privacy.json`),
+    waitingList: loadJson(`../src/locales/${locale}/waiting-list.json`),
   };
 }
 
@@ -110,6 +113,28 @@ function homeBody(locale, { seo, home }) {
     `<ul class="ggp-rows">${finds}</ul>`,
     note(home.honestFootnote),
     `<nav class="ggp-links">${nav}</nav>`,
+  ].join("\n");
+}
+
+/**
+ * / in waiting-list mode — the waiting-list page as text. Signing up needs the app, so a reader without JavaScript gets the page and the contact address.
+ */
+function waitingListBody(locale, { waitingList: w }) {
+  const trail = w.trail
+    .map((stop) => `<li><p class="ggp-q">${esc(stop.title)}</p><p>${esc(stop.body)}</p></li>`)
+    .join("\n");
+  return [
+    `<h1>${esc(w.title)}</h1>`,
+    p(w.intro),
+    `<h2>${esc(w.mapTitle)}</h2>`,
+    p(w.mapLead),
+    `<ul class="ggp-rows">${trail}</ul>`,
+    `<h2>${esc(w.startTitle)}</h2>`,
+    p(w.startBody),
+    `<h2>${esc(w.notTitle)}</h2>`,
+    ...w.not.map(p),
+    note(w.footer),
+    `<nav class="ggp-links"><a href="https://genequest.org">genequest.org</a> · <a href="${esc(privacyPolicyHref(locale))}">${esc(w.privacy)}</a> · <a href="mailto:kontakt@genequest.org">${esc(w.contact)}</a></nav>`,
   ].join("\n");
 }
 
@@ -344,7 +369,9 @@ function fdTestsBody(locale, bundle) {
 // /diseases/fd/guidelines is not built here and no page links to it: families and guests do not see FD's AI summary, and the server does not render that page (backend/seo/routes.py).
 
 const PAGES = [
-  { path: "/", key: "home", body: homeBody, kind: "site" },
+  WAITING_LIST.on
+    ? { path: "/", key: "waitingList", body: waitingListBody, kind: "site" }
+    : { path: "/", key: "home", body: homeBody, kind: "site" },
   { path: "/about", key: "about", body: aboutBody, kind: "site" },
   { path: "/privacy", key: "privacy", body: privacyBody, kind: "site" },
   { path: "/diseases/fd", key: "fd", body: fdBody },

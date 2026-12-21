@@ -1,0 +1,48 @@
+{
+  "otherLanguage": "Polski",
+  "title": "A map for parents of a child with a rare disease",
+  "intro": "After a rare disease diagnosis, the hardest part is finding out what the world already knows about it: whether there are guidelines, who works on it, and what to ask at the appointment. We are building a free tool that will show this, always with a link to the source.",
+  "emailLabel": "Email address",
+  "submit": "Put me on the list",
+  "note": "We collect only your email address. We do not ask about the disease or about health. First we will ask you to confirm the address, then send a message when the map is ready, and at most one question about what you miss most. You can leave the list with one click.",
+  "privacy": "Privacy policy",
+  "done": "Done. Check your inbox and click the confirmation link.",
+  "confirmed": "Address confirmed. You are on the waiting list, and we will write when the map is ready.",
+  "unsubscribed": "Your address has been removed from the waiting list.",
+  "error": "Something went wrong. Please try again in a moment, or write to kontakt@genequest.org.",
+  "mapTitle": "What the map will show",
+  "mapLead": "We walked this road ourselves with our son. Now we are marking the trail for the families who come next.",
+  "trail": [
+    {
+      "title": "Guidelines",
+      "body": "Whether doctors from different countries have written down together how to recognise this disease and how to care for a patient, and where to read that document in full. If there is no such document, we will say so plainly."
+    },
+    {
+      "title": "Doctors and researchers who know this disease",
+      "body": "Who has published on it, with links to that work and the place where they practise. An ordinary doctor search will not show you this."
+    },
+    {
+      "title": "A sheet for a 15-minute appointment",
+      "body": "Questions for the doctor and a list of first tests, on one page to print. Next to each item, a quote from the guidelines that the doctor can check on the spot."
+    },
+    {
+      "title": "Clinical trials",
+      "body": "Which trials of new treatments are taking participants right now, straight from the official registry, with the date we last checked."
+    },
+    {
+      "title": "Other families and foundations",
+      "body": "Where to find people who are going through the same thing."
+    }
+  ],
+  "startTitle": "Where we start",
+  "startBody": "With fibrous dysplasia and McCune-Albright syndrome, because that is our son’s disease. With it, together with parents and doctors, we will check whether the map really helps. We will add other diseases only when we can prepare them just as carefully.",
+  "notTitle": "What you will not find here",
+  "not": [
+    "Medical advice. We do not diagnose, we do not recommend treatment and we do not replace a doctor.",
+    "Content without a source. We will show only what we can give a source for. If something is not known, we will say that it is not known.",
+    "An expert’s seal of approval. Part of the work is done by AI, and nobody officially approves this content. That is why every item has a link, so that a doctor can check it themselves."
+  ],
+  "footer": "GeneGuidelines is made by the GeneQuest Foundation in Zielona Góra, Poland (KRS 0001211461), founded by parents.",
+  "logoAlt": "GeneQuest Foundation",
+  "contact": "Contact"
+}

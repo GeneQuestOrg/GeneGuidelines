@@ -91,7 +91,7 @@
               "**Microsoft Azure** — hosting Serwisu i bazy danych, region Polska Centralna (UE).",
               "**Auth0 (Okta)** — logowanie; dane przechowywane w regionie UE.",
               "**Anthropic** (USA) — modele AI Claude: przetwarzają tekst wpisany w poszerzone wyszukiwanie, nazwę zleconej choroby, treść publikacji naukowych (w tym nazwiska autorów) oraz afiliacje lekarzy. Dostawca nie używa tych danych do trenowania modeli.",
-              "**Resend** (USA) — wysyłka e-maili (potwierdzenia i powiadomienia subskrypcji, zgłoszenia uwag, wnioski lekarzy).",
+              "**Resend** (USA) — wysyłka e-maili (potwierdzenia i powiadomienia subskrypcji, potwierdzenia zapisu na listę oczekujących, zgłoszenia uwag, wnioski lekarzy).",
               "**LocationIQ (Unwired Labs)** — geokodowanie wpisanej miejscowości, punkt końcowy w UE.",
               "**Brave Search** (USA) — wyszukiwanie lokalizacji instytucji; otrzymuje wyłącznie nazwy instytucji, bez danych osobowych.",
               "**OpenStreetMap Foundation** — kafelki map (Wielka Brytania; decyzja Komisji o odpowiednim stopniu ochrony)."
@@ -127,10 +127,13 @@
       },
       {
         "id": "subscriptions",
-        "heading": "VIII. Subskrypcje powiadomień o chorobie",
+        "heading": "VIII. Subskrypcje powiadomień o chorobie i lista oczekujących",
         "blocks": [
           {
             "p": "Jeśli zapiszesz się na powiadomienia o chorobie, zapisujemy: e-mail, chorobę, wybrane rodzaje powiadomień, promień w km, daty zapisu i potwierdzenia oraz skrót (hash) losowego identyfikatora z Twojej przeglądarki. Podstawa: zgoda (art. 6 ust. 1 lit. a RODO), potwierdzana linkiem w mailu. Piszemy tylko wtedy, gdy zmieni się streszczenie wytycznych tej choroby. Każdy mail ma link do wypisania; po wypisaniu od razu usuwamy Twój adres. Osobno, tylko jeśli zaznaczysz to pole (domyślnie niezaznaczone), możesz zgodzić się na kontakt w sprawie testowania GeneGuidelines i społeczności rodzin — tę zgodę wycofujesz wypisaniem albo mailem na kontakt@genequest.org."
+          },
+          {
+            "p": "**Lista oczekujących.** Jeśli zapiszesz się na listę oczekujących, zapisujemy tylko Twój e-mail oraz daty zapisu i potwierdzenia; nie pytamy o chorobę ani o zdrowie. Podstawa: zgoda (art. 6 ust. 1 lit. a RODO), potwierdzana linkiem w mailu. Napiszemy, gdy narzędzie będzie gotowe, i najwyżej raz zapytamy, czego najbardziej brakuje. Każdy mail ma link do wypisania; po wypisaniu od razu usuwamy Twój adres."
           }
         ]
       },

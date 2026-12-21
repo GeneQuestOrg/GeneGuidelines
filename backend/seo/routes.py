@@ -18,6 +18,7 @@ from . import pages
 from .data import SeoData, production_data
 from .document import DEFAULT_LOCALE, LOCALES, Page, render_document, url_for
 from .strings import labels
+from .waiting_list import load as load_waiting_list
 
 log = logging.getLogger(__name__)
 
@@ -148,6 +149,10 @@ def create_router(static_dir: Callable[[], Path]) -> APIRouter:
 
     @router.get("/sitemap.xml", include_in_schema=False)
     def sitemap() -> Response:
+        waiting_list = load_waiting_list(static_dir())
+        if waiting_list is not None:
+            # Waiting-list mode: only the pages anyone can reach (the waiting list and the privacy policy); the FD page is for direct links.
+            return Response(sitemap_xml(list(waiting_list.indexed)), media_type="application/xml", headers={"Cache-Control": "public, max-age=3600"})
         try:
             xml = sitemap_xml(sitemap_paths(provide_seo_data()))
         except Exception:

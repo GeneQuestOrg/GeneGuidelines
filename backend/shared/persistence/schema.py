@@ -634,7 +634,8 @@ disease_alert_subscriptions = Table(
     "disease_alert_subscriptions",
     metadata,
     Column("id", Text, primary_key=True),
-    Column("disease_slug", Text, nullable=False),
+    # NULL for a waiting-list sign-up (an address with no disease); see alembic c8f1e3a5d7b9.
+    Column("disease_slug", Text, nullable=True),
     Column("email", Text, nullable=False),
     Column("confirm_token", Text, nullable=False),
     Column("status", Text, nullable=False),
@@ -658,6 +659,13 @@ Index(
 Index(
     "ix_disease_alert_subscriptions_email",
     disease_alert_subscriptions.c.email,
+)
+# The (disease_slug, email) pair does not stop an address joining the waiting list twice, since NULLs never collide.
+Index(
+    "uq_disease_alert_sub_waiting_list_email",
+    disease_alert_subscriptions.c.email,
+    unique=True,
+    postgresql_where=disease_alert_subscriptions.c.disease_slug.is_(None),
 )
 
 
