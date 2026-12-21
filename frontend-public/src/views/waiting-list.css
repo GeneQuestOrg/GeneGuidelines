@@ -35,19 +35,18 @@
 .wl a { color: var(--wl-forest); text-underline-offset: 0.18em; }
 .wl :focus-visible { outline: 3px solid var(--wl-trail); outline-offset: 3px; }
 
-/* One left-aligned column, shared by the hero and the rest. */
-.wl-col { max-width: 37rem; margin-left: max(1.25rem, 13vw); margin-right: 1.25rem; }
-
-.wl-hero { padding: 1.5rem 0 3.5rem; }
-.wl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(3rem, 12vh, 7rem); font-size: 1rem; }
+/* One page frame. Narrow screens: a single centred column. Wide screens (the media query at the end): two columns, so the page fills the screen with content instead of leaving half of it empty. */
+.wl-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem clamp(1.25rem, 5vw, 3.5rem) 4rem; }
+.wl-top, .wl-layout, .wl-footer { max-width: 37rem; margin-left: auto; margin-right: auto; }
+.wl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(2.5rem, 9vh, 5.5rem); font-size: 1rem; }
 .wl .wl-brand { font-weight: 650; color: var(--wl-forest); text-decoration: none; }
 
-.wl h1 { margin: 0 0 1.25rem; max-width: 12.5em; font-size: clamp(2.3rem, 7.2vw, 3.75rem); line-height: 1.06; font-weight: 500; letter-spacing: -0.012em; color: var(--wl-forest); }
+.wl h1 { margin: 0 0 1.25rem; max-width: 12.5em; font-size: clamp(2.2rem, 6.4vw, 3rem); line-height: 1.08; font-weight: 500; letter-spacing: -0.012em; color: var(--wl-forest); }
 .wl-intro { margin: 0 0 2.25rem; font-size: 1.3rem; line-height: 1.5; }
 
 .wl-form label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
 .wl-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.wl-form input { flex: 1 1 15rem; min-width: 0; padding: 0.7rem 0.85rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #8FA398; border-radius: 6px; }
+.wl-form input { flex: 1 1 12rem; min-width: 0; padding: 0.7rem 0.85rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #8FA398; border-radius: 6px; }
 .wl-form button { flex: 0 0 auto; padding: 0.7rem 1.25rem; font: inherit; font-weight: 600; color: #fff; background: var(--wl-forest); border: 1.5px solid var(--wl-forest); border-radius: 6px; cursor: pointer; }
 .wl-form button:hover { background: #14503C; }
 .wl-form button:disabled { cursor: progress; opacity: 0.7; }
@@ -55,9 +54,8 @@
 .wl-error { margin: 0.9rem 0 0; font-size: 1rem; }
 .wl-status { margin: 0; padding: 0.9rem 1rem; border-left: 4px solid var(--wl-trail); background: #F1F7F3; font-weight: 600; }
 
-.wl-main { padding-bottom: 4rem; }
 .wl h2 { margin: 3.25rem 0 0.6rem; font-size: 1.65rem; line-height: 1.2; font-weight: 600; color: var(--wl-forest); }
-.wl-main p { margin: 0 0 1rem; }
+.wl-map p, .wl-start p, .wl-not p { margin: 0 0 1rem; }
 
 /* The trail: one line, and a waymark at each place on it. The mark is the Polish hiking blaze, white, colour, white. */
 .wl-trail { list-style: none; margin: 1.75rem 0 0; padding: 0 0 0 2.6rem; border-left: 2px solid var(--wl-chalk); }
@@ -75,6 +73,18 @@
 
 @media (max-width: 34rem) {
   .wl { font-size: 1.125rem; }
-  .wl-col { margin-left: 1.25rem; }
   .wl-form button { flex: 1 1 100%; }
+}
+
+@media (min-width: 64rem) {
+  .wl-top, .wl-layout, .wl-footer { max-width: none; }
+  /* Left column: our words. Right column: the map. The last row is the flexible one, so the rows on the left are exactly as tall as their text and follow each other without gaps, however long the map is. */
+  .wl-layout { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 30fr); grid-template-rows: auto auto 1fr; column-gap: clamp(3rem, 7vw, 8rem); align-items: start; }
+  .wl-hero { grid-column: 1; grid-row: 1; }
+  .wl-start { grid-column: 1; grid-row: 2; }
+  .wl-not { grid-column: 1; grid-row: 3; }
+  .wl-map { grid-column: 2; grid-row: 1 / span 3; padding-top: 0.9rem; }
+  .wl h1 { font-size: clamp(2.2rem, 3.4vw, 3rem); }
+  /* The small heading on the right sits on the first line of the large one on the left. */
+  .wl-map h2 { margin-top: 0; }
 }

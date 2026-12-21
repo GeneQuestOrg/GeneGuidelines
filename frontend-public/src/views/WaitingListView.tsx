@@ -20,7 +20,7 @@ interface TrailStop {
 type FormState = "idle" | "sending" | "done" | "error";
 
 /**
- * The waiting-list page (draft16, variant A), shown at every public address while waiting-list mode is on (config/waitingList.ts). Sign-up takes an email address and nothing else.
+ * The waiting-list page (draft16, variant A), shown at every public address while waiting-list mode is on (config/waitingList.ts). Sign-up takes an email address and nothing else. One centred column on narrow screens; on wide ones the promise, the form and the two short notes sit on the left and the map on the right (waiting-list.css).
  */
 export function WaitingListView({ locale, search, onSetLocale }: WaitingListViewProps) {
   const { t } = useTranslation("waiting-list");
@@ -47,78 +47,85 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
 
   return (
     <div className="wl">
-      <header className="wl-hero">
-        <div className="wl-col">
-          <div className="wl-top">
-            <a className="wl-brand" href={withLocalePrefix("/", locale)}>
-              GeneGuidelines
-            </a>
-            <a
-              href={withLocalePrefix("/", other)}
-              lang={other}
-              onClick={(e) => {
-                e.preventDefault();
-                onSetLocale(other);
-              }}
-            >
-              {t("otherLanguage")}
-            </a>
-          </div>
-          <h1>{t("title")}</h1>
-          <p className="wl-intro">{t("intro")}</p>
-          {status != null ? (
-            <p className="wl-status" role="status">
-              {status}
-            </p>
-          ) : (
-            <form className="wl-form" onSubmit={(e) => void submit(e)}>
-              <label htmlFor="wl-email">{t("emailLabel")}</label>
-              <div className="wl-row">
-                <input
-                  id="wl-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <button type="submit" disabled={state === "sending"}>
-                  {t("submit")}
-                </button>
-              </div>
-              {state === "error" ? (
-                <p className="wl-error" role="alert">
-                  {t("error")}
-                </p>
-              ) : null}
-              <p className="wl-note">
-                {t("note")} <a href={privacyPolicyHref(locale, "subscriptions")}>{t("privacy")}</a>
-              </p>
-            </form>
-          )}
+      <div className="wl-page">
+        <div className="wl-top">
+          <a className="wl-brand" href={withLocalePrefix("/", locale)}>
+            GeneGuidelines
+          </a>
+          <a
+            href={withLocalePrefix("/", other)}
+            lang={other}
+            onClick={(e) => {
+              e.preventDefault();
+              onSetLocale(other);
+            }}
+          >
+            {t("otherLanguage")}
+          </a>
         </div>
-      </header>
 
-      <main className="wl-col wl-main">
-        <h2>{t("mapTitle")}</h2>
-        <p>{t("mapLead")}</p>
-        <ul className="wl-trail">
-          {trail.map((stop) => (
-            <li key={stop.title}>
-              <h3>{stop.title}</h3>
-              <p>{stop.body}</p>
-            </li>
-          ))}
-        </ul>
+        <main className="wl-layout">
+          <div className="wl-hero">
+            <h1>{t("title")}</h1>
+            <p className="wl-intro">{t("intro")}</p>
+            {status != null ? (
+              <p className="wl-status" role="status">
+                {status}
+              </p>
+            ) : (
+              <form className="wl-form" onSubmit={(e) => void submit(e)}>
+                <label htmlFor="wl-email">{t("emailLabel")}</label>
+                <div className="wl-row">
+                  <input
+                    id="wl-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <button type="submit" disabled={state === "sending"}>
+                    {t("submit")}
+                  </button>
+                </div>
+                {state === "error" ? (
+                  <p className="wl-error" role="alert">
+                    {t("error")}
+                  </p>
+                ) : null}
+                <p className="wl-note">
+                  {t("note")} <a href={privacyPolicyHref(locale, "subscriptions")}>{t("privacy")}</a>
+                </p>
+              </form>
+            )}
+          </div>
 
-        <h2>{t("startTitle")}</h2>
-        <p>{t("startBody")}</p>
+          <section className="wl-map">
+            <h2>{t("mapTitle")}</h2>
+            <p>{t("mapLead")}</p>
+            <ul className="wl-trail">
+              {trail.map((stop) => (
+                <li key={stop.title}>
+                  <h3>{stop.title}</h3>
+                  <p>{stop.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <h2>{t("notTitle")}</h2>
-        {notHere.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+          <section className="wl-start">
+            <h2>{t("startTitle")}</h2>
+            <p>{t("startBody")}</p>
+          </section>
+
+          <section className="wl-not">
+            <h2>{t("notTitle")}</h2>
+            {notHere.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </section>
+        </main>
 
         <footer className="wl-footer">
           <a className="wl-foundation" href="https://genequest.org">
@@ -131,7 +138,7 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
             <a href="mailto:kontakt@genequest.org">{t("contact")}</a>
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 }
