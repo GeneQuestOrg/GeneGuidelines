@@ -2,9 +2,9 @@ import config from "./waitingList.json";
 import { splitLocale, withLocalePrefix } from "../router/locale";
 
 /**
- * Waiting-list mode (2026-12-21): every public address shows the waiting-list page except the few listed in waitingList.json, which also holds the one switch (`on`). The server reads the same file from the bundle for its redirects, sitemap and noindex header (backend/seo/waiting_list.py); this side keeps in-app navigation in step.
+ * Waiting-list mode (2026-12-21): every public address shows the waiting-list page except the few listed in waitingList.json. It is on only in a build made with VITE_WAITING_LIST=on, which the production deploy sets; a local run, the tests and the labs get the full site. The server reads the same lists from the bundle for its redirects, sitemap and noindex header (backend/seo/waiting_list.py); this side keeps in-app navigation in step.
  */
-export const WAITING_LIST_ON: boolean = config.on;
+export const WAITING_LIST_ON: boolean = import.meta.env.VITE_WAITING_LIST === "on";
 
 const OPEN_PATHS: readonly string[] = [...config.indexed, ...config.unlisted];
 

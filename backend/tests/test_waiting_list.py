@@ -119,8 +119,8 @@ def test_a_waiting_list_address_never_gets_a_disease_alert(repo: InMemorySubscri
 
 @pytest.fixture
 def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    """A bundle like the build writes: the switch file copied from the repo, a prerendered FD page, and the shell."""
-    (tmp_path / "_waiting-list.json").write_text(_SWITCH.read_text(encoding="utf-8"), encoding="utf-8")
+    """A bundle like the production build writes (VITE_WAITING_LIST=on): the open addresses from the repo with the mode on, a prerendered FD page, and the shell."""
+    (tmp_path / "_waiting-list.json").write_text(json.dumps({**json.loads(_SWITCH.read_text(encoding="utf-8")), "on": True}), encoding="utf-8")
     (tmp_path / "index.html").write_text("<!doctype html><title>waiting list</title>", encoding="utf-8")
     (tmp_path / "_shell.html").write_text("<!doctype html><title>shell</title><div id=root></div>", encoding="utf-8")
     (tmp_path / "robots.txt").write_text("User-agent: *\n", encoding="utf-8")
@@ -136,8 +136,10 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     return TestClient(main.app)
 
 
-def test_the_switch_ships_on() -> None:
-    assert json.loads(_SWITCH.read_text(encoding="utf-8"))["on"] is True
+def test_only_the_production_deploy_turns_the_mode_on() -> None:
+    assert "on" not in json.loads(_SWITCH.read_text(encoding="utf-8"))
+    workflow = (_ROOT / ".github" / "workflows" / "deploy-azure.yml").read_text(encoding="utf-8")
+    assert 'VITE_WAITING_LIST: "on"' in workflow and 'VITE_WAITING_LIST="${VITE_WAITING_LIST}"' in workflow
 
 
 @pytest.mark.parametrize("path", ["/", "/pl", "/privacy", "/pl/privacy"])

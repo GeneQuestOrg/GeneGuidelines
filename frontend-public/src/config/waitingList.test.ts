@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOpenPath, waitingListRedirect } from "./waitingList";
+import { isOpenPath, WAITING_LIST_ON, waitingListRedirect } from "./waitingList";
 
 // backend/tests/test_waiting_list.py checks the server's reading of the same file against the same addresses.
 describe("waiting-list mode", () => {
@@ -32,7 +32,9 @@ describe("waiting-list mode", () => {
     expect(waitingListRedirect(pathname, search, true)).toBe(target);
   });
 
-  it("changes nothing when the mode is off", () => {
+  it("changes nothing when the mode is off, which it is unless the build sets VITE_WAITING_LIST=on", () => {
+    expect(WAITING_LIST_ON).toBe(false);
+    expect(waitingListRedirect("/about", "")).toBeNull();
     expect(waitingListRedirect("/about", "", false)).toBeNull();
   });
 

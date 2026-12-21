@@ -26,6 +26,8 @@ env:
   VITE_AUTH0_AUDIENCE: ${{ vars.VITE_AUTH0_AUDIENCE || 'https://api.geneguidelines.genequest.org' }}
   # Umami website id for geneguidelines.genequest.org (its own property, not the foundation site's). Set the repository variable VITE_UMAMI_WEBSITE_ID; empty = no tracker in the bundle.
   VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID || '' }}
+  # Waiting-list mode (frontend-public/src/config/waitingList.json): "on" makes the live site the waiting-list page. Only this deploy sets it; delete the line (or set "off") to bring the full site back.
+  VITE_WAITING_LIST: "on"
 
 jobs:
   verify:
@@ -102,6 +104,7 @@ jobs:
           VITE_AUTH0_CLIENT_ID="${VITE_AUTH0_CLIENT_ID}" \
           VITE_AUTH0_AUDIENCE="${VITE_AUTH0_AUDIENCE}" \
           VITE_UMAMI_WEBSITE_ID="${VITE_UMAMI_WEBSITE_ID}" \
+          VITE_WAITING_LIST="${VITE_WAITING_LIST}" \
             npm run build:public
 
       - uses: azure/login@v2

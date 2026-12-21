@@ -30,8 +30,8 @@ const read = (relative) =>
 const loadJson = (relative) => JSON.parse(read(relative));
 
 export const ORIGIN = "https://geneguidelines.genequest.org";
-/** Waiting-list mode, the same file the app and the server read (src/config/waitingList.ts, backend/seo/waiting_list.py). */
-export const WAITING_LIST = loadJson("../src/config/waitingList.json");
+/** Waiting-list mode: on only in a build made with VITE_WAITING_LIST=on (the production deploy); the open addresses come from the file the app and the server read (src/config/waitingList.ts, backend/seo/waiting_list.py). */
+export const WAITING_LIST = { ...loadJson("../src/config/waitingList.json"), on: process.env.VITE_WAITING_LIST === "on" };
 export const LOCALES = ["en", "pl"];
 
 /** English is the canonical, unprefixed URL space; Polish lives under /pl. */
@@ -368,8 +368,8 @@ function fdTestsBody(locale, bundle) {
 
 // /diseases/fd/guidelines is not built here and no page links to it: families and guests do not see FD's AI summary, and the server does not render that page (backend/seo/routes.py).
 
-const PAGES = [
-  WAITING_LIST.on
+const sitePages = (waitingListOn) => [
+  waitingListOn
     ? { path: "/", key: "waitingList", body: waitingListBody, kind: "site" }
     : { path: "/", key: "home", body: homeBody, kind: "site" },
   { path: "/about", key: "about", body: aboutBody, kind: "site" },
@@ -414,12 +414,12 @@ function jsonLd(locale, page, seo, url) {
  * Every prerendered page to write, in both languages: where it goes, what its head should
  * say, and the markup a reader without JavaScript gets.
  */
-export function buildPages() {
+export function buildPages(waitingListOn = WAITING_LIST.on) {
   const out = [];
   for (const locale of LOCALES) {
     const bundle = catalogues(locale);
     const { seo } = bundle;
-    for (const page of PAGES) {
+    for (const page of sitePages(waitingListOn)) {
       const path = withLocale(page.path, locale);
       const url = `${ORIGIN}${path}`;
       out.push({

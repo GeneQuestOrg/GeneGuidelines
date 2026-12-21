@@ -140,9 +140,11 @@ function main() {
   writeFileSync(join(dist, "_ssr-strings.json"), JSON.stringify(buildSsrStrings()), "utf8");
   console.log("prerender: server-render labels → /dist/_ssr-strings.json");
 
-  // The waiting-list switch, for the server's redirects, sitemap and noindex header (backend/seo/waiting_list.py).
-  writeFileSync(join(dist, "_waiting-list.json"), JSON.stringify(WAITING_LIST), "utf8");
-  console.log(`prerender: waiting-list mode ${WAITING_LIST.on ? "on" : "off"} → /dist/_waiting-list.json`);
+  // Waiting-list mode, for the server's redirects, sitemap and noindex header (backend/seo/waiting_list.py): no file, no mode.
+  if (WAITING_LIST.on) {
+    writeFileSync(join(dist, "_waiting-list.json"), JSON.stringify(WAITING_LIST), "utf8");
+  }
+  console.log(`prerender: waiting-list mode ${WAITING_LIST.on ? "on → /dist/_waiting-list.json" : "off"}`);
 
   const pages = buildPages();
   for (const page of pages) {

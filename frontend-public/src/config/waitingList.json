@@ -1,6 +1,5 @@
 {
-  "_comment": "Waiting-list mode. \"on\": true shows the waiting-list page at every public address except the ones below; false restores the full site. The build copies this file into the bundle, where the server reads it too (backend/seo/waiting_list.py). \"indexed\" stay open and are in the sitemap; \"unlisted\" stay open for a direct link only (noindex, not in the sitemap). An entry is an exact path, a path with one required query value, or a prefix ending in /*.",
-  "on": true,
+  "_comment": "Waiting-list mode: the addresses that stay open while it is on. The mode is on only in a build made with VITE_WAITING_LIST=on, which the production deploy sets (.github/workflows/deploy-azure.yml); a local run, the tests and the labs get the full site. That build copies these lists into the bundle, where the server reads them too (backend/seo/waiting_list.py). \"indexed\" stay open and are in the sitemap; \"unlisted\" stay open for a direct link only (noindex, not in the sitemap). An entry is an exact path, a path with one required query value, or a prefix ending in /*.",
   "indexed": ["/", "/privacy"],
   "unlisted": ["/diseases/fd", "/diseases/fd/tests", "/diseases/fd/map", "/doctors?disease=fd", "/trials?disease=fd", "/doctor/*"]
 }

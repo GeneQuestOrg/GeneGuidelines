@@ -31,6 +31,8 @@ const plain = (text) => text.replaceAll("**", "").replaceAll("`", "");
  * body with the content that makes it worth indexing.
  */
 const pages = buildPages();
+// The production build (VITE_WAITING_LIST=on): the same pages, with the waiting list at the root.
+const waitingListByPath = Object.fromEntries(buildPages(true).map((page) => [page.path, page]));
 const byPath = Object.fromEntries(pages.map((page) => [page.path, page]));
 
 describe("prerendered pages", () => {
@@ -91,20 +93,27 @@ describe("prerendered pages", () => {
     expect(ids("pl")).toContain("clinicians");
   });
 
+  it("builds the full site unless VITE_WAITING_LIST=on", () => {
+    expect(WAITING_LIST.on).toBe(false);
+    expect(byPath["/"].body).not.toBe(waitingListByPath["/"].body);
+  });
+
   it.each(["/", "/pl"])("%s says what the site is, that AI writes it and that no clinician approved it", (path) => {
     const page = byPath[path];
     expect(page.body).toContain("<h1>");
-    if (WAITING_LIST.on) {
-      // The waiting-list page says it in its own words, and does not lead to the FD page (that one is for direct links).
-      expect(page.body.toLowerCase()).toMatch(/done by ai|wykonuje ai/);
-      expect(page.body.toLowerCase()).toMatch(/nobody officially approves|nikt tych treści oficjalnie nie zatwierdza/);
-      expect(page.body).not.toContain("/diseases/");
-    } else {
-      expect(page.title).not.toContain(" · GeneGuidelines");
-      expect(page.body.toLowerCase()).toMatch(/written by ai|napisane przez ai/);
-      expect(page.body.toLowerCase()).toMatch(/no clinician has approved it|żaden lekarz go nie zatwierdził/);
-    }
+    expect(page.title).not.toContain(" · GeneGuidelines");
+    expect(page.body.toLowerCase()).toMatch(/written by ai|napisane przez ai/);
+    expect(page.body.toLowerCase()).toMatch(/no clinician has approved it|żaden lekarz go nie zatwierdził/);
     // The home page is about the site, not about FD.
+    expect(page.jsonLd.about).toBeUndefined();
+  });
+
+  it.each(["/", "/pl"])("%s in waiting-list mode says it in its own words and does not lead to the FD page", (path) => {
+    const page = waitingListByPath[path];
+    expect(page.body).toContain("<h1>");
+    expect(page.body.toLowerCase()).toMatch(/done by ai|wykonuje ai/);
+    expect(page.body.toLowerCase()).toMatch(/nobody officially approves|nikt tych treści oficjalnie nie zatwierdza/);
+    expect(page.body).not.toContain("/diseases/");
     expect(page.jsonLd.about).toBeUndefined();
   });
 
