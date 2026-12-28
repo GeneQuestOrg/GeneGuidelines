@@ -12,6 +12,7 @@ import { TweaksPanel } from "./components/TweaksPanel";
 import { TranslatedStatusCopy } from "./components/TranslatedStatusCopy";
 import { routeContent } from "./views/routeContent";
 import { WaitingListView } from "./views/WaitingListView";
+import { WaitingListAboutView } from "./views/WaitingListAboutView";
 import { WAITING_LIST_ON } from "./config/waitingList";
 import { AccountProvider } from "./auth/AccountProvider";
 import { ViewAsProvider } from "./auth/ViewAsProvider";
@@ -102,9 +103,14 @@ function AppShell() {
       })
     );
 
-  // Waiting-list mode: the home address is the waiting-list page, a page of its own without the site's header and footer.
+  // Waiting-list mode: the home and about addresses use the standalone waiting-list aesthetic, without the full-site header and footer that contain redirected routes.
   if (WAITING_LIST_ON && route.name === "home") {
-    return <WaitingListView locale={locale} search={search} onSetLocale={setLocale} />;
+    return (
+      <WaitingListView locale={locale} search={search} onSetLocale={setLocale} onNav={navigate} />
+    );
+  }
+  if (WAITING_LIST_ON && route.name === "about") {
+    return <WaitingListAboutView locale={locale} onSetLocale={setLocale} onNav={navigate} />;
   }
 
   return (

@@ -63,6 +63,6 @@
   },
   "waitingList": {
     "title": "A map for parents of a child with a rare disease",
-    "description": "After a rare disease diagnosis, the hardest part is finding out what the world already knows about it: whether there are guidelines, who works on it, and what to ask at the appointment. We are building a free tool that will show this, always with a link to the source."
+    "description": "With roughly 7,000 rare diseases, no doctor can keep up with all of them — and after a diagnosis, you don’t even know what you don’t know: that international guidelines exist, which test confirms the diagnosis, or who actually studies this disease. We are building a free map that shows those blind spots from day one, always linked to the source."
   }
 }

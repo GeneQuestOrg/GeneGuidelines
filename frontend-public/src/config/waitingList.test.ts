@@ -6,6 +6,8 @@ describe("waiting-list mode", () => {
   it.each([
     ["/", ""],
     ["/pl", ""],
+    ["/about", ""],
+    ["/pl/about", ""],
     ["/privacy", ""],
     ["/pl/privacy", ""],
     ["/diseases/fd", ""],
@@ -18,8 +20,6 @@ describe("waiting-list mode", () => {
   });
 
   it.each([
-    ["/about", "", "/"],
-    ["/pl/about", "", "/pl"],
     ["/diseases", "", "/"],
     ["/pl/diseases/mas", "", "/pl"],
     ["/diseases/fd/guidelines", "", "/"],
@@ -34,8 +34,8 @@ describe("waiting-list mode", () => {
 
   it("changes nothing when the mode is off, which it is unless the build sets VITE_WAITING_LIST=on", () => {
     expect(WAITING_LIST_ON).toBe(false);
-    expect(waitingListRedirect("/about", "")).toBeNull();
-    expect(waitingListRedirect("/about", "", false)).toBeNull();
+    expect(waitingListRedirect("/diseases", "")).toBeNull();
+    expect(waitingListRedirect("/diseases", "", false)).toBeNull();
   });
 
   it("reads an entry as an exact path, a required query value or a prefix", () => {

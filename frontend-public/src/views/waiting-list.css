@@ -35,37 +35,45 @@
 .wl a { color: var(--wl-forest); text-underline-offset: 0.18em; }
 .wl :focus-visible { outline: 3px solid var(--wl-trail); outline-offset: 3px; }
 
-/* One page frame. Narrow screens: a single centred column. Wide screens (the media query at the end): two columns, so the page fills the screen with content instead of leaving half of it empty. */
-.wl-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem clamp(1.25rem, 5vw, 3.5rem) 4rem; }
-.wl-top, .wl-layout, .wl-footer { max-width: 37rem; margin-left: auto; margin-right: auto; }
-.wl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(2.5rem, 9vh, 5.5rem); font-size: 1rem; }
+/* One page frame. Row 1: a clean, full-width hero. Row 2: single column on narrow screens; from 60rem up, two balanced columns below a quiet divider (the trail on the left, scope & boundaries on the right). */
+.wl-page { max-width: 70rem; margin: 0 auto; padding: 1.5rem clamp(1.25rem, 5vw, 3.5rem) 4rem; }
+.wl-top, .wl-layout, .wl-footer { max-width: 38rem; margin-left: auto; margin-right: auto; }
+.wl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(2.5rem, 8vh, 4.75rem); font-size: 1rem; }
 .wl .wl-brand { font-weight: 650; color: var(--wl-forest); text-decoration: none; }
 
-.wl h1 { margin: 0 0 1.25rem; max-width: 12.5em; font-size: clamp(2.2rem, 6.4vw, 3rem); line-height: 1.08; font-weight: 500; letter-spacing: -0.012em; color: var(--wl-forest); }
-.wl-intro { margin: 0 0 2.25rem; font-size: 1.3rem; line-height: 1.5; }
+.wl-hero { padding-bottom: clamp(2.5rem, 6vh, 3.75rem); border-bottom: 1px solid var(--wl-chalk); }
+.wl h1 { margin: 0 0 1.1rem; max-width: 15.5em; font-size: clamp(2.2rem, 5.8vw, 3.35rem); line-height: 1.07; font-weight: 500; letter-spacing: -0.014em; color: var(--wl-forest); text-wrap: balance; }
+.wl-intro { margin: 0 0 1.85rem; max-width: 37rem; font-size: 1.25rem; line-height: 1.52; }
 
-.wl-form label { display: block; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 600; }
+.wl-form { max-width: 31rem; }
+.wl-form label { display: block; margin-bottom: 0.4rem; font-size: 0.95rem; font-weight: 600; }
 .wl-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.wl-form input { flex: 1 1 12rem; min-width: 0; padding: 0.7rem 0.85rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #8FA398; border-radius: 6px; }
-.wl-form button { flex: 0 0 auto; padding: 0.7rem 1.25rem; font: inherit; font-weight: 600; color: #fff; background: var(--wl-forest); border: 1.5px solid var(--wl-forest); border-radius: 6px; cursor: pointer; }
+.wl-form input { flex: 1 1 13rem; min-width: 0; padding: 0.68rem 0.85rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid #8FA398; border-radius: 6px; }
+.wl-form button { flex: 0 0 auto; padding: 0.68rem 1.25rem; font: inherit; font-weight: 600; color: #fff; background: var(--wl-forest); border: 1.5px solid var(--wl-forest); border-radius: 6px; cursor: pointer; }
 .wl-form button:hover { background: #14503C; }
 .wl-form button:disabled { cursor: progress; opacity: 0.7; }
-.wl-note { margin: 0.9rem 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--wl-note); }
-.wl-error { margin: 0.9rem 0 0; font-size: 1rem; }
-.wl-status { margin: 0; padding: 0.9rem 1rem; border-left: 4px solid var(--wl-trail); background: #F1F7F3; font-weight: 600; }
+.wl-note { margin: 0.75rem 0 0; font-size: 0.92rem; line-height: 1.45; color: var(--wl-note); }
+.wl-error { margin: 0.8rem 0 0; font-size: 1rem; }
+.wl-status { margin: 0; max-width: 34rem; padding: 0.9rem 1rem; border-left: 4px solid var(--wl-trail); background: #F1F7F3; font-weight: 600; }
 
-.wl h2 { margin: 3.25rem 0 0.6rem; font-size: 1.65rem; line-height: 1.2; font-weight: 600; color: var(--wl-forest); }
-.wl-map p, .wl-start p, .wl-not p { margin: 0 0 1rem; }
+.wl h2 { margin: 2.5rem 0 0.5rem; font-size: 1.45rem; line-height: 1.2; font-weight: 600; color: var(--wl-forest); }
+.wl-map > p, .wl-start p { margin: 0 0 0.9rem; font-size: 1.08rem; line-height: 1.55; color: #363D39; }
+.wl-start .wl-more { margin: 0.25rem 0 0; font-size: 1.02rem; }
 
 /* The trail: one line, and a waymark at each place on it. The mark is the Polish hiking blaze, white, colour, white. */
-.wl-trail { list-style: none; margin: 1.75rem 0 0; padding: 0 0 0 2.6rem; border-left: 2px solid var(--wl-chalk); }
-.wl-trail li { position: relative; padding-bottom: 1.6rem; }
-.wl-trail li:last-child { padding-bottom: 0.2rem; }
-.wl-trail li::before { content: ""; position: absolute; left: calc(-2.6rem - 1px - 0.8rem); top: 0.42rem; width: 1.6rem; height: 1.1rem; border: 1px solid #AFBDB4; border-radius: 2px; background: linear-gradient(#fff 0 33%, var(--wl-trail) 33% 67%, #fff 67% 100%); }
-.wl-trail h3 { margin: 0 0 0.2rem; font-size: 1.3rem; line-height: 1.3; font-weight: 600; }
-.wl-trail p { margin: 0; }
+.wl-trail { list-style: none; margin: 1.5rem 0 0; padding: 0 0 0 2.4rem; border-left: 2px solid var(--wl-chalk); }
+.wl-trail li { position: relative; padding-bottom: 1.25rem; }
+.wl-trail li:last-child { padding-bottom: 0.15rem; }
+.wl-trail li::before { content: ""; position: absolute; left: calc(-2.4rem - 1px - 0.8rem); top: 0.34rem; width: 1.6rem; height: 1.05rem; border: 1px solid #AFBDB4; border-radius: 2px; background: linear-gradient(#fff 0 33%, var(--wl-trail) 33% 67%, #fff 67% 100%); }
+.wl-trail h3 { margin: 0 0 0.15rem; font-size: 1.18rem; line-height: 1.3; font-weight: 600; color: var(--wl-ink); }
+.wl-trail p { margin: 0; font-size: 1.05rem; line-height: 1.5; color: #363D39; }
 
-.wl-footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--wl-chalk); font-size: 1rem; color: var(--wl-note); }
+.wl-not-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.wl-not-list li { margin: 0 0 0.9rem; font-size: 1.05rem; line-height: 1.5; color: #363D39; }
+.wl-not-list li:last-child { margin-bottom: 0; }
+.wl-not-list strong { font-weight: 600; color: var(--wl-ink); }
+
+.wl-footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--wl-chalk); font-size: 0.98rem; color: var(--wl-note); }
 .wl-footer p { margin: 0 0 0.4rem; }
 .wl-footer a { margin-right: 1.1rem; white-space: nowrap; }
 .wl-footer .wl-foundation { display: inline-block; margin: 0 0 0.9rem; }
@@ -76,15 +84,58 @@
   .wl-form button { flex: 1 1 100%; }
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 60rem) {
   .wl-top, .wl-layout, .wl-footer { max-width: none; }
-  /* Left column: our words. Right column: the map. The last row is the flexible one, so the rows on the left are exactly as tall as their text and follow each other without gaps, however long the map is. */
-  .wl-layout { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 30fr); grid-template-rows: auto auto 1fr; column-gap: clamp(3rem, 7vw, 8rem); align-items: start; }
-  .wl-hero { grid-column: 1; grid-row: 1; }
-  .wl-start { grid-column: 1; grid-row: 2; }
-  .wl-not { grid-column: 1; grid-row: 3; }
-  .wl-map { grid-column: 2; grid-row: 1 / span 3; padding-top: 0.9rem; }
-  .wl h1 { font-size: clamp(2.2rem, 3.4vw, 3rem); }
-  /* The small heading on the right sits on the first line of the large one on the left. */
-  .wl-map h2 { margin-top: 0; }
+  /* Row 1: clean, uncrowded hero. Row 2: parallel columns — the trail on the left, where we start & boundaries on the right. */
+  .wl-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(3rem, 6.5vw, 6.5rem); align-items: start; }
+  .wl-hero { grid-column: 1 / -1; grid-row: 1; }
+  .wl-map { grid-column: 1; grid-row: 2 / span 2; padding-top: clamp(2.25rem, 5vh, 3.25rem); }
+  .wl-start { grid-column: 2; grid-row: 2; padding-top: clamp(2.25rem, 5vh, 3.25rem); }
+  .wl-not { grid-column: 2; grid-row: 3; }
+  .wl-map h2, .wl-start h2 { margin-top: 0; }
+  .wl-not h2 { margin-top: 2.25rem; }
+}
+
+/* Streamlined /about page in waiting-list mode: single-column editorial reading measure using the same Newsreader palette. */
+.wl-page--about { max-width: 48rem; }
+.wl-page--about .wl-top, .wl-page--about .wl-about, .wl-page--about .wl-footer { max-width: 41rem; margin-left: auto; margin-right: auto; }
+.wl-page--about .wl-top { margin-bottom: clamp(1.75rem, 5vh, 3rem); }
+
+.wl-back { margin: 0 0 1.5rem; font-size: 0.95rem; }
+.wl-back a { color: var(--wl-note); text-decoration: none; }
+.wl-back a:hover { color: var(--wl-forest); text-decoration: underline; }
+
+.wl-about-hero { padding-bottom: clamp(2rem, 5vh, 2.75rem); border-bottom: 1px solid var(--wl-chalk); }
+.wl-about-meta { margin: 0 0 0.85rem; font-size: 0.88rem; color: var(--wl-note); }
+.wl-about-eyebrow { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--wl-forest); }
+.wl-about-hero h1 { margin: 0 0 1.15rem; max-width: none; font-size: clamp(1.8rem, 4.4vw, 2.55rem); line-height: 1.16; font-weight: 500; letter-spacing: -0.012em; color: var(--wl-forest); text-wrap: balance; }
+.wl-about-hero h1 strong { font-weight: 650; }
+.wl-about-lead { margin: 0; font-size: 1.2rem; line-height: 1.55; color: #363D39; }
+
+.wl-about-sec { padding: 2.15rem 0; border-bottom: 1px solid var(--wl-chalk); }
+.wl-about-sec--last { border-bottom: none; padding-bottom: 0; }
+.wl-about-sec h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.22; font-weight: 600; color: var(--wl-forest); }
+.wl-about-sec h3 { margin: 1.65rem 0 0.55rem; font-size: 1.18rem; line-height: 1.3; font-weight: 600; color: var(--wl-ink); }
+.wl-about-sec h2 + h3 { margin-top: 0.75rem; }
+.wl-about-sec p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.64; color: var(--wl-ink); }
+.wl-about-sec p:last-child { margin-bottom: 0; }
+
+.wl-stats { margin: 1.4rem 0 1.5rem; border-top: 1px solid var(--wl-chalk); border-bottom: 1px solid var(--wl-chalk); }
+.wl-stat { display: grid; grid-template-columns: minmax(7.75rem, max-content) 1fr; gap: 0.35rem 1.75rem; align-items: baseline; padding: 0.95rem 0; }
+.wl-stat + .wl-stat { border-top: 1px solid #EAF0EC; }
+.wl-stat-num { font-size: 1.6rem; font-weight: 600; color: var(--wl-forest); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.wl-stat-label { font-size: 1.02rem; line-height: 1.55; color: #363D39; }
+.wl-stat-label strong { font-weight: 600; color: var(--wl-ink); }
+.wl-cite { display: block; margin-top: 0.3rem; font-size: 0.88rem; color: var(--wl-note); }
+.wl-cite a { color: var(--wl-note); }
+.wl-cite a:hover { color: var(--wl-forest); }
+
+.wl-about-cta { margin-top: 2rem; padding: 1.45rem 1.65rem; border-left: 4px solid var(--wl-trail); background: #F1F7F3; border-radius: 0 6px 6px 0; }
+.wl-about-cta h3 { margin: 0 0 0.45rem; font-size: 1.25rem; color: var(--wl-forest); }
+.wl-about-cta p { margin: 0 0 1.15rem; font-size: 1.05rem; line-height: 1.52; color: #363D39; }
+.wl .wl-cta-btn { display: inline-block; padding: 0.68rem 1.25rem; font: inherit; font-size: 1.05rem; font-weight: 600; color: #fff; background: var(--wl-forest); border: 1.5px solid var(--wl-forest); border-radius: 6px; text-decoration: none; }
+.wl .wl-cta-btn:hover { background: #14503C; }
+
+@media (max-width: 36rem) {
+  .wl-stat { grid-template-columns: 1fr; gap: 0.2rem; }
 }

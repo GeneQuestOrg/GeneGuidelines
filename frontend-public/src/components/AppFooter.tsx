@@ -36,9 +36,9 @@ export function AppFooter({ onNav }: AppFooterProps) {
       </div>
       <nav className="site-footer__links" aria-label={t("footer.navLabel")}>
         {link("/", t("footer.home"))}
-        {/* In waiting-list mode the about and account pages send the visitor to the waiting list. */}
-        {WAITING_LIST_ON ? null : link("/about", t("footer.about"))}
+        {link("/about", t("footer.about"))}
         {link("/privacy", t("footer.privacy"))}
+        {/* In waiting-list mode the account page sends the visitor to the waiting list. */}
         {WAITING_LIST_ON ? null : link("/account", t("footer.account"))}
         <button
           type="button"

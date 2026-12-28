@@ -108,20 +108,58 @@ describe("prerendered pages", () => {
     expect(page.jsonLd.about).toBeUndefined();
   });
 
-  it.each(["/", "/pl"])("%s in waiting-list mode says it in its own words and does not lead to the FD page", (path) => {
+  it.each([
+    ["/", "/about"],
+    ["/pl", "/pl/about"],
+  ])("%s in waiting-list mode says it in its own words, links to /about, and does not lead to the FD page", (path, aboutPath) => {
     const page = waitingListByPath[path];
     expect(page.body).toContain("<h1>");
+    expect(page.body).toContain(`href="${aboutPath}"`);
     expect(page.body.toLowerCase()).toMatch(/done by ai|wykonuje ai/);
     expect(page.body.toLowerCase()).toMatch(/nobody officially approves|nikt tych treści oficjalnie nie zatwierdza/);
     expect(page.body).not.toContain("/diseases/");
     expect(page.jsonLd.about).toBeUndefined();
   });
 
-  it.each(["/about", "/pl/about"])("%s leaves out the switched-off case-context panel", (path) => {
+  it.each(["/about", "/pl/about"])("%s leaves out the switched-off case-context panel in full-site mode", (path) => {
     const body = byPath[path].body;
     expect(body).toContain("<h1>");
     expect(body).not.toContain("SHA-256");
     expect(body.toLowerCase()).not.toContain("discharge summary");
+    expect(body).toContain("/diseases/fd");
+  });
+
+  it.each([
+    ["/about", "/"],
+    ["/pl/about", "/pl"],
+  ])("%s in waiting-list mode carries the streamlined, truthful narrative with no unshipped features or closed routes", (path, homePath) => {
+    const page = waitingListByPath[path];
+    const body = page.body;
+    const lower = body.toLowerCase();
+    expect(body).not.toBe(byPath[path].body);
+    expect(body).toContain("<h1>");
+    expect(body).toContain("39592333");
+    expect(body).toContain("0001211461");
+    expect(body).toContain("mailto:kontakt@genequest.org");
+    expect(body).toContain(`href="${homePath}"`);
+    expect(page.jsonLd.about).toBeUndefined();
+    for (const forbidden of [
+      "six ai workflows",
+      "sześć procesów ai",
+      "living layer",
+      "żywa warstwa",
+      "living guideline",
+      "żywe wytyczne",
+      "gemma",
+      "sha-256",
+      "discharge summary",
+      "demand-driven",
+      "/doctors",
+      "/diseases/",
+      "/start-research",
+    ]) {
+      expect(lower).not.toContain(forbidden);
+    }
   });
 
   it.each(pages.map((page) => [page.path]))("%s carries a head a crawler can use", (path) => {

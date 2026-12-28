@@ -124,7 +124,7 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     (tmp_path / "index.html").write_text("<!doctype html><title>waiting list</title>", encoding="utf-8")
     (tmp_path / "_shell.html").write_text("<!doctype html><title>shell</title><div id=root></div>", encoding="utf-8")
     (tmp_path / "robots.txt").write_text("User-agent: *\n", encoding="utf-8")
-    for page in ("pl", "privacy", "diseases/fd", "pl/diseases/fd", "about"):
+    for page in ("pl", "privacy", "pl/privacy", "diseases/fd", "pl/diseases/fd", "about", "pl/about"):
         (tmp_path / page).mkdir(parents=True, exist_ok=True)
         (tmp_path / page / "index.html").write_text(f"<!doctype html><title>{page}</title>", encoding="utf-8")
 
@@ -142,8 +142,8 @@ def test_only_the_production_deploy_turns_the_mode_on() -> None:
     assert 'VITE_WAITING_LIST: "on"' in workflow and 'VITE_WAITING_LIST="${VITE_WAITING_LIST}"' in workflow
 
 
-@pytest.mark.parametrize("path", ["/", "/pl", "/privacy", "/pl/privacy"])
-def test_the_waiting_list_and_the_policy_are_served_and_indexable(site: TestClient, path: str) -> None:
+@pytest.mark.parametrize("path", ["/", "/pl", "/about", "/pl/about", "/privacy", "/pl/privacy"])
+def test_the_waiting_list_about_and_policy_are_served_and_indexable(site: TestClient, path: str) -> None:
     response = site.get(path, follow_redirects=False)
     assert response.status_code == 200
     assert "x-robots-tag" not in response.headers
@@ -158,7 +158,7 @@ def test_the_fd_page_and_what_it_links_to_open_by_direct_link_only(site: TestCli
 
 @pytest.mark.parametrize(
     ("path", "target"),
-    [("/about", "/"), ("/pl/about", "/pl"), ("/diseases", "/"), ("/pl/diseases/mas", "/pl"), ("/diseases/fd/guidelines", "/"), ("/doctors", "/"), ("/doctors?disease=mas", "/"), ("/start-research", "/"), ("/account", "/")],
+    [("/diseases", "/"), ("/pl/diseases/mas", "/pl"), ("/diseases/fd/guidelines", "/"), ("/doctors", "/"), ("/doctors?disease=mas", "/"), ("/start-research", "/"), ("/account", "/")],
 )
 def test_every_other_address_goes_to_the_waiting_list(site: TestClient, path: str, target: str) -> None:
     response = site.get(path, follow_redirects=False)
@@ -171,10 +171,10 @@ def test_files_and_the_api_are_untouched(site: TestClient) -> None:
     assert site.get("/api/does-not-exist").status_code == 404
 
 
-def test_the_sitemap_lists_only_the_waiting_list_and_the_policy(site: TestClient) -> None:
+def test_the_sitemap_lists_only_the_waiting_list_about_and_policy(site: TestClient) -> None:
     xml = site.get("/sitemap.xml").text
     locs = sorted(line.strip()[5:-6] for line in xml.splitlines() if line.strip().startswith("<loc>"))
-    assert [loc.split(".org", 1)[1] for loc in locs] == ["/", "/pl", "/pl/privacy", "/privacy"]
+    assert [loc.split(".org", 1)[1] for loc in locs] == ["/", "/about", "/pl", "/pl/about", "/pl/privacy", "/privacy"]
 
 
 def test_without_the_switch_file_nothing_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -184,7 +184,7 @@ def test_without_the_switch_file_nothing_changes(tmp_path: Path, monkeypatch: py
     monkeypatch.setattr(main, "_static_dir", tmp_path)
     monkeypatch.setattr(main, "_static_root", tmp_path.resolve())
     monkeypatch.setattr("backend.seo.render_for_path", lambda *args: None)
-    response = TestClient(main.app).get("/about", follow_redirects=False)
+    response = TestClient(main.app).get("/diseases", follow_redirects=False)
     assert response.status_code == 200
     assert "x-robots-tag" not in response.headers
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { joinWaitingList } from "../api/subscriptions";
 import { privacyPolicyHref } from "../content/privacyPolicy.mjs";
@@ -10,6 +10,7 @@ export interface WaitingListViewProps {
   /** `?waitlist=confirmed|unsubscribed`: where the confirm and unsubscribe links in the email land (backend/subscriptions/email.py). */
   search: string;
   onSetLocale: (locale: Locale) => void;
+  onNav: (path: string) => void;
 }
 
 interface TrailStop {
@@ -19,10 +20,15 @@ interface TrailStop {
 
 type FormState = "idle" | "sending" | "done" | "error";
 
+function splitLead(line: string): [string, string] | null {
+  const dot = line.indexOf(". ");
+  return dot === -1 ? null : [line.slice(0, dot + 1), line.slice(dot + 2)];
+}
+
 /**
- * The waiting-list page (draft16, variant A), shown at every public address while waiting-list mode is on (config/waitingList.ts). Sign-up takes an email address and nothing else. One centred column on narrow screens; on wide ones the promise, the form and the two short notes sit on the left and the map on the right (waiting-list.css).
+ * The waiting-list page (draft16, variant A), shown at every public address while waiting-list mode is on (config/waitingList.ts). Sign-up takes an email address and nothing else. Row 1 is a clean, uncluttered hero; on wide screens Row 2 splits into two balanced columns (the trail on the left, scope and boundaries on the right).
  */
-export function WaitingListView({ locale, search, onSetLocale }: WaitingListViewProps) {
+export function WaitingListView({ locale, search, onSetLocale, onNav }: WaitingListViewProps) {
   const { t } = useTranslation("waiting-list");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<FormState>("idle");
@@ -30,6 +36,22 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
   const other: Locale = locale === "pl" ? "en" : "pl";
   const trail = t("trail", { returnObjects: true }) as TrailStop[];
   const notHere = t("not", { returnObjects: true }) as string[];
+
+  const go = (path: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    e.preventDefault();
+    onNav(path);
+  };
+
+  const switchLocale = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    e.preventDefault();
+    onSetLocale(other);
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,17 +71,10 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
     <div className="wl">
       <div className="wl-page">
         <div className="wl-top">
-          <a className="wl-brand" href={withLocalePrefix("/", locale)}>
+          <a className="wl-brand" href={withLocalePrefix("/", locale)} onClick={go("/")}>
             GeneGuidelines
           </a>
-          <a
-            href={withLocalePrefix("/", other)}
-            lang={other}
-            onClick={(e) => {
-              e.preventDefault();
-              onSetLocale(other);
-            }}
-          >
+          <a href={withLocalePrefix("/", other)} lang={other} onClick={switchLocale}>
             {t("otherLanguage")}
           </a>
         </div>
@@ -117,13 +132,31 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
           <section className="wl-start">
             <h2>{t("startTitle")}</h2>
             <p>{t("startBody")}</p>
+            <p className="wl-more">
+              <a href={withLocalePrefix("/about", locale)} onClick={go("/about")}>
+                {t("aboutLink")} →
+              </a>
+            </p>
           </section>
 
           <section className="wl-not">
             <h2>{t("notTitle")}</h2>
-            {notHere.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
+            <ul className="wl-not-list">
+              {notHere.map((line) => {
+                const parts = splitLead(line);
+                return (
+                  <li key={line}>
+                    {parts != null ? (
+                      <>
+                        <strong>{parts[0]}</strong> {parts[1]}
+                      </>
+                    ) : (
+                      line
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         </main>
 
@@ -134,7 +167,12 @@ export function WaitingListView({ locale, search, onSetLocale }: WaitingListView
           <p>{t("footer")}</p>
           <p>
             <a href="https://genequest.org">genequest.org</a>
-            <a href={privacyPolicyHref(locale)}>{t("privacy")}</a>
+            <a href={withLocalePrefix("/about", locale)} onClick={go("/about")}>
+              {t("aboutFooter")}
+            </a>
+            <a href={privacyPolicyHref(locale)} onClick={go("/privacy")}>
+              {t("privacy")}
+            </a>
             <a href="mailto:kontakt@genequest.org">{t("contact")}</a>
           </p>
         </footer>

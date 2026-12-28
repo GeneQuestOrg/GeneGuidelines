@@ -116,6 +116,13 @@ function homeBody(locale, { seo, home }) {
   ].join("\n");
 }
 
+const ABOUT_CITATIONS = {
+  orphanet: "https://www.nature.com/articles/s41431-019-0508-0",
+  lancet: "https://www.thelancet.com/journals/langlo/article/PIIS2214-109X(24)00056-1/fulltext",
+  nlm: "https://www.nlm.nih.gov/bsd/medline_pubmed_production_stats.html",
+  berg: "https://pubmed.ncbi.nlm.nih.gov/39592333/",
+};
+
 /**
  * / in waiting-list mode — the waiting-list page as text. Signing up needs the app, so a reader without JavaScript gets the page and the contact address.
  */
@@ -131,10 +138,52 @@ function waitingListBody(locale, { waitingList: w }) {
     `<ul class="ggp-rows">${trail}</ul>`,
     `<h2>${esc(w.startTitle)}</h2>`,
     p(w.startBody),
+    `<p><a href="${esc(withLocale("/about", locale))}">${esc(w.aboutLink)} →</a></p>`,
     `<h2>${esc(w.notTitle)}</h2>`,
     ...w.not.map(p),
     note(w.footer),
-    `<nav class="ggp-links"><a href="https://genequest.org">genequest.org</a> · <a href="${esc(privacyPolicyHref(locale))}">${esc(w.privacy)}</a> · <a href="mailto:kontakt@genequest.org">${esc(w.contact)}</a></nav>`,
+    `<nav class="ggp-links"><a href="https://genequest.org">genequest.org</a> · <a href="${esc(withLocale("/about", locale))}">${esc(w.aboutFooter)}</a> · <a href="${esc(privacyPolicyHref(locale))}">${esc(w.privacy)}</a> · <a href="mailto:kontakt@genequest.org">${esc(w.contact)}</a></nav>`,
+  ].join("\n");
+}
+
+/**
+ * /about in waiting-list mode — streamlined, truthful narrative reusing verified origins, scale, and specialist copy without promising unshipped live-site features or linking to redirected routes.
+ */
+function waitingListAboutBody(locale, { about, waitingList: w }) {
+  const h = about.hero;
+  const s = about.scale.stats;
+  const fam = about.specialist.families;
+  const cli = about.specialist.clinicians;
+  const stats = [
+    `<li><p class="ggp-q">${esc(s.people.num)}</p><p>${esc(s.people.text1)}<b>${esc(s.people.pct1)}</b>${esc(s.people.text2)}<b>${esc(s.people.pct2)}</b>${esc(s.people.text3)} (<a href="${ABOUT_CITATIONS.orphanet}">${esc(s.people.cite1)}</a>; <a href="${ABOUT_CITATIONS.lancet}">${esc(s.people.cite2)}</a>)</p></li>`,
+    `<li><p class="ggp-q">${esc(s.described.num)}</p><p>${esc(s.described.label)}</p></li>`,
+    `<li><p class="ggp-q">${esc(s.pubs.num)}</p><p>${esc(s.pubs.text1)} (<a href="${ABOUT_CITATIONS.nlm}">${esc(s.pubs.cite)}</a>). ${esc(s.pubs.text2)}</p></li>`,
+    `<li><p class="ggp-q">${esc(s.lag.num)}</p><p>${esc(s.lag.text1)} (${esc(s.lag.citePrefix)}<a href="${ABOUT_CITATIONS.berg}">${esc(s.lag.citeLink)}</a>)</p></li>`,
+    `<li><p class="ggp-q">${esc(s.diagnosis.num)}</p><p>${esc(s.diagnosis.text1)} (<a href="${ABOUT_CITATIONS.lancet}">${esc(s.diagnosis.citeLink)}</a>)</p></li>`,
+  ].join("\n");
+  return [
+    `<p class="ggp-note">${esc(h.eyebrow)} · ${esc(w.about.readTime)}</p>`,
+    `<h1>${esc(`${h.leadText1}${h.leadNum}${h.leadText2}`)}</h1>`,
+    p(h.leadLine2),
+    `<h2>${esc(about.origins.heading)}</h2>`,
+    ...about.origins.paragraphs.map(p),
+    `<h2>${esc(about.scale.heading)}</h2>`,
+    `<ul class="ggp-rows">${stats}</ul>`,
+    p(about.scale.closing),
+    `<h2>${esc(about.specialist.heading)}</h2>`,
+    `<h3>${esc(fam.heading)}</h3>`,
+    `<p>${esc(fam.p1Lead)}<em>${esc(fam.p1Em)}</em>${esc(fam.p1Rest)}</p>`,
+    p(fam.p2),
+    `<h3>${esc(cli.heading)}</h3>`,
+    p(cli.p1),
+    `<h2>${esc(about.who.heading)}</h2>`,
+    p(w.footer),
+    p(w.about.whoNote),
+    `<p><a href="mailto:kontakt@genequest.org">kontakt@genequest.org</a></p>`,
+    `<h3>${esc(w.about.ctaTitle)}</h3>`,
+    p(w.about.ctaBody),
+    `<p><a href="${esc(withLocale("/", locale))}">${esc(w.about.ctaButton)} →</a></p>`,
+    `<nav class="ggp-links"><a href="${esc(withLocale("/", locale))}">${esc(w.about.back)}</a> · <a href="https://genequest.org">genequest.org</a> · <a href="${esc(privacyPolicyHref(locale))}">${esc(w.privacy)}</a> · <a href="mailto:kontakt@genequest.org">${esc(w.contact)}</a></nav>`,
   ].join("\n");
 }
 
@@ -372,7 +421,9 @@ const sitePages = (waitingListOn) => [
   waitingListOn
     ? { path: "/", key: "waitingList", body: waitingListBody, kind: "site" }
     : { path: "/", key: "home", body: homeBody, kind: "site" },
-  { path: "/about", key: "about", body: aboutBody, kind: "site" },
+  waitingListOn
+    ? { path: "/about", key: "about", body: waitingListAboutBody, kind: "site" }
+    : { path: "/about", key: "about", body: aboutBody, kind: "site" },
   { path: "/privacy", key: "privacy", body: privacyBody, kind: "site" },
   { path: "/diseases/fd", key: "fd", body: fdBody },
   { path: "/diseases/fd/map", key: "fdMap", body: fdMapBody },
